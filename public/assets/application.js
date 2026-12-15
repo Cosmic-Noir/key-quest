@@ -2444,7 +2444,7 @@
           var HostPortal = 4;
           var HostComponent = 5;
           var HostText = 6;
-          var Fragment31 = 7;
+          var Fragment30 = 7;
           var Mode = 8;
           var ContextConsumer = 9;
           var ContextProvider = 10;
@@ -3601,7 +3601,7 @@
                 return "DehydratedFragment";
               case ForwardRef:
                 return getWrappedName$1(type, type.render, "ForwardRef");
-              case Fragment31:
+              case Fragment30:
                 return "Fragment";
               case HostComponent:
                 return type;
@@ -12030,7 +12030,7 @@
               }
             }
             function updateFragment2(returnFiber, current2, fragment, lanes, key) {
-              if (current2 === null || current2.tag !== Fragment31) {
+              if (current2 === null || current2.tag !== Fragment30) {
                 var created = createFiberFromFragment(fragment, returnFiber.mode, lanes, key);
                 created.return = returnFiber;
                 return created;
@@ -12433,7 +12433,7 @@
                 if (child.key === key) {
                   var elementType = element.type;
                   if (elementType === REACT_FRAGMENT_TYPE) {
-                    if (child.tag === Fragment31) {
+                    if (child.tag === Fragment30) {
                       deleteRemainingChildren(returnFiber, child.sibling);
                       var existing = useFiber(child, element.props.children);
                       existing.return = returnFiber;
@@ -17909,7 +17909,7 @@
                 var _resolvedProps2 = workInProgress2.elementType === type ? _unresolvedProps2 : resolveDefaultProps(type, _unresolvedProps2);
                 return updateForwardRef(current2, workInProgress2, type, _resolvedProps2, renderLanes2);
               }
-              case Fragment31:
+              case Fragment30:
                 return updateFragment(current2, workInProgress2, renderLanes2);
               case Mode:
                 return updateMode(current2, workInProgress2, renderLanes2);
@@ -18181,7 +18181,7 @@
               case SimpleMemoComponent:
               case FunctionComponent:
               case ForwardRef:
-              case Fragment31:
+              case Fragment30:
               case Mode:
               case Profiler:
               case ContextConsumer:
@@ -22442,7 +22442,7 @@
             return fiber;
           }
           function createFiberFromFragment(elements, mode, lanes, key) {
-            var fiber = createFiber(Fragment31, elements, key, mode);
+            var fiber = createFiber(Fragment30, elements, key, mode);
             fiber.lanes = lanes;
             return fiber;
           }
@@ -24475,10 +24475,10 @@
             }
           }
           var jsx27 = jsxWithValidationDynamic;
-          var jsxs14 = jsxWithValidationStatic;
+          var jsxs15 = jsxWithValidationStatic;
           exports.Fragment = REACT_FRAGMENT_TYPE;
           exports.jsx = jsx27;
-          exports.jsxs = jsxs14;
+          exports.jsxs = jsxs15;
         })();
       }
     }
@@ -24580,7 +24580,7 @@
           var ContextProvider = REACT_PROVIDER_TYPE;
           var Element2 = REACT_ELEMENT_TYPE;
           var ForwardRef = REACT_FORWARD_REF_TYPE;
-          var Fragment31 = REACT_FRAGMENT_TYPE;
+          var Fragment30 = REACT_FRAGMENT_TYPE;
           var Lazy = REACT_LAZY_TYPE;
           var Memo = REACT_MEMO_TYPE;
           var Portal3 = REACT_PORTAL_TYPE;
@@ -24639,7 +24639,7 @@
           exports.ContextProvider = ContextProvider;
           exports.Element = Element2;
           exports.ForwardRef = ForwardRef;
-          exports.Fragment = Fragment31;
+          exports.Fragment = Fragment30;
           exports.Lazy = Lazy;
           exports.Memo = Memo;
           exports.Portal = Portal3;
@@ -26757,7 +26757,7 @@ The following color spaces are supported: srgb, display-p3, a98-rgb, prophoto-rg
           var ContextProvider = REACT_PROVIDER_TYPE;
           var Element2 = REACT_ELEMENT_TYPE;
           var ForwardRef = REACT_FORWARD_REF_TYPE;
-          var Fragment31 = REACT_FRAGMENT_TYPE;
+          var Fragment30 = REACT_FRAGMENT_TYPE;
           var Lazy = REACT_LAZY_TYPE;
           var Memo = REACT_MEMO_TYPE;
           var Portal3 = REACT_PORTAL_TYPE;
@@ -26816,7 +26816,7 @@ The following color spaces are supported: srgb, display-p3, a98-rgb, prophoto-rg
           exports.ContextProvider = ContextProvider;
           exports.Element = Element2;
           exports.ForwardRef = ForwardRef;
-          exports.Fragment = Fragment31;
+          exports.Fragment = Fragment30;
           exports.Lazy = Lazy;
           exports.Memo = Memo;
           exports.Portal = Portal3;
@@ -28358,7 +28358,7 @@ The following color spaces are supported: srgb, display-p3, a98-rgb, prophoto-rg
           var ContextProvider = REACT_PROVIDER_TYPE;
           var Element2 = REACT_ELEMENT_TYPE;
           var ForwardRef = REACT_FORWARD_REF_TYPE;
-          var Fragment31 = REACT_FRAGMENT_TYPE;
+          var Fragment30 = REACT_FRAGMENT_TYPE;
           var Lazy = REACT_LAZY_TYPE;
           var Memo = REACT_MEMO_TYPE;
           var Portal3 = REACT_PORTAL_TYPE;
@@ -28426,7 +28426,7 @@ The following color spaces are supported: srgb, display-p3, a98-rgb, prophoto-rg
           exports.ContextProvider = ContextProvider;
           exports.Element = Element2;
           exports.ForwardRef = ForwardRef;
-          exports.Fragment = Fragment31;
+          exports.Fragment = Fragment30;
           exports.Lazy = Lazy;
           exports.Memo = Memo;
           exports.Portal = Portal3;
@@ -55252,7 +55252,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime55.jsxs)(
       "div",
       {
-        className: "difficulty-container",
+        className: (0, import_classnames.default)("difficulty-container", { active: checked }),
         onClick: () => onChange({
           target: { value: id }
         }),
@@ -55261,6 +55261,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             "img",
             {
               src: imageSrc,
+              alt: "",
               className: (0, import_classnames.default)("difficulty-image", {
                 bob: checked
               })
@@ -55277,7 +55278,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
               onChange
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime55.jsx)("label", { htmlFor: id, className: (0, import_classnames.default)({ active: checked }), children: label })
+          /* @__PURE__ */ (0, import_jsx_runtime55.jsx)("span", { className: "difficulty-container__status", children: checked ? "Selected rank" : "Crew rank" }),
+          /* @__PURE__ */ (0, import_jsx_runtime55.jsx)("label", { htmlFor: id, children: label })
         ]
       }
     );
@@ -55312,8 +55314,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       updateGameSettings({ ...gameSettings, spawnInterval: value });
     };
     const { scoreMultiplier } = difficulties_default[difficulty];
-    return /* @__PURE__ */ (0, import_jsx_runtime56.jsxs)("div", { className: "difficulty-selection space-container fade-in", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime56.jsx)("h3", { className: "space-themed-header-text", children: "Difficulty:" }),
+    return /* @__PURE__ */ (0, import_jsx_runtime56.jsxs)("main", { className: "difficulty-selection mission-panel fade-in", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime56.jsxs)("header", { className: "screen-heading", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime56.jsx)("p", { className: "screen-eyebrow", children: "Flight configuration" }),
+        /* @__PURE__ */ (0, import_jsx_runtime56.jsx)("h1", { children: "Choose your rank" }),
+        /* @__PURE__ */ (0, import_jsx_runtime56.jsx)("p", { children: "Set the pace of your journey. You can fine-tune it at any time." })
+      ] }),
       /* @__PURE__ */ (0, import_jsx_runtime56.jsx)("div", { className: "difficulties-container", children: Object.entries(difficulties_default).map(([key, { label, img }]) => /* @__PURE__ */ (0, import_jsx_runtime56.jsx)(
         DifficultyOption_default,
         {
@@ -55326,11 +55332,14 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         },
         key
       )) }),
-      /* @__PURE__ */ (0, import_jsx_runtime56.jsxs)("div", { className: "difficulty-selection__score-multiplier space-themed-text", children: [
-        "Score multiplier: x ",
-        scoreMultiplier
+      /* @__PURE__ */ (0, import_jsx_runtime56.jsxs)("div", { className: "difficulty-selection__score-multiplier", children: [
+        "Mission reward ",
+        /* @__PURE__ */ (0, import_jsx_runtime56.jsxs)("strong", { children: [
+          "\xD7",
+          scoreMultiplier
+        ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime56.jsx)("div", { className: "space-themed-text difficulty-description", children: description }),
+      /* @__PURE__ */ (0, import_jsx_runtime56.jsx)("div", { className: "difficulty-description", children: description }),
       /* @__PURE__ */ (0, import_jsx_runtime56.jsx)(
         AdvancedSettings_default,
         {
@@ -55369,7 +55378,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime57.jsxs)(
       "div",
       {
-        className: (0, import_classnames2.default)("level-container", { locked }),
+        className: (0, import_classnames2.default)("level-container", {
+          active: selectedLevel === index,
+          locked
+        }),
         onClick: () => locked ? "" : handleLevelChange(index),
         children: [
           /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(
@@ -55382,16 +55394,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
               })
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(
-            "label",
-            {
-              htmlFor: `level-${index}`,
-              className: (0, import_classnames2.default)({
-                active: selectedLevel === index
-              }),
-              children: level.name
-            }
-          ),
+          /* @__PURE__ */ (0, import_jsx_runtime57.jsx)("span", { className: "level-container__status", children: locked ? "Locked sector" : selectedLevel === index ? "Destination selected" : `Sector ${index + 1}` }),
+          /* @__PURE__ */ (0, import_jsx_runtime57.jsx)("label", { htmlFor: `level-${index}`, children: level.name }),
           /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(
             "input",
             {
@@ -55491,6 +55495,18 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
 
   // app/javascript/key-quest/src/assets/crystal1.png
   var crystal1_default = "/assets/crystal1-7X4EUWIH.png";
+
+  // app/javascript/key-quest/src/assets/galacticCoreCrystal.png
+  var galacticCoreCrystal_default = "/assets/galacticCoreCrystal-XAVSL6TP.png";
+
+  // app/javascript/key-quest/src/assets/galacticCoreReactor.png
+  var galacticCoreReactor_default = "/assets/galacticCoreReactor-XQJKYBHL.png";
+
+  // app/javascript/key-quest/src/assets/galacticCoreSentinel.png
+  var galacticCoreSentinel_default = "/assets/galacticCoreSentinel-HOC3OJYI.png";
+
+  // app/javascript/key-quest/src/assets/galacticCoreSingularity.png
+  var galacticCoreSingularity_default = "/assets/galacticCoreSingularity-NTKHPMGQ.png";
 
   // app/javascript/key-quest/src/levels.ts
   var ALL_LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP".split("");
@@ -55744,7 +55760,14 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       name: "Galactic Core",
       words: LEVEL_FIVE_WORDS,
       letters: ALL_CHARACTERS,
-      img: core_default
+      img: core_default,
+      levelImages: [
+        galacticCoreCrystal_default,
+        galacticCoreSentinel_default,
+        galacticCoreSingularity_default,
+        galacticCoreReactor_default,
+        galacticCoreSingularity_default
+      ]
     }
   ];
   var levels_default = levels;
@@ -55757,8 +55780,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     handleStartLevel
   }) => {
     const { gameScores, isScoresLoading } = useScoreTracking();
-    return /* @__PURE__ */ (0, import_jsx_runtime58.jsx)("div", { className: "levels space-themed-header-text fade-in", children: isScoresLoading ? /* @__PURE__ */ (0, import_jsx_runtime58.jsx)("div", {}) : /* @__PURE__ */ (0, import_jsx_runtime58.jsxs)(import_jsx_runtime58.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime58.jsx)("div", { children: "Select Level:" }),
+    return /* @__PURE__ */ (0, import_jsx_runtime58.jsx)("main", { className: "levels mission-panel fade-in", children: isScoresLoading ? /* @__PURE__ */ (0, import_jsx_runtime58.jsx)("div", {}) : /* @__PURE__ */ (0, import_jsx_runtime58.jsxs)(import_jsx_runtime58.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime58.jsxs)("header", { className: "screen-heading", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime58.jsx)("p", { className: "screen-eyebrow", children: "Mission control" }),
+        /* @__PURE__ */ (0, import_jsx_runtime58.jsx)("h1", { children: "Select your destination" }),
+        /* @__PURE__ */ (0, import_jsx_runtime58.jsx)("p", { children: "Each sector tests a different part of your keyboard command." })
+      ] }),
       /* @__PURE__ */ (0, import_jsx_runtime58.jsx)("div", { className: "levels-container", children: levels_default.map((level, index) => /* @__PURE__ */ (0, import_jsx_runtime58.jsx)(
         Level_default,
         {
@@ -56027,18 +56054,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   // app/javascript/key-quest/src/components/loading/Loading.tsx
   var import_jsx_runtime60 = __toESM(require_jsx_runtime());
   var Loading = () => {
-    return /* @__PURE__ */ (0, import_jsx_runtime60.jsx)(
-      "div",
-      {
-        style: {
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100vh"
-        },
-        children: /* @__PURE__ */ (0, import_jsx_runtime60.jsx)(CircularProgress_default, { size: 60, style: { color: "white" } })
-      }
-    );
+    return /* @__PURE__ */ (0, import_jsx_runtime60.jsxs)("div", { className: "loading-screen", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime60.jsx)("div", { className: "loading-screen__radar", children: /* @__PURE__ */ (0, import_jsx_runtime60.jsx)(CircularProgress_default, { size: 78 }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime60.jsx)("p", { className: "screen-eyebrow", children: "Calibrating navigation" }),
+      /* @__PURE__ */ (0, import_jsx_runtime60.jsx)("strong", { children: "Preparing your mission" })
+    ] });
   };
   var Loading_default = Loading;
 
@@ -56228,7 +56248,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         "div",
         {
           ref,
-          className: (0, import_classnames4.default)(`word ${className}`, { paused: isPaused }),
+          className: (0, import_classnames4.default)(`word ${className}`, {
+            active: isActive,
+            paused: isPaused
+          }),
           style: style4,
           children: word.split("").map((char2, index) => /* @__PURE__ */ (0, import_jsx_runtime64.jsx)(
             Letter_default,
@@ -56273,6 +56296,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     (0, import_react11.useEffect)(() => {
       elementsRef.current = elements;
     }, [elements]);
+    (0, import_react11.useEffect)(() => {
+      if (activeWordIndex === null) setTypedChars(0);
+    }, [activeWordIndex]);
     const getRandomElement = () => {
       const isWord = Math.random() > 0.5;
       let availableWords = words;
@@ -56294,21 +56320,19 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     };
     const triggerPopEffect = (elementIndex) => {
       const popDuration = 500;
-      const elementToPop = document.querySelector(
-        `[data-index="${elementIndex}"]`
+      if (isFxSoundOn) dingSound(fxVolume);
+      setElements(
+        (prevElements) => prevElements.map(
+          (el, index) => index === elementIndex ? { ...el, isPopping: true } : el
+        )
       );
-      if (elementToPop) {
-        elementToPop.classList.add("pop");
-        if (isFxSoundOn) dingSound(fxVolume);
-        setTimeout(() => {
-          elementToPop.classList.remove("pop");
-          setElements(
-            (prevElements) => prevElements.map(
-              (el, index) => index === elementIndex ? { ...el, isVisible: false, typed: false } : el
-            )
-          );
-        }, popDuration);
-      }
+      setTimeout(() => {
+        setElements(
+          (prevElements) => prevElements.map(
+            (el, index) => index === elementIndex ? { ...el, isVisible: false, isPopping: false, typed: false } : el
+          )
+        );
+      }, popDuration);
     };
     const triggerFizzleEffect = (elementIndex) => {
       const fizzleDuration = 500;
@@ -56324,6 +56348,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             (prevElements) => prevElements.map(
               (el, index) => index === elementIndex ? { ...el, isVisible: false, typed: false } : el
             )
+          );
+          setActiveWordIndex(
+            (currentIndex) => currentIndex === elementIndex ? null : currentIndex
           );
         }, fizzleDuration);
       }
@@ -56353,7 +56380,6 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           onTotalKeystrokesChange((prev2) => prev2 + 1);
         }
         let updatedElements = [...elementsRef.current];
-        let foundMatch = false;
         const scoreMultiplier = difficulties_default[difficulty].scoreMultiplier;
         if (activeWordIndex !== null) {
           const activeElement = updatedElements[activeWordIndex];
@@ -56361,7 +56387,6 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             const targetChar = activeElement.char[typedChars];
             if (targetChar && event.key === targetChar) {
               onCorrectKeystrokesChange((prev2) => prev2 + 1);
-              foundMatch = true;
               if (typedChars === activeElement.char.length - 1) {
                 setActiveWordIndex(null);
                 setTypedChars(0);
@@ -56378,13 +56403,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             const el = updatedElements[index];
             if (typeof el.char === "string") {
               const targetChar = el.char[0];
-              const elementRef = document.querySelector(
-                `[data-index="${index}"]`
-              );
-              if (elementRef?.classList.contains("pop")) continue;
+              if (el.isPopping) continue;
               if (el.isVisible && targetChar && event.key === targetChar) {
                 onCorrectKeystrokesChange((prev2) => prev2 + 1);
-                foundMatch = true;
                 if (el.char.length === 1) {
                   triggerPopEffect(index);
                   const points = 1 * scoreMultiplier;
@@ -56397,9 +56418,6 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
               }
             }
           }
-        }
-        if (foundMatch) {
-          setElements(updatedElements);
         }
       };
       if (!isPaused) {
@@ -56424,10 +56442,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         if (gameArea) {
           const gameAreaRect = gameArea.getBoundingClientRect();
           elements.forEach((el, index) => {
-            if (el.hasCollided || !el.isVisible) return;
+            if (el.hasCollided || el.isPopping || !el.isVisible) return;
             const elementRef = document.querySelector(`[data-index="${index}"]`);
             if (elementRef) {
-              if (elementRef.classList.contains("pop")) return;
               const elementRect = elementRef.getBoundingClientRect();
               if (elementRect.left <= gameAreaRect.left + 20) {
                 setElements(
@@ -56435,9 +56452,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
                     (elem, idx) => idx === index ? { ...elem, hasCollided: true } : elem
                   )
                 );
-                if (index === activeWordIndex) {
-                  setActiveWordIndex(null);
-                }
+                setActiveWordIndex(
+                  (currentIndex) => currentIndex === index ? null : currentIndex
+                );
                 triggerShieldCollisionEffect();
                 setHealth((prevHealth) => Math.max(prevHealth - 5, 0));
                 triggerFizzleEffect(index);
@@ -56448,7 +56465,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       };
       const interval = setInterval(checkCollision, 100);
       return () => clearInterval(interval);
-    }, [elements, activeWordIndex, setHealth, isFxSoundOn, fxVolume]);
+    }, [elements, setHealth, isFxSoundOn, fxVolume]);
     (0, import_react11.useEffect)(() => {
       const determineNextChar = () => {
         if (activeWordIndex !== null) {
@@ -56483,7 +56500,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             style: { top: `${element.top}%` },
             isPaused,
             isVisible: element.isVisible,
-            className: `scroll-speed-${scrollSpeed}`
+            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : ""}`
           },
           index
         ) : /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(
@@ -56496,7 +56513,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             isActive: index === activeWordIndex,
             typedChars,
             isVisible: element.isVisible,
-            className: `scroll-speed-${scrollSpeed}`
+            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : ""}`
           },
           index
         ) : null
@@ -56511,19 +56528,57 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var HealthAndScore = ({
     health,
     score,
-    time
+    time,
+    totalTime
   }) => {
-    return /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("div", { className: "healthAndScore space-container fade-in", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("div", { className: "healthBar", style: { width: `${health}%` } }),
-      /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("div", { className: "stats", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("span", { className: "score", children: [
-          "Score: ",
-          score
+    const timerCircumference = 2 * Math.PI * 34;
+    const timerOffset = timerCircumference * (1 - time / totalTime);
+    const formattedTime = `${String(Math.floor(time / 60)).padStart(2, "0")}:${String(
+      time % 60
+    ).padStart(2, "0")}`;
+    return /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("div", { className: "healthAndScore fade-in", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("section", { className: "hudMetric lifeSupport", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "hudLabel", children: "Life support" }),
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("strong", { children: [
+          health,
+          "%"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("span", { className: "time", children: [
-          "Time remaining: ",
-          time
-        ] })
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(
+          "div",
+          {
+            className: "healthBarTrack",
+            role: "progressbar",
+            "aria-label": "Life",
+            "aria-valuemin": 0,
+            "aria-valuemax": 100,
+            "aria-valuenow": health,
+            children: /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("div", { className: "healthBar", style: { width: `${health}%` } })
+          }
+        )
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("section", { className: "hudMetric scoreMetric", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "hudLabel", children: "Score" }),
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("strong", { children: score })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("section", { className: "hudMetric timeMetric", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("div", { className: "timeRing", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("svg", { viewBox: "0 0 80 80", "aria-hidden": "true", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("circle", { className: "timeTrack", cx: "40", cy: "40", r: "34" }),
+            /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(
+              "circle",
+              {
+                className: "timeProgress",
+                cx: "40",
+                cy: "40",
+                r: "34",
+                strokeDasharray: timerCircumference,
+                strokeDashoffset: timerOffset
+              }
+            )
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("strong", { children: formattedTime })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "hudLabel", children: "Time left" })
       ] })
     ] });
   };
@@ -56543,6 +56598,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var import_jsx_runtime68 = __toESM(require_jsx_runtime());
   var ScoreCard = ({
     accuracy,
+    handleLevelSelection,
+    levelImage,
+    levelName,
     levelScore,
     levelWon,
     newAllTimeBest,
@@ -56550,27 +56608,49 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     totalScore,
     wpm
   }) => {
-    return /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { className: "score-card space-themed-header-text", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("h1", { children: "Level completed!" }),
-      /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("h1", { children: levelWon ? "You WON" : "You lost..." }),
-      /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { children: [
-        "Total Score: ",
-        totalScore.toLocaleString()
+    const outcome = levelWon ? "success" : "failure";
+    return /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("section", { className: `score-card score-card--${outcome}`, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { className: "score-card__art", "aria-hidden": "true", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("div", { className: "score-card__orbit" }),
+        /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("img", { src: levelImage, alt: "" })
       ] }),
-      newAllTimeBest && /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("div", { className: "score-card_new-all-time-best", children: "New all-time best!!" }),
-      newHighScore && /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("div", { className: "score-card_new-high-score", children: "New high score!!" }),
-      /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { children: [
-        "Level Score: ",
-        levelScore.toLocaleString()
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { children: [
-        "Accuracy: ",
-        accuracy,
-        "%"
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { children: [
-        "WPM: ",
-        wpm
+      /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { className: "score-card__content", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("p", { className: "score-card__eyebrow", children: levelWon ? "Mission complete" : "Mission interrupted" }),
+        /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("h1", { children: levelWon ? "Sector secured" : "Force field collapsed" }),
+        /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("p", { className: "score-card__level", children: levelName }),
+        (newAllTimeBest || newHighScore) && /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { className: "score-card__awards", "aria-label": "New records", children: [
+          newAllTimeBest && /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("span", { children: "\u2605 All-time best" }),
+          newHighScore && /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("span", { children: "\u2726 New level record" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { className: "score-card__stats", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("span", { children: "Total score" }),
+            /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("strong", { children: totalScore.toLocaleString() })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("span", { children: "Mission score" }),
+            /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("strong", { children: levelScore.toLocaleString() })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("span", { children: "Accuracy" }),
+            /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("strong", { children: [
+              accuracy,
+              "%"
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("span", { children: "Speed" }),
+            /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("strong", { children: [
+              wpm,
+              " ",
+              /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("small", { children: "WPM" })
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("button", { className: "score-card__action", onClick: handleLevelSelection, children: [
+          "Select another level ",
+          /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("span", { "aria-hidden": "true", children: "\u2192" })
+        ] })
       ] })
     ] });
   };
@@ -56706,29 +56786,30 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       }, 1e3);
       return () => clearInterval(countdownInterval);
     }, []);
-    return /* @__PURE__ */ (0, import_jsx_runtime69.jsx)(import_jsx_runtime69.Fragment, { children: showLevelComplete ? /* @__PURE__ */ (0, import_jsx_runtime69.jsxs)(import_jsx_runtime69.Fragment, { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime69.jsx)(import_jsx_runtime69.Fragment, { children: showLevelComplete ? /* @__PURE__ */ (0, import_jsx_runtime69.jsx)("div", { className: "mission-summary fade-in", children: /* @__PURE__ */ (0, import_jsx_runtime69.jsx)(
+      ScoreCard_default,
+      {
+        accuracy,
+        handleLevelSelection,
+        levelImage: levels_default[selectedLevel].img,
+        levelName: levels_default[selectedLevel].name,
+        levelScore: totalLevelScore,
+        levelWon,
+        newHighScore,
+        newAllTimeBest: newAllTimeBestScore,
+        totalScore: totalGameScore ?? 0,
+        wpm
+      }
+    ) }) : /* @__PURE__ */ (0, import_jsx_runtime69.jsxs)(import_jsx_runtime69.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime69.jsx)(
-        ScoreCard_default,
+        HealthAndScore_default,
         {
-          accuracy,
-          levelScore: totalLevelScore,
-          levelWon,
-          newHighScore,
-          newAllTimeBest: newAllTimeBestScore,
-          totalScore: totalGameScore ?? 0,
-          wpm
+          health,
+          score: levelScore,
+          time: timer,
+          totalTime: LEVEL_TIME
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime69.jsx)(
-        Button_default,
-        {
-          variant: "contained",
-          size: "large",
-          onClick: handleLevelSelection,
-          children: "Select Level"
-        }
-      )
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime69.jsxs)(import_jsx_runtime69.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime69.jsxs)("div", { className: "gameContainer fade-in", children: [
         countdown > 0 && /* @__PURE__ */ (0, import_jsx_runtime69.jsx)("div", { className: "space-themed-header-text countdown fade-in pop", children: countdown }),
         /* @__PURE__ */ (0, import_jsx_runtime69.jsx)(person_default, {}),
@@ -56743,8 +56824,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             selectedLevel
           }
         )
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime69.jsx)(HealthAndScore_default, { health, score: levelScore, time: timer })
+      ] })
     ] }) });
   };
   var GameUI_default = GameUI;
@@ -56923,8 +57003,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const handleFxVolumeChange = (event, newValue) => {
       updateSoundSettings({ ...soundSettings, fxVolume: newValue });
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime70.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime70.jsx)("h4", { className: "space-themed-header-text", children: "Sound FX:" }),
+    return /* @__PURE__ */ (0, import_jsx_runtime70.jsxs)("div", { className: "sound-settings", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime70.jsx)("h4", { children: "Sound effects" }),
       /* @__PURE__ */ (0, import_jsx_runtime70.jsxs)("div", { className: "settings-section", children: [
         /* @__PURE__ */ (0, import_jsx_runtime70.jsx)(Button_default, { variant: "outlined", onClick: handleToggleFxSound, children: isFxSoundOn ? /* @__PURE__ */ (0, import_jsx_runtime70.jsx)(FaVolumeUp, {}) : /* @__PURE__ */ (0, import_jsx_runtime70.jsx)(FaVolumeMute, {}) }),
         /* @__PURE__ */ (0, import_jsx_runtime70.jsx)(
@@ -56939,7 +57019,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime70.jsx)("h4", { className: "space-themed-header-text", children: "Music:" }),
+      /* @__PURE__ */ (0, import_jsx_runtime70.jsx)("h4", { children: "Music" }),
       /* @__PURE__ */ (0, import_jsx_runtime70.jsxs)("div", { className: "settings-section", children: [
         /* @__PURE__ */ (0, import_jsx_runtime70.jsx)(Button_default, { variant: "outlined", onClick: handleToggleMusic, children: isMusicPlaying ? /* @__PURE__ */ (0, import_jsx_runtime70.jsx)(MdMusicNote, {}) : /* @__PURE__ */ (0, import_jsx_runtime70.jsx)(MdMusicOff, {}) }),
         /* @__PURE__ */ (0, import_jsx_runtime70.jsx)(
@@ -86938,7 +87018,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const handleChange = (event, newValue) => {
       setValue(newValue);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)("div", { className: "pause-menu space-container", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)("section", { className: "pause-menu mission-panel", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)("header", { className: "screen-heading", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("p", { className: "screen-eyebrow", children: "Navigation suspended" }),
+        /* @__PURE__ */ (0, import_jsx_runtime252.jsx)("h1", { children: "Mission paused" })
+      ] }),
       /* @__PURE__ */ (0, import_jsx_runtime252.jsxs)(Tabs_default, { value, onChange: handleChange, textColor: "inherit", children: [
         /* @__PURE__ */ (0, import_jsx_runtime252.jsx)(Tab_default, { className: "pause-menu__tab", label: "Audio" }),
         /* @__PURE__ */ (0, import_jsx_runtime252.jsx)(Tab_default, { className: "pause-menu__tab", label: "Difficulty" })
@@ -86953,7 +87037,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             size: "large",
             className: "difficulty-selection__button fade-in",
             onClick: handlePause,
-            children: "Unpause"
+            children: "Resume mission\xA0 \u2192"
           }
         )
       ] })
@@ -86979,7 +87063,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         main: "#1cd0f9"
       },
       error: {
-        main: "#red"
+        main: "#ff786a"
       },
       background: {
         default: "#fff"
@@ -87011,51 +87095,58 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       setSelectedLevel(levelIndex);
     };
     const handlePause = () => {
-      setIsPaused(!isPaused);
+      setIsPaused((paused) => !paused);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(ThemeProvider5, { theme, children: /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("div", { className: "App", children: loading ? /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(Loading_default, {}) : /* @__PURE__ */ (0, import_jsx_runtime253.jsxs)("div", { className: "App-content", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(import_Menu4.default, { onClick: handlePause, id: "menu-icon" }),
-      isGameStarted && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(Audio_default, {}),
-      isPaused && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("div", { className: "show-pause-menu" }),
-      isPaused && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(PauseMenu_default, { handlePause }),
-      currentPhase === 0 /* StartScreen */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsxs)(import_jsx_runtime253.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("img", { src: logo_default, className: "logo bob-and-fade" }),
-        /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(
-          Button_default,
-          {
-            variant: "contained",
-            size: "large",
-            onClick: goToDifficultySelection,
-            className: "fade-in",
-            children: "Start Game"
-          }
-        )
-      ] }),
-      currentPhase === 1 /* DifficultySelection */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(
-        DifficultySelection_default,
-        {
-          handleNext: goToLevelSelection,
-          buttonText: "Next"
-        }
-      ),
-      currentPhase === 2 /* LevelSelection */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(
-        LevelSelection_default,
-        {
-          selectedLevel,
-          handleLevelChange,
-          handleStartLevel: startLevel
-        }
-      ),
-      currentPhase === 3 /* GameUI */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(
-        GameUI_default,
-        {
-          isPaused,
-          handlePause,
-          selectedLevel,
-          handleLevelSelection: goToLevelSelection
-        }
-      )
-    ] }) }) });
+    return /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(ThemeProvider5, { theme, children: /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("div", { className: "App", children: loading ? /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(Loading_default, {}) : /* @__PURE__ */ (0, import_jsx_runtime253.jsxs)(
+      "div",
+      {
+        className: `App-content${currentPhase === 3 /* GameUI */ ? " game-active" : ""}`,
+        children: [
+          currentPhase === 3 /* GameUI */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(import_Menu4.default, { onClick: handlePause, id: "menu-icon" }),
+          isGameStarted && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(Audio_default, {}),
+          isPaused && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("div", { className: "show-pause-menu" }),
+          isPaused && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(PauseMenu_default, { handlePause }),
+          currentPhase === 0 /* StartScreen */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsxs)("main", { className: "start-screen fade-in", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("p", { className: "screen-eyebrow", children: "Deep-space typing adventure" }),
+            /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("img", { src: logo_default, className: "logo bob", alt: "Key Quest" }),
+            /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("p", { className: "start-screen__intro", children: "Defend your ship, master the keyboard, and chart a course through the galaxy." }),
+            /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(
+              Button_default,
+              {
+                variant: "contained",
+                size: "large",
+                onClick: goToDifficultySelection,
+                children: "Begin mission\xA0 \u2192"
+              }
+            )
+          ] }),
+          currentPhase === 1 /* DifficultySelection */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(
+            DifficultySelection_default,
+            {
+              handleNext: goToLevelSelection,
+              buttonText: "Next"
+            }
+          ),
+          currentPhase === 2 /* LevelSelection */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(
+            LevelSelection_default,
+            {
+              selectedLevel,
+              handleLevelChange,
+              handleStartLevel: startLevel
+            }
+          ),
+          currentPhase === 3 /* GameUI */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(
+            GameUI_default,
+            {
+              isPaused,
+              handlePause,
+              selectedLevel,
+              handleLevelSelection: goToLevelSelection
+            }
+          )
+        ]
+      }
+    ) }) });
   };
   var App_default = App;
 
