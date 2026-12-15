@@ -1,15 +1,29 @@
 @import '../../mixins'
 
 .react-simple-keyboard
-  position: absolute
+  position: fixed
   width: 90%
-  bottom: -270px
+  left: 5%
+  bottom: 20px
   background-color: #10a0df
   opacity: 0.9
   .highlight
-    +pulse-blue-animation
+    color: #08223a
+    background: #ffe66d
+    box-shadow: 0 0 0 3px white, 0 0 18px #ffe66d
+    font-weight: bold
+    transform: translateY(-2px)
   .highlight-shift
-    +pulse-blue-animation
+    color: #08223a
+    background: #ffe66d
+    box-shadow: 0 0 0 3px white, 0 0 18px #ffe66d
 
 .hg-button
   color: #084e6d
+
+@media (max-height: 600px)
+  .react-simple-keyboard
+    bottom: 12px
+
+  .hg-theme-default .hg-button
+    height: 32px

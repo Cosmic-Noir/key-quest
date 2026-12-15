@@ -17,6 +17,7 @@ interface GameElement {
   typed: boolean; //Indicating if the element has been typed
   isPaused: boolean;
   isVisible: boolean;
+  isPopping?: boolean;
   hasCollided?: boolean;
 }
 
@@ -59,6 +60,10 @@ const GameArea: React.FC<GameAreaProps> = ({
     elementsRef.current = elements;
   }, [elements]);
 
+  useEffect(() => {
+    if (activeWordIndex === null) setTypedChars(0);
+  }, [activeWordIndex]);
+
   const getRandomElement = () => {
     // 50% chance to choose a word
     const isWord = Math.random() > 0.5;
@@ -89,28 +94,23 @@ const GameArea: React.FC<GameAreaProps> = ({
   // Function to handle pop effect and removal
   const triggerPopEffect = (elementIndex: number) => {
     const popDuration = 500; // Duration of the pop effect
-    const elementToPop = document.querySelector(
-      `[data-index="${elementIndex}"]`
+    if (isFxSoundOn) dingSound(fxVolume);
+
+    setElements((prevElements) =>
+      prevElements.map((el, index) =>
+        index === elementIndex ? { ...el, isPopping: true } : el
+      )
     );
 
-    if (elementToPop) {
-      elementToPop.classList.add("pop");
-
-      if (isFxSoundOn) dingSound(fxVolume);
-
-      // Remove the class and hide the element after the effect duration
-      setTimeout(() => {
-        elementToPop.classList.remove("pop");
-        // Todo - Why not just add 'hidden' class intead of mapping? Seems unperformant, we already have the element.
-        setElements((prevElements) =>
-          prevElements.map((el, index) =>
-            index === elementIndex
-              ? { ...el, isVisible: false, typed: false }
-              : el
-          )
-        );
-      }, popDuration);
-    }
+    setTimeout(() => {
+      setElements((prevElements) =>
+        prevElements.map((el, index) =>
+          index === elementIndex
+            ? { ...el, isVisible: false, isPopping: false, typed: false }
+            : el
+        )
+      );
+    }, popDuration);
   };
 
   // Function to handle Fizzle effect and removal
@@ -137,6 +137,9 @@ const GameArea: React.FC<GameAreaProps> = ({
               ? { ...el, isVisible: false, typed: false }
               : el
           )
+        );
+        setActiveWordIndex((currentIndex) =>
+          currentIndex === elementIndex ? null : currentIndex
         );
       }, fizzleDuration);
     }
@@ -172,7 +175,6 @@ const GameArea: React.FC<GameAreaProps> = ({
       }
 
       let updatedElements = [...elementsRef.current];
-      let foundMatch = false;
       const scoreMultiplier = DIFFICULTIES[difficulty].scoreMultiplier;
 
       // If there is currently an active word being typed:
@@ -184,8 +186,6 @@ const GameArea: React.FC<GameAreaProps> = ({
 
           if (targetChar && event.key === targetChar) {
             onCorrectKeystrokesChange((prev) => prev + 1);
-            foundMatch = true;
-
             if (typedChars === activeElement.char.length - 1) {
               // Word completed
               setActiveWordIndex(null);
@@ -207,15 +207,10 @@ const GameArea: React.FC<GameAreaProps> = ({
             const targetChar = el.char[0];
 
             // Check if element is marked as popped
-            const elementRef = document.querySelector(
-              `[data-index="${index}"]`
-            );
-            if (elementRef?.classList.contains("pop")) continue;
+            if (el.isPopping) continue;
 
             if (el.isVisible && targetChar && event.key === targetChar) {
               onCorrectKeystrokesChange((prev) => prev + 1);
-              foundMatch = true;
-
               if (el.char.length === 1) {
                 // Single letter, pop effect and increase score
                 triggerPopEffect(index);
@@ -233,9 +228,6 @@ const GameArea: React.FC<GameAreaProps> = ({
         }
       }
 
-      if (foundMatch) {
-        setElements(updatedElements);
-      }
     };
 
     if (!isPaused) {
@@ -267,13 +259,11 @@ const GameArea: React.FC<GameAreaProps> = ({
         const gameAreaRect = gameArea.getBoundingClientRect();
         // Iterate over each game element to check for collision
         elements.forEach((el, index) => {
-          if (el.hasCollided || !el.isVisible) return;
+          if (el.hasCollided || el.isPopping || !el.isVisible) return;
 
           const elementRef = document.querySelector(`[data-index="${index}"]`);
 
           if (elementRef) {
-            if (elementRef.classList.contains("pop")) return;
-
             const elementRect = elementRef.getBoundingClientRect();
             // Check if the element has collided with the GameArea edge
             // Todo - Check if element has been marked as `pop` so we don't collide correct characters
@@ -286,9 +276,9 @@ const GameArea: React.FC<GameAreaProps> = ({
               );
 
               // If the element is the active word, reset the active word index
-              if (index === activeWordIndex) {
-                setActiveWordIndex(null);
-              }
+              setActiveWordIndex((currentIndex) =>
+                currentIndex === index ? null : currentIndex
+              );
 
               // Handle the collision:
               triggerShieldCollisionEffect();
@@ -305,7 +295,7 @@ const GameArea: React.FC<GameAreaProps> = ({
     // Set an interval to repeatedly check for collisions
     const interval = setInterval(checkCollision, 100);
     return () => clearInterval(interval);
-  }, [elements, activeWordIndex, setHealth, isFxSoundOn, fxVolume]);
+  }, [elements, setHealth, isFxSoundOn, fxVolume]);
 
   useEffect(() => {
     const determineNextChar = () => {
@@ -359,7 +349,9 @@ const GameArea: React.FC<GameAreaProps> = ({
               style={{ top: `${element.top}%` }}
               isPaused={isPaused}
               isVisible={element.isVisible}
-              className={`scroll-speed-${scrollSpeed}`}
+              className={`scroll-speed-${scrollSpeed}${
+                element.isPopping ? " pop" : ""
+              }`}
             />
           ) : (
             <Word
@@ -373,7 +365,9 @@ const GameArea: React.FC<GameAreaProps> = ({
               isActive={index === activeWordIndex}
               typedChars={typedChars}
               isVisible={element.isVisible}
-              className={`scroll-speed-${scrollSpeed}`}
+              className={`scroll-speed-${scrollSpeed}${
+                element.isPopping ? " pop" : ""
+              }`}
             />
           )
         ) : null

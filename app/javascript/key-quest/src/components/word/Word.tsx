@@ -21,7 +21,10 @@ const Word = forwardRef<HTMLDivElement, WordProps>(
     return (
       <div
         ref={ref}
-        className={classNames(`word ${className}`, { paused: isPaused })}
+        className={classNames(`word ${className}`, {
+          active: isActive,
+          paused: isPaused,
+        })}
         style={style}
       >
         {word.split("").map((char, index) => (

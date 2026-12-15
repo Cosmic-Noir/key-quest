@@ -1,6 +1,37 @@
 .word
   display: flex
 
+.word.active
+  padding: .12em .28em
+  border: 1px solid rgba(97, 216, 255, .9)
+  border-radius: .4em
+  background: rgba(0, 24, 51, .82)
+  box-shadow: 0 0 0 3px rgba(97, 216, 255, .15), 0 0 18px rgba(97, 216, 255, .55)
+  .isInWord
+    color: #d9f3ff
+    text-shadow: 0 0 6px rgba(97, 216, 255, .75)
+  .typedInWord
+    color: #61d8ff
+    opacity: .45
+  .highlighted
+    color: #08223a
+    background: #ffe66d
+    border-radius: .2em
+    box-shadow: 0 0 0 2px white, 0 0 16px #ffe66d
+    text-shadow: none
+    transform: translateY(-2px) scale(1.08)
+
+.word.pop
+  background: transparent
+  box-shadow: none
+  .isInWord
+    color: white
+    opacity: 1
+    background: transparent
+    box-shadow: none
+    text-shadow: 0 0 5px #10a0df, 0 0 10px #10a0df, 0 0 20px #8fcfeb
+    transform: none
+
 @keyframes scrollHorizontal
   from
     right: 0
