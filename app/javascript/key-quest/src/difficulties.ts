@@ -25,7 +25,7 @@ const DIFFICULTIES: Record<
     scrollSpeed: 11,
     difficulty: 'easy',
     scoreMultiplier: 1.0,
-    img: `/${spaceCadetDiff}`
+    img: spaceCadetDiff
   },
   medium: {
     label: "Orbital Officer",
@@ -36,7 +36,7 @@ const DIFFICULTIES: Record<
     scrollSpeed: 8,
     difficulty: 'medium',
     scoreMultiplier: 1.5,
-    img: `/${orbitalOfficerDiff}`
+    img: orbitalOfficerDiff
   },
   hard: {
     label: "Space Voyager",
@@ -47,7 +47,7 @@ const DIFFICULTIES: Record<
     scrollSpeed: 5,
     difficulty: 'hard',
     scoreMultiplier: 2.0,
-    img:`/${starVoyagerDiff}`
+    img: starVoyagerDiff
   },
 };
 

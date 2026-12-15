@@ -916,7 +916,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 300;
-  src: url("./roboto-cyrillic-ext-300-normal-UCP72L5J.woff2") format("woff2"), url("./roboto-cyrillic-ext-300-normal-N4V6LRHA.woff") format("woff");
+  src: url("/assets/roboto-cyrillic-ext-300-normal-UCP72L5J.woff2") format("woff2"), url("/assets/roboto-cyrillic-ext-300-normal-N4V6LRHA.woff") format("woff");
   unicode-range:
     U+0460-052F,
     U+1C80-1C88,
@@ -930,7 +930,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 300;
-  src: url("./roboto-cyrillic-300-normal-LGTRXHAO.woff2") format("woff2"), url("./roboto-cyrillic-300-normal-PKMRQ4JG.woff") format("woff");
+  src: url("/assets/roboto-cyrillic-300-normal-LGTRXHAO.woff2") format("woff2"), url("/assets/roboto-cyrillic-300-normal-PKMRQ4JG.woff") format("woff");
   unicode-range:
     U+0301,
     U+0400-045F,
@@ -943,7 +943,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 300;
-  src: url("./roboto-greek-ext-300-normal-DZMSE5NE.woff2") format("woff2"), url("./roboto-greek-ext-300-normal-JDJEPY2N.woff") format("woff");
+  src: url("/assets/roboto-greek-ext-300-normal-DZMSE5NE.woff2") format("woff2"), url("/assets/roboto-greek-ext-300-normal-JDJEPY2N.woff") format("woff");
   unicode-range: U+1F00-1FFF;
 }
 @font-face {
@@ -951,7 +951,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 300;
-  src: url("./roboto-greek-300-normal-3CIEDMLE.woff2") format("woff2"), url("./roboto-greek-300-normal-HVRLN5GJ.woff") format("woff");
+  src: url("/assets/roboto-greek-300-normal-3CIEDMLE.woff2") format("woff2"), url("/assets/roboto-greek-300-normal-HVRLN5GJ.woff") format("woff");
   unicode-range:
     U+0370-0377,
     U+037A-037F,
@@ -965,7 +965,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 300;
-  src: url("./roboto-vietnamese-300-normal-2MYGKVGN.woff2") format("woff2"), url("./roboto-vietnamese-300-normal-RRGTN5HO.woff") format("woff");
+  src: url("/assets/roboto-vietnamese-300-normal-2MYGKVGN.woff2") format("woff2"), url("/assets/roboto-vietnamese-300-normal-RRGTN5HO.woff") format("woff");
   unicode-range:
     U+0102-0103,
     U+0110-0111,
@@ -986,7 +986,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 300;
-  src: url("./roboto-latin-ext-300-normal-MLPY4GAE.woff2") format("woff2"), url("./roboto-latin-ext-300-normal-SN5EQTDH.woff") format("woff");
+  src: url("/assets/roboto-latin-ext-300-normal-MLPY4GAE.woff2") format("woff2"), url("/assets/roboto-latin-ext-300-normal-SN5EQTDH.woff") format("woff");
   unicode-range:
     U+0100-02AF,
     U+0304,
@@ -1006,7 +1006,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 300;
-  src: url("./roboto-latin-300-normal-INGFAHAD.woff2") format("woff2"), url("./roboto-latin-300-normal-ZDPFFQ7T.woff") format("woff");
+  src: url("/assets/roboto-latin-300-normal-INGFAHAD.woff2") format("woff2"), url("/assets/roboto-latin-300-normal-ZDPFFQ7T.woff") format("woff");
   unicode-range:
     U+0000-00FF,
     U+0131,
@@ -1036,7 +1036,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url("./roboto-cyrillic-ext-400-normal-ZDADDXVC.woff2") format("woff2"), url("./roboto-cyrillic-ext-400-normal-3LPF5CMR.woff") format("woff");
+  src: url("/assets/roboto-cyrillic-ext-400-normal-ZDADDXVC.woff2") format("woff2"), url("/assets/roboto-cyrillic-ext-400-normal-3LPF5CMR.woff") format("woff");
   unicode-range:
     U+0460-052F,
     U+1C80-1C88,
@@ -1050,7 +1050,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url("./roboto-cyrillic-400-normal-ZSAA7UM5.woff2") format("woff2"), url("./roboto-cyrillic-400-normal-LBMDEO7N.woff") format("woff");
+  src: url("/assets/roboto-cyrillic-400-normal-ZSAA7UM5.woff2") format("woff2"), url("/assets/roboto-cyrillic-400-normal-LBMDEO7N.woff") format("woff");
   unicode-range:
     U+0301,
     U+0400-045F,
@@ -1063,7 +1063,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url("./roboto-greek-ext-400-normal-W33USUDN.woff2") format("woff2"), url("./roboto-greek-ext-400-normal-XVSFLYYV.woff") format("woff");
+  src: url("/assets/roboto-greek-ext-400-normal-W33USUDN.woff2") format("woff2"), url("/assets/roboto-greek-ext-400-normal-XVSFLYYV.woff") format("woff");
   unicode-range: U+1F00-1FFF;
 }
 @font-face {
@@ -1071,7 +1071,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url("./roboto-greek-400-normal-XOLKJBVR.woff2") format("woff2"), url("./roboto-greek-400-normal-DTDUS3GJ.woff") format("woff");
+  src: url("/assets/roboto-greek-400-normal-XOLKJBVR.woff2") format("woff2"), url("/assets/roboto-greek-400-normal-DTDUS3GJ.woff") format("woff");
   unicode-range:
     U+0370-0377,
     U+037A-037F,
@@ -1085,7 +1085,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url("./roboto-vietnamese-400-normal-RHIHKZKP.woff2") format("woff2"), url("./roboto-vietnamese-400-normal-PKET2HVX.woff") format("woff");
+  src: url("/assets/roboto-vietnamese-400-normal-RHIHKZKP.woff2") format("woff2"), url("/assets/roboto-vietnamese-400-normal-PKET2HVX.woff") format("woff");
   unicode-range:
     U+0102-0103,
     U+0110-0111,
@@ -1106,7 +1106,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url("./roboto-latin-ext-400-normal-HADPAURF.woff2") format("woff2"), url("./roboto-latin-ext-400-normal-SAKQSSDU.woff") format("woff");
+  src: url("/assets/roboto-latin-ext-400-normal-HADPAURF.woff2") format("woff2"), url("/assets/roboto-latin-ext-400-normal-SAKQSSDU.woff") format("woff");
   unicode-range:
     U+0100-02AF,
     U+0304,
@@ -1126,7 +1126,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url("./roboto-latin-400-normal-JNYDHCS5.woff2") format("woff2"), url("./roboto-latin-400-normal-Q4ODZ3WO.woff") format("woff");
+  src: url("/assets/roboto-latin-400-normal-JNYDHCS5.woff2") format("woff2"), url("/assets/roboto-latin-400-normal-Q4ODZ3WO.woff") format("woff");
   unicode-range:
     U+0000-00FF,
     U+0131,
@@ -1156,7 +1156,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url("./roboto-cyrillic-ext-500-normal-RT57XU6V.woff2") format("woff2"), url("./roboto-cyrillic-ext-500-normal-63QYKTD7.woff") format("woff");
+  src: url("/assets/roboto-cyrillic-ext-500-normal-RT57XU6V.woff2") format("woff2"), url("/assets/roboto-cyrillic-ext-500-normal-63QYKTD7.woff") format("woff");
   unicode-range:
     U+0460-052F,
     U+1C80-1C88,
@@ -1170,7 +1170,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url("./roboto-cyrillic-500-normal-VGUGMQUU.woff2") format("woff2"), url("./roboto-cyrillic-500-normal-EWOBM23R.woff") format("woff");
+  src: url("/assets/roboto-cyrillic-500-normal-VGUGMQUU.woff2") format("woff2"), url("/assets/roboto-cyrillic-500-normal-EWOBM23R.woff") format("woff");
   unicode-range:
     U+0301,
     U+0400-045F,
@@ -1183,7 +1183,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url("./roboto-greek-ext-500-normal-EG34SLKX.woff2") format("woff2"), url("./roboto-greek-ext-500-normal-DH4R6GWZ.woff") format("woff");
+  src: url("/assets/roboto-greek-ext-500-normal-EG34SLKX.woff2") format("woff2"), url("/assets/roboto-greek-ext-500-normal-DH4R6GWZ.woff") format("woff");
   unicode-range: U+1F00-1FFF;
 }
 @font-face {
@@ -1191,7 +1191,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url("./roboto-greek-500-normal-UK3HGYAH.woff2") format("woff2"), url("./roboto-greek-500-normal-4FFXUO2E.woff") format("woff");
+  src: url("/assets/roboto-greek-500-normal-UK3HGYAH.woff2") format("woff2"), url("/assets/roboto-greek-500-normal-4FFXUO2E.woff") format("woff");
   unicode-range:
     U+0370-0377,
     U+037A-037F,
@@ -1205,7 +1205,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url("./roboto-vietnamese-500-normal-MMGFVVIT.woff2") format("woff2"), url("./roboto-vietnamese-500-normal-MGJIPXQT.woff") format("woff");
+  src: url("/assets/roboto-vietnamese-500-normal-MMGFVVIT.woff2") format("woff2"), url("/assets/roboto-vietnamese-500-normal-MGJIPXQT.woff") format("woff");
   unicode-range:
     U+0102-0103,
     U+0110-0111,
@@ -1226,7 +1226,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url("./roboto-latin-ext-500-normal-YDGUGZDL.woff2") format("woff2"), url("./roboto-latin-ext-500-normal-54UOCMUC.woff") format("woff");
+  src: url("/assets/roboto-latin-ext-500-normal-YDGUGZDL.woff2") format("woff2"), url("/assets/roboto-latin-ext-500-normal-54UOCMUC.woff") format("woff");
   unicode-range:
     U+0100-02AF,
     U+0304,
@@ -1246,7 +1246,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url("./roboto-latin-500-normal-7B6H4CLQ.woff2") format("woff2"), url("./roboto-latin-500-normal-D2G6CGAC.woff") format("woff");
+  src: url("/assets/roboto-latin-500-normal-7B6H4CLQ.woff2") format("woff2"), url("/assets/roboto-latin-500-normal-D2G6CGAC.woff") format("woff");
   unicode-range:
     U+0000-00FF,
     U+0131,
@@ -1276,7 +1276,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url("./roboto-cyrillic-ext-700-normal-CGJLHDSJ.woff2") format("woff2"), url("./roboto-cyrillic-ext-700-normal-ONXGOO3C.woff") format("woff");
+  src: url("/assets/roboto-cyrillic-ext-700-normal-CGJLHDSJ.woff2") format("woff2"), url("/assets/roboto-cyrillic-ext-700-normal-ONXGOO3C.woff") format("woff");
   unicode-range:
     U+0460-052F,
     U+1C80-1C88,
@@ -1290,7 +1290,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url("./roboto-cyrillic-700-normal-5AJTF7WJ.woff2") format("woff2"), url("./roboto-cyrillic-700-normal-IPHORMZK.woff") format("woff");
+  src: url("/assets/roboto-cyrillic-700-normal-5AJTF7WJ.woff2") format("woff2"), url("/assets/roboto-cyrillic-700-normal-IPHORMZK.woff") format("woff");
   unicode-range:
     U+0301,
     U+0400-045F,
@@ -1303,7 +1303,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url("./roboto-greek-ext-700-normal-NFBGOYNE.woff2") format("woff2"), url("./roboto-greek-ext-700-normal-BTQ6XUD4.woff") format("woff");
+  src: url("/assets/roboto-greek-ext-700-normal-NFBGOYNE.woff2") format("woff2"), url("/assets/roboto-greek-ext-700-normal-BTQ6XUD4.woff") format("woff");
   unicode-range: U+1F00-1FFF;
 }
 @font-face {
@@ -1311,7 +1311,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url("./roboto-greek-700-normal-ZNHE4XMS.woff2") format("woff2"), url("./roboto-greek-700-normal-P5ZVPXEB.woff") format("woff");
+  src: url("/assets/roboto-greek-700-normal-ZNHE4XMS.woff2") format("woff2"), url("/assets/roboto-greek-700-normal-P5ZVPXEB.woff") format("woff");
   unicode-range:
     U+0370-0377,
     U+037A-037F,
@@ -1325,7 +1325,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url("./roboto-vietnamese-700-normal-AMNZGFAJ.woff2") format("woff2"), url("./roboto-vietnamese-700-normal-VGK5HPLZ.woff") format("woff");
+  src: url("/assets/roboto-vietnamese-700-normal-AMNZGFAJ.woff2") format("woff2"), url("/assets/roboto-vietnamese-700-normal-VGK5HPLZ.woff") format("woff");
   unicode-range:
     U+0102-0103,
     U+0110-0111,
@@ -1346,7 +1346,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url("./roboto-latin-ext-700-normal-JI4GVSUV.woff2") format("woff2"), url("./roboto-latin-ext-700-normal-H5ENLSNU.woff") format("woff");
+  src: url("/assets/roboto-latin-ext-700-normal-JI4GVSUV.woff2") format("woff2"), url("/assets/roboto-latin-ext-700-normal-H5ENLSNU.woff") format("woff");
   unicode-range:
     U+0100-02AF,
     U+0304,
@@ -1366,7 +1366,7 @@ code {
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url("./roboto-latin-700-normal-AMOPRVUF.woff2") format("woff2"), url("./roboto-latin-700-normal-32XOYMKL.woff") format("woff");
+  src: url("/assets/roboto-latin-700-normal-AMOPRVUF.woff2") format("woff2"), url("/assets/roboto-latin-700-normal-32XOYMKL.woff") format("woff");
   unicode-range:
     U+0000-00FF,
     U+0131,

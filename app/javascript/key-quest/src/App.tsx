@@ -89,7 +89,7 @@ const App: React.FC = () => {
             {isPaused && <PauseMenu handlePause={handlePause} />}
             {currentPhase === GamePhase.StartScreen && (
               <>
-                <img src={`assets/${Logo}`} className="logo bob-and-fade" />
+                <img src={Logo} className="logo bob-and-fade" />
                 <Button
                   variant="contained"
                   size="large"

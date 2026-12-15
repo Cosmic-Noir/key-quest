@@ -46849,7 +46849,7 @@ try {
   };
 
   // app/javascript/key-quest/src/assets/Space.mp3
-  var Space_default = "./Space-ZTYUGHLG.mp3";
+  var Space_default = "/assets/Space-ZTYUGHLG.mp3";
 
   // app/javascript/key-quest/src/components/audio/Audio.tsx
   var import_jsx_runtime21 = __toESM(require_jsx_runtime());
@@ -46865,18 +46865,18 @@ try {
         audio.volume = musicVolume;
       }
     }, [isMusicPlaying, musicVolume]);
-    return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("audio", { id: "background-music", src: `/assets${Space_default}`, loop: true, children: "Your browser does not support the audio element." });
+    return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("audio", { id: "background-music", src: Space_default, loop: true, children: "Your browser does not support the audio element." });
   };
   var Audio_default = Audio2;
 
   // app/javascript/key-quest/src/assets/spaceCadetDiff.png
-  var spaceCadetDiff_default = "./spaceCadetDiff-BULBHYR6.png";
+  var spaceCadetDiff_default = "/assets/spaceCadetDiff-BULBHYR6.png";
 
   // app/javascript/key-quest/src/assets/orbitalOfficerDiff.png
-  var orbitalOfficerDiff_default = "./orbitalOfficerDiff-4UWAHIOA.png";
+  var orbitalOfficerDiff_default = "/assets/orbitalOfficerDiff-4UWAHIOA.png";
 
   // app/javascript/key-quest/src/assets/starVoyagerDiff.png
-  var starVoyagerDiff_default = "./starVoyagerDiff-MI5DYIR3.png";
+  var starVoyagerDiff_default = "/assets/starVoyagerDiff-MI5DYIR3.png";
 
   // app/javascript/key-quest/src/difficulties.ts
   var DIFFICULTIES = {
@@ -46888,7 +46888,7 @@ try {
       scrollSpeed: 11,
       difficulty: "easy",
       scoreMultiplier: 1,
-      img: `/${spaceCadetDiff_default}`
+      img: spaceCadetDiff_default
     },
     medium: {
       label: "Orbital Officer",
@@ -46898,7 +46898,7 @@ try {
       scrollSpeed: 8,
       difficulty: "medium",
       scoreMultiplier: 1.5,
-      img: `/${orbitalOfficerDiff_default}`
+      img: orbitalOfficerDiff_default
     },
     hard: {
       label: "Space Voyager",
@@ -46908,7 +46908,7 @@ try {
       scrollSpeed: 5,
       difficulty: "hard",
       scoreMultiplier: 2,
-      img: `/${starVoyagerDiff_default}`
+      img: starVoyagerDiff_default
     }
   };
   var difficulties_default = DIFFICULTIES;
@@ -55319,7 +55319,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         {
           checked: difficulty === key,
           id: key,
-          imageSrc: `/assets${img}`,
+          imageSrc: img,
           label,
           name: "difficulty",
           onChange: handleDifficultyChange
@@ -55451,46 +55451,46 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   };
 
   // app/javascript/key-quest/src/assets/trainingStation.png
-  var trainingStation_default = "./trainingStation-6YIAJ2JP.png";
+  var trainingStation_default = "/assets/trainingStation-6YIAJ2JP.png";
 
   // app/javascript/key-quest/src/assets/lexiconBelt.png
-  var lexiconBelt_default = "./lexiconBelt-QCZDI5S7.png";
+  var lexiconBelt_default = "/assets/lexiconBelt-QCZDI5S7.png";
 
   // app/javascript/key-quest/src/assets/nebula.png
-  var nebula_default = "./nebula-GZPCPDWG.png";
+  var nebula_default = "/assets/nebula-GZPCPDWG.png";
 
   // app/javascript/key-quest/src/assets/symbols.png
-  var symbols_default = "./symbols-IHBLAZFK.png";
+  var symbols_default = "/assets/symbols-IHBLAZFK.png";
 
   // app/javascript/key-quest/src/assets/core.png
-  var core_default = "./core-2JM53TIZ.png";
+  var core_default = "/assets/core-2JM53TIZ.png";
 
   // app/javascript/key-quest/src/assets/spaceProbe.png
-  var spaceProbe_default = "./spaceProbe-MQ6325I6.png";
+  var spaceProbe_default = "/assets/spaceProbe-MQ6325I6.png";
 
   // app/javascript/key-quest/src/assets/planet1.png
-  var planet1_default = "./planet1-HRERGU4J.png";
+  var planet1_default = "/assets/planet1-HRERGU4J.png";
 
   // app/javascript/key-quest/src/assets/planet2.png
-  var planet2_default = "./planet2-XVZOJKHM.png";
+  var planet2_default = "/assets/planet2-XVZOJKHM.png";
 
   // app/javascript/key-quest/src/assets/spaceStation.png
-  var spaceStation_default = "./spaceStation-HNXB4NCQ.png";
+  var spaceStation_default = "/assets/spaceStation-HNXB4NCQ.png";
 
   // app/javascript/key-quest/src/assets/asteroid2.png
-  var asteroid2_default = "./asteroid2-KQ76BOBU.png";
+  var asteroid2_default = "/assets/asteroid2-KQ76BOBU.png";
 
   // app/javascript/key-quest/src/assets/asteroids.png
-  var asteroids_default = "./asteroids-76OWM4VV.png";
+  var asteroids_default = "/assets/asteroids-76OWM4VV.png";
 
   // app/javascript/key-quest/src/assets/asteroid.png
-  var asteroid_default = "./asteroid-DKPEAMRO.png";
+  var asteroid_default = "/assets/asteroid-DKPEAMRO.png";
 
   // app/javascript/key-quest/src/assets/nebula1.png
-  var nebula1_default = "./nebula1-APRIYS4I.png";
+  var nebula1_default = "/assets/nebula1-APRIYS4I.png";
 
   // app/javascript/key-quest/src/assets/crystal1.png
-  var crystal1_default = "./crystal1-7X4EUWIH.png";
+  var crystal1_default = "/assets/crystal1-7X4EUWIH.png";
 
   // app/javascript/key-quest/src/levels.ts
   var ALL_LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP".split("");
@@ -55692,59 +55692,59 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       name: "Training Station",
       words: LEVEL_ONE_WORDS,
       letters: ALL_LETTERS,
-      img: `assets/${trainingStation_default}`,
+      img: trainingStation_default,
       levelImages: [
-        `/${spaceProbe_default}`,
-        `/${planet1_default}`,
-        `/${planet2_default}`,
-        `/${spaceStation_default}`,
-        `/${planet2_default}`
+        spaceProbe_default,
+        planet1_default,
+        planet2_default,
+        spaceStation_default,
+        planet2_default
       ]
     },
     {
       name: "Lexicon Asteroid Belt",
       words: LEVEL_TWO_WORDS,
       letters: ALL_LETTERS,
-      img: `assets/${lexiconBelt_default}`,
+      img: lexiconBelt_default,
       levelImages: [
-        `/${asteroid2_default}`,
-        `/${asteroids_default}`,
-        `/${asteroid_default}`,
-        `/${asteroid_default}`,
-        `/${asteroids_default}`
+        asteroid2_default,
+        asteroids_default,
+        asteroid_default,
+        asteroid_default,
+        asteroids_default
       ]
     },
     {
       name: "Nebula of Numbers",
       words: LEVEL_THREE_WORDS,
       letters: ALL_NUMBERS,
-      img: `assets/${nebula_default}`,
+      img: nebula_default,
       levelImages: [
-        `/${nebula1_default}`,
-        `/${nebula1_default}`,
-        `/${nebula1_default}`,
-        `/${nebula1_default}`,
-        `/${nebula1_default}`
+        nebula1_default,
+        nebula1_default,
+        nebula1_default,
+        nebula1_default,
+        nebula1_default
       ]
     },
     {
       name: "Interstellar Symbol Decryption",
       words: LEVEL_FOUR_WORDS,
       letters: ALL_SYMBOLS,
-      img: `assets/${symbols_default}`,
+      img: symbols_default,
       levelImages: [
-        `/${crystal1_default}`,
-        `/${crystal1_default}`,
-        `/${crystal1_default}`,
-        `/${crystal1_default}`,
-        `/${crystal1_default}`
+        crystal1_default,
+        crystal1_default,
+        crystal1_default,
+        crystal1_default,
+        crystal1_default
       ]
     },
     {
       name: "Galactic Core",
       words: LEVEL_FIVE_WORDS,
       letters: ALL_CHARACTERS,
-      img: `assets/${core_default}`
+      img: core_default
     }
   ];
   var levels_default = levels;
@@ -56049,10 +56049,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var import_react11 = __toESM(require_react());
 
   // app/javascript/key-quest/src/assets/ding.wav
-  var ding_default = "./ding-VCOIDQYY.wav";
+  var ding_default = "/assets/ding-VCOIDQYY.wav";
 
   // app/javascript/key-quest/src/assets/fizzle.wav
-  var fizzle_default = "./fizzle-MHNXS45T.wav";
+  var fizzle_default = "/assets/fizzle-MHNXS45T.wav";
 
   // app/javascript/key-quest/src/sounds/index.ts
   var dingSound = (volume) => {
@@ -56072,7 +56072,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     return /* @__PURE__ */ (0, import_jsx_runtime61.jsx)("div", { className: "image-gallery-container", children: srcs.map((src, index) => /* @__PURE__ */ (0, import_jsx_runtime61.jsx)(
       "img",
       {
-        src: `/assets${src}`,
+        src,
         className: `image-gallery-image image-${index}`,
         alt: `Dynamic level decoration ${index}`
       },
@@ -56530,12 +56530,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var HealthAndScore_default = HealthAndScore;
 
   // app/javascript/key-quest/src/components/person/astronaut.png
-  var astronaut_default = "./astronaut-S7EWH6I5.png";
+  var astronaut_default = "/assets/astronaut-S7EWH6I5.png";
 
   // app/javascript/key-quest/src/components/person/person.tsx
   var import_jsx_runtime67 = __toESM(require_jsx_runtime());
   var Person = () => {
-    return /* @__PURE__ */ (0, import_jsx_runtime67.jsx)("div", { className: "person bob", children: /* @__PURE__ */ (0, import_jsx_runtime67.jsx)("img", { src: `assets/${astronaut_default}`, alt: "Astronaut" }) });
+    return /* @__PURE__ */ (0, import_jsx_runtime67.jsx)("div", { className: "person bob", children: /* @__PURE__ */ (0, import_jsx_runtime67.jsx)("img", { src: astronaut_default, alt: "Astronaut" }) });
   };
   var person_default = Person;
 
@@ -86965,7 +86965,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var import_Menu4 = __toESM(require_Menu());
 
   // app/javascript/key-quest/src/assets/logo.png
-  var logo_default = "./logo-X3TJU2SY.png";
+  var logo_default = "/assets/logo-X3TJU2SY.png";
 
   // app/javascript/key-quest/src/App.tsx
   var import_jsx_runtime253 = __toESM(require_jsx_runtime());
@@ -87019,7 +87019,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       isPaused && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("div", { className: "show-pause-menu" }),
       isPaused && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(PauseMenu_default, { handlePause }),
       currentPhase === 0 /* StartScreen */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsxs)(import_jsx_runtime253.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("img", { src: `assets/${logo_default}`, className: "logo bob-and-fade" }),
+        /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("img", { src: logo_default, className: "logo bob-and-fade" }),
         /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(
           Button_default,
           {
@@ -98895,9 +98895,18 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   };
   var space_default = Space;
 
+  // public/index.html
+  var public_default = '<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8" />\n    <title>Key Quest</title>\n    <meta name="viewport" content="width=device-width, initial-scale=1" />\n    <link rel="icon" href="/favicon.ico" />\n  </head>\n  <body>\n    <div id="root"></div>\n    <script src="/assets/application.js"><\/script>\n    <link rel="stylesheet" href="/assets/application.css" />\n  </body>\n</html>\n';
+
   // app/javascript/key-quest/src/index.tsx
   var import_jsx_runtime257 = __toESM(require_jsx_runtime());
   var queryClient = new QueryClient();
+  if (public_default) {
+    new EventSource("/esbuild").addEventListener(
+      "change",
+      () => window.location.reload()
+    );
+  }
   document.addEventListener("DOMContentLoaded", () => {
     const rootElement = document.getElementById("root");
     if (rootElement) {

@@ -55,7 +55,7 @@ const DifficultySelection: React.FC<DifficultySelectionProps> = ({
           <DifficultyOption
             checked={difficulty === key}
             id={key}
-            imageSrc={`/assets${img}`}
+            imageSrc={img}
             key={key}
             label={label}
             name="difficulty"

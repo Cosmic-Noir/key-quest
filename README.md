@@ -90,6 +90,26 @@ This project is built using several modern web technologies and tools:
 
 Visit http://localhost:3000 in your browser to start playing!
 
+If port 3000 is already in use, set a different host port:
+
+```sh
+KEY_QUEST_PORT=3001 docker compose up --build
+```
+
+### Development checks
+
+```sh
+docker compose exec web yarn build
+docker compose exec web yarn typecheck
+docker compose exec web yarn test
+docker compose exec web bundle exec rails test
+```
+
+Open the browser-facing port while `yarn dev` is running. Esbuild rebuilds and
+reloads the page when frontend source, styles, imported assets, or
+`public/index.html` change; Rails continues to run internally on port 3000 for
+future backend work.
+
 5. Playing the Game -
    - Start the game, select a difficulty and level. Surviving levels unlocks the next adventure.
    - Type the letters and words as they appear on the screen.

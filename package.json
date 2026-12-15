@@ -32,11 +32,11 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "esbuild esbuild.config.js",
-    "watch": "CHOKIDAR_USEPOLLING=true node esbuild.config.js",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject",
+    "build": "node esbuild.config.js",
+    "dev": "node esbuild.config.js --serve",
+    "watch": "CHOKIDAR_USEPOLLING=true node esbuild.config.js --watch",
+    "test": "jest --config jest.config.js",
+    "typecheck": "tsc --noEmit",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build"
   },

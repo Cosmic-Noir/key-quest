@@ -1,18 +1,16 @@
+FROM node:18-bullseye AS node
+
 # Use Ruby 3.1.3 as the base image
 FROM ruby:3.1.3
 
 # Label with the version number
 LABEL version="0.1.0"
 
-# Install dependencies
-RUN apt-get update -qq && apt-get install -y \
-  curl \
-  gnupg2
-
-# Install Node.js 18.x and Yarn
-RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - && \
-  apt-get install -y nodejs && \
-  npm install --global yarn
+# Copy Node.js 18.x and Yarn from the official Node image.
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /opt/yarn-v1.22.22 /opt/yarn-v1.22.22
+RUN ln -s /opt/yarn-v1.22.22/bin/yarn /usr/local/bin/yarn && \
+  ln -s /opt/yarn-v1.22.22/bin/yarnpkg /usr/local/bin/yarnpkg
 
 # Set the working directory inside the container
 WORKDIR /key_quest

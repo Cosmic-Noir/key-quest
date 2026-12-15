@@ -6,7 +6,7 @@ import "./person.sass";
 const Person: React.FC = () => {
   return (
     <div className="person bob">
-      <img src={`assets/${astronaut}`} alt="Astronaut" />
+      <img src={astronaut} alt="Astronaut" />
     </div>
   );
 };
