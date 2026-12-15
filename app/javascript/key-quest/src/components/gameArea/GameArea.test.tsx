@@ -50,7 +50,8 @@ test("releases an active word when it collides so another word can be selected",
   );
 
   act(() => jest.advanceTimersByTime(1000));
-  fireEvent.keyDown(window, { key: "F" });
+  expect(document.querySelector(".word")).toHaveTextContent("Cadet");
+  fireEvent.keyDown(window, { key: "C" });
   expect(document.querySelector(".word")).toHaveClass("active");
 
   hasCollided = true;
@@ -61,6 +62,7 @@ test("releases an active word when it collides so another word can be selected",
   hasCollided = false;
   act(() => jest.advanceTimersByTime(400));
 
-  fireEvent.keyDown(window, { key: "F" });
+  expect(document.querySelector(".word")).toHaveTextContent("Report");
+  fireEvent.keyDown(window, { key: "R" });
   expect(document.querySelector(".word")).toHaveClass("active");
 });

@@ -55,26 +55,30 @@ const GameArea: React.FC<GameAreaProps> = ({
   const letters = level.letters;
 
   const elementsRef = useRef<GameElement[]>([]);
+  const wordIndexRef = useRef(0);
 
   useEffect(() => {
     elementsRef.current = elements;
   }, [elements]);
 
   useEffect(() => {
+    wordIndexRef.current = 0;
+  }, [difficulty, selectedLevel]);
+
+  useEffect(() => {
     if (activeWordIndex === null) setTypedChars(0);
   }, [activeWordIndex]);
 
   const getRandomElement = () => {
-    // 50% chance to choose a word
-    const isWord = Math.random() > 0.5;
-    let availableWords = words;
+    const isWord = Math.random() > 0.5 && wordIndexRef.current < words.length;
+    let char: string;
 
-    if (difficulty === "easy") {
-      availableWords = availableWords.map((w: string) => w.toLowerCase());
+    if (isWord) {
+      char = words[wordIndexRef.current];
+      wordIndexRef.current += 1;
+    } else {
+      char = letters[Math.floor(Math.random() * letters.length)];
     }
-    let char = isWord
-      ? availableWords[Math.floor(Math.random() * availableWords.length)]
-      : letters[Math.floor(Math.random() * letters.length)];
 
     if (difficulty === "easy") {
       char = char.toLowerCase();
