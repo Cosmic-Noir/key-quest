@@ -25,7 +25,7 @@ const theme = createTheme({
       main: "#1cd0f9",
     },
     error: {
-      main: "#red",
+      main: "#ff786a",
     },
     background: {
       default: "#fff",
@@ -73,7 +73,7 @@ const App: React.FC = () => {
   };
 
   const handlePause = () => {
-    setIsPaused(!isPaused);
+    setIsPaused((paused) => !paused);
   };
 
   return (
@@ -82,23 +82,33 @@ const App: React.FC = () => {
         {loading ? (
           <Loading />
         ) : (
-          <div className="App-content">
-            <MenuIcon onClick={handlePause} id="menu-icon" />
+          <div
+            className={`App-content${
+              currentPhase === GamePhase.GameUI ? " game-active" : ""
+            }`}
+          >
+            {currentPhase === GamePhase.GameUI && (
+              <MenuIcon onClick={handlePause} id="menu-icon" />
+            )}
             {isGameStarted && <Audio />}
             {isPaused && <div className="show-pause-menu"></div>}
             {isPaused && <PauseMenu handlePause={handlePause} />}
             {currentPhase === GamePhase.StartScreen && (
-              <>
-                <img src={Logo} className="logo bob-and-fade" />
+              <main className="start-screen fade-in">
+                <p className="screen-eyebrow">Deep-space typing adventure</p>
+                <img src={Logo} className="logo bob" alt="Key Quest" />
+                <p className="start-screen__intro">
+                  Defend your ship, master the keyboard, and chart a course
+                  through the galaxy.
+                </p>
                 <Button
                   variant="contained"
                   size="large"
                   onClick={goToDifficultySelection}
-                  className="fade-in"
                 >
-                  Start Game
+                  Begin mission&nbsp; →
                 </Button>
-              </>
+              </main>
             )}
             {currentPhase === GamePhase.DifficultySelection && (
               <DifficultySelection

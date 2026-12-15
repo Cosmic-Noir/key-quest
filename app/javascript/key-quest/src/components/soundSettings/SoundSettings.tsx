@@ -6,6 +6,8 @@ import { MdMusicNote, MdMusicOff } from "react-icons/md";
 import { FaVolumeMute } from "react-icons/fa";
 import { FaVolumeUp } from "react-icons/fa";
 
+import "./soundSettings.sass";
+
 const SoundSettings: React.FC = () => {
   const { soundSettings, updateSoundSettings } = useSoundSettings();
   const { isMusicPlaying, musicVolume, isFxSoundOn, fxVolume } = soundSettings!;
@@ -30,8 +32,8 @@ const SoundSettings: React.FC = () => {
   };
 
   return (
-    <div>
-      <h4 className="space-themed-header-text">Sound FX:</h4>
+    <div className="sound-settings">
+      <h4>Sound effects</h4>
       <div className="settings-section">
         <Button variant="outlined" onClick={handleToggleFxSound}>
           {isFxSoundOn ? <FaVolumeUp /> : <FaVolumeMute />}
@@ -45,7 +47,7 @@ const SoundSettings: React.FC = () => {
           step={0.01}
         />
       </div>
-      <h4 className="space-themed-header-text">Music:</h4>
+      <h4>Music</h4>
       <div className="settings-section">
         <Button variant="outlined" onClick={handleToggleMusic}>
           {isMusicPlaying ? <MdMusicNote /> : <MdMusicOff />}

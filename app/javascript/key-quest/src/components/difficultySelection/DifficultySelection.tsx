@@ -48,8 +48,12 @@ const DifficultySelection: React.FC<DifficultySelectionProps> = ({
   const { scoreMultiplier } = DIFFICULTIES[difficulty];
 
   return (
-    <div className="difficulty-selection space-container fade-in">
-      <h3 className="space-themed-header-text">Difficulty:</h3>
+    <main className="difficulty-selection mission-panel fade-in">
+      <header className="screen-heading">
+        <p className="screen-eyebrow">Flight configuration</p>
+        <h1>Choose your rank</h1>
+        <p>Set the pace of your journey. You can fine-tune it at any time.</p>
+      </header>
       <div className="difficulties-container">
         {Object.entries(DIFFICULTIES).map(([key, { label, img }]) => (
           <DifficultyOption
@@ -63,10 +67,10 @@ const DifficultySelection: React.FC<DifficultySelectionProps> = ({
           />
         ))}
       </div>
-      <div className="difficulty-selection__score-multiplier space-themed-text">
-        Score multiplier: x {scoreMultiplier}
+      <div className="difficulty-selection__score-multiplier">
+        Mission reward <strong>×{scoreMultiplier}</strong>
       </div>
-      <div className="space-themed-text difficulty-description">
+      <div className="difficulty-description">
         {description}
       </div>
       <AdvancedSettings
@@ -87,7 +91,7 @@ const DifficultySelection: React.FC<DifficultySelectionProps> = ({
           {buttonText}
         </Button>
       )}
-    </div>
+    </main>
   );
 };
 

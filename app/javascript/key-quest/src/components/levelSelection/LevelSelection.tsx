@@ -19,12 +19,16 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({
   const { gameScores, isScoresLoading } = useScoreTracking();
 
   return (
-    <div className="levels space-themed-header-text fade-in">
+    <main className="levels mission-panel fade-in">
       {isScoresLoading ? (
         <div></div>
       ) : (
         <>
-          <div>Select Level:</div>
+          <header className="screen-heading">
+            <p className="screen-eyebrow">Mission control</p>
+            <h1>Select your destination</h1>
+            <p>Each sector tests a different part of your keyboard command.</p>
+          </header>
           <div className="levels-container">
             {levels.map((level, index) => (
               <Level
@@ -42,7 +46,7 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({
           </Button>
         </>
       )}
-    </div>
+    </main>
   );
 };
 

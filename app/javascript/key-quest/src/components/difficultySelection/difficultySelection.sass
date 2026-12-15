@@ -1,51 +1,46 @@
 .difficulty-selection
   display: flex
   flex-direction: column
-  width: 80%
-  justify-content: space-evenly
-  gap: 15px
-  margin: 30px 10px
-  padding: 20px
+  width: min(980px, calc(100vw - 56px))
+  gap: 20px
   input
     display: none
-  label
-    display: inline-block
-    width: 200px
-    padding: 10px
-  label.active
-    border: 1px solid white
-    border-radius: 4px
-    box-shadow: 0 0 10px rgba(180, 210, 255, 0.7)
-    border-radius: 4px
 
 .difficulty-description
-  display: flex
-  align-items: center
-  min-width: 200px
-  text-align: left
+  max-width: 760px
   margin: 0 auto
-  line-height: 1.6
-  padding: 15px
-  letter-spacing: 0.05em
-  font-size: 20px
-  max-width: 800px
+  color: #b9d9e7
+  font-size: .98rem
+  line-height: 1.65
 
 .difficulties-container
-  display: flex
-  flex-direction: row
-  justify-content: space-around
-
-.difficulty-container
-  display: flex
-  flex-direction: column
-  gap: 10px
-  align-items: center
-  label
-    font-size: 18px
+  display: grid
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+  gap: 14px
 
 .difficulty-selection__button
   align-self: center
 
 .difficulty-selection__score-multiplier
-  margin-top: 20px
-  font-size: 20px
+  align-self: center
+  padding: 7px 12px
+  border: 1px solid rgba(97, 216, 255, .25)
+  border-radius: 999px
+  color: #8ed8f1
+  background: rgba(6, 52, 83, .42)
+  font-size: .72rem
+  font-weight: 700
+  letter-spacing: .12em
+  text-transform: uppercase
+
+  strong
+    margin-left: 7px
+    color: #fff
+    font-size: 1rem
+
+@media (max-width: 680px)
+  .difficulty-selection
+    width: min(520px, calc(100vw - 28px))
+
+  .difficulties-container
+    grid-template-columns: 1fr

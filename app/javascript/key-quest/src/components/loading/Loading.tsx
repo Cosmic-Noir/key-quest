@@ -1,16 +1,14 @@
 import CircularProgress from "@mui/material/CircularProgress";
+import "./loading.sass";
 
 const Loading = () => {
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        height: "100vh",
-      }}
-    >
-      <CircularProgress size={60} style={{ color: "white" }} />
+    <div className="loading-screen">
+      <div className="loading-screen__radar">
+        <CircularProgress size={78} />
+      </div>
+      <p className="screen-eyebrow">Calibrating navigation</p>
+      <strong>Preparing your mission</strong>
     </div>
   );
 };

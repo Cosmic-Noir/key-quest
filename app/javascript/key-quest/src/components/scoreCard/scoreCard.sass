@@ -1,11 +1,235 @@
 .score-card
-  > *
-    margin: 15px 0px
+  --result-accent: #61d8ff
+  --result-glow: rgba(97, 216, 255, .32)
+  position: relative
+  display: grid
+  grid-template-columns: minmax(210px, .8fr) minmax(390px, 1.2fr)
+  width: min(880px, calc(100vw - 48px))
+  max-height: calc(100dvh - 64px)
+  overflow: hidden
+  box-sizing: border-box
+  border: 1px solid rgba(142, 216, 241, .36)
+  border-radius: 26px
+  color: #fff
+  background: linear-gradient(135deg, rgba(8, 34, 62, .96), rgba(1, 18, 43, .9))
+  box-shadow: 0 24px 80px rgba(0, 9, 28, .58), 0 0 38px var(--result-glow), inset 0 1px rgba(255, 255, 255, .08)
+  text-align: left
 
-.score-card_new-high-score
-  color: #0ff902
-  text-shadow: none
+  &::before
+    content: ''
+    position: absolute
+    inset: 0
+    pointer-events: none
+    background: radial-gradient(circle at 12% 16%, rgba(255, 255, 255, .75) 0 1px, transparent 1.5px), radial-gradient(circle at 72% 12%, rgba(255, 255, 255, .55) 0 1px, transparent 1.5px), radial-gradient(circle at 86% 74%, rgba(255, 255, 255, .5) 0 1px, transparent 1.5px)
+    background-size: 150px 130px, 210px 180px, 170px 160px
+    opacity: .55
 
-.score-card_new-all-time-best
-  color: #f9f902
-  text-shadow: none
+.score-card--failure
+  --result-accent: #ff786a
+  --result-glow: rgba(255, 120, 106, .28)
+
+.score-card__art
+  position: relative
+  display: grid
+  place-items: center
+  min-height: 430px
+  overflow: hidden
+  border-right: 1px solid rgba(142, 216, 241, .15)
+  background: radial-gradient(circle at 50% 46%, var(--result-glow), transparent 58%)
+
+  &::after
+    content: ''
+    position: absolute
+    width: 245px
+    height: 245px
+    border: 1px solid rgba(142, 216, 241, .2)
+    border-radius: 50%
+
+  img
+    position: relative
+    z-index: 2
+    width: min(230px, 82%)
+    max-height: 270px
+    object-fit: contain
+    filter: drop-shadow(0 0 24px var(--result-glow))
+    animation: result-float 4s ease-in-out infinite
+
+.score-card__orbit
+  position: absolute
+  width: 300px
+  height: 110px
+  border: 1px solid var(--result-accent)
+  border-radius: 50%
+  opacity: .38
+  transform: rotate(-18deg)
+
+  &::after
+    content: ''
+    position: absolute
+    top: 50%
+    left: -4px
+    width: 8px
+    height: 8px
+    border-radius: 50%
+    background: var(--result-accent)
+    box-shadow: 0 0 12px var(--result-accent)
+
+.score-card__content
+  position: relative
+  z-index: 1
+  display: flex
+  flex-direction: column
+  justify-content: center
+  padding: 42px 46px
+
+  h1
+    margin: 4px 0 8px
+    max-width: 520px
+    font-size: clamp(2rem, 4vw, 3.7rem)
+    line-height: .98
+    letter-spacing: -.025em
+    text-shadow: 0 0 20px var(--result-glow)
+
+.score-card__eyebrow, .score-card__level
+  margin: 0
+
+.score-card__eyebrow
+  color: var(--result-accent)
+  font-size: .72rem
+  font-weight: 800
+  letter-spacing: .24em
+  text-transform: uppercase
+
+.score-card__level
+  color: #8ed8f1
+  font-size: .9rem
+  letter-spacing: .11em
+
+.score-card__awards
+  display: flex
+  flex-wrap: wrap
+  gap: 8px
+  margin-top: 18px
+
+  span
+    padding: 6px 10px
+    border: 1px solid rgba(255, 221, 90, .45)
+    border-radius: 999px
+    color: #ffe36e
+    background: rgba(255, 211, 71, .08)
+    font-size: .72rem
+    font-weight: 700
+    letter-spacing: .06em
+
+.score-card__stats
+  display: grid
+  grid-template-columns: repeat(2, minmax(0, 1fr))
+  gap: 10px
+  margin: 26px 0
+
+  > div
+    padding: 13px 15px
+    border: 1px solid rgba(142, 216, 241, .17)
+    border-radius: 12px
+    background: rgba(6, 52, 83, .46)
+
+  span, strong
+    display: block
+
+  span
+    margin-bottom: 4px
+    color: #8ed8f1
+    font-size: .62rem
+    font-weight: 700
+    letter-spacing: .16em
+    text-transform: uppercase
+
+  strong
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem)
+    line-height: 1.1
+
+  small
+    color: #8ed8f1
+    font-size: .55em
+    letter-spacing: .08em
+
+.score-card__action
+  align-self: flex-start
+  padding: 13px 18px
+  border: 1px solid var(--result-accent)
+  border-radius: 10px
+  color: #031c35
+  background: var(--result-accent)
+  box-shadow: 0 0 20px var(--result-glow)
+  cursor: pointer
+  font: inherit
+  font-size: .78rem
+  font-weight: 800
+  letter-spacing: .06em
+  text-transform: uppercase
+  transition: transform .15s ease, box-shadow .15s ease
+
+  span
+    margin-left: 10px
+
+  &:hover
+    transform: translateY(-2px)
+    box-shadow: 0 0 30px var(--result-glow)
+
+  &:focus-visible
+    outline: 3px solid #fff
+    outline-offset: 3px
+
+@keyframes result-float
+  0%, 100%
+    transform: translateY(0) rotate(-1deg)
+  50%
+    transform: translateY(-10px) rotate(1deg)
+
+@media (max-width: 680px)
+  .score-card
+    grid-template-columns: 1fr
+    width: min(520px, calc(100vw - 28px))
+    max-height: calc(100dvh - 28px)
+    overflow-y: auto
+
+  .score-card__art
+    min-height: 120px
+    border-right: 0
+    border-bottom: 1px solid rgba(142, 216, 241, .15)
+
+    &::after
+      width: 125px
+      height: 125px
+
+    img
+      width: 118px
+      max-height: 110px
+
+  .score-card__orbit
+    width: 180px
+    height: 65px
+
+  .score-card__content
+    padding: 25px
+
+  .score-card__stats
+    margin: 18px 0
+
+@media (max-height: 620px) and (min-width: 681px)
+  .score-card
+    grid-template-columns: 190px minmax(390px, 1fr)
+    width: min(800px, calc(100vw - 36px))
+
+  .score-card__art
+    min-height: 320px
+
+    img
+      width: 175px
+      max-height: 190px
+
+  .score-card__content
+    padding: 24px 34px
+
+  .score-card__stats
+    margin: 18px 0

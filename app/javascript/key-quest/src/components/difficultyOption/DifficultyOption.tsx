@@ -22,7 +22,7 @@ const DifficultyOption: React.FC<DifficultyOptionProps> = ({
 }) => {
   return (
     <div
-      className="difficulty-container"
+      className={classNames("difficulty-container", { active: checked })}
       onClick={() =>
         onChange({
           target: { value: id },
@@ -31,6 +31,7 @@ const DifficultyOption: React.FC<DifficultyOptionProps> = ({
     >
       <img
         src={imageSrc}
+        alt=""
         className={classNames("difficulty-image", {
           bob: checked,
         })}
@@ -43,7 +44,10 @@ const DifficultyOption: React.FC<DifficultyOptionProps> = ({
         checked={checked}
         onChange={onChange}
       />
-      <label htmlFor={id} className={classNames({ active: checked })}>
+      <span className="difficulty-container__status">
+        {checked ? "Selected rank" : "Crew rank"}
+      </span>
+      <label htmlFor={id}>
         {label}
       </label>
     </div>

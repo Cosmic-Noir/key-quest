@@ -1,0 +1,25 @@
+.loading-screen
+  display: flex
+  flex-direction: column
+  justify-content: center
+  align-items: center
+  min-height: 100vh
+  color: white
+
+  strong
+    font-size: 1.4rem
+    letter-spacing: .04em
+
+.loading-screen__radar
+  display: grid
+  place-items: center
+  width: 118px
+  height: 118px
+  margin-bottom: 24px
+  border: 1px solid rgba(142, 216, 241, .26)
+  border-radius: 50%
+  background: rgba(4, 39, 70, .58)
+  box-shadow: 0 0 35px rgba(97, 216, 255, .2)
+
+  .MuiCircularProgress-root
+    color: #61d8ff

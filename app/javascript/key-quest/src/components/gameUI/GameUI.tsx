@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import Button from "@mui/material/Button";
 import { GameArea } from "components/gameArea";
 import { HealthAndScore } from "components/healthAndScore";
 import { Person } from "components/person";
 import { ScoreCard } from "components/scoreCard";
 import { useScoreTracking } from "hooks/useScoreTracking";
 import { useGameSettings } from "hooks/useGameSettings";
+import levels from "levels";
 
 import "./gameUI.sass";
 
@@ -199,9 +199,12 @@ const GameUI: React.FC<GameUIProps> = ({
   return (
     <>
       {showLevelComplete ? (
-        <>
+        <div className="mission-summary fade-in">
           <ScoreCard
             accuracy={accuracy}
+            handleLevelSelection={handleLevelSelection}
+            levelImage={levels[selectedLevel].img}
+            levelName={levels[selectedLevel].name}
             levelScore={totalLevelScore}
             levelWon={levelWon}
             newHighScore={newHighScore}
@@ -209,16 +212,15 @@ const GameUI: React.FC<GameUIProps> = ({
             totalScore={totalGameScore ?? 0}
             wpm={wpm}
           />
-          <Button
-            variant="contained"
-            size="large"
-            onClick={handleLevelSelection}
-          >
-            Select Level
-          </Button>
-        </>
+        </div>
       ) : (
         <>
+          <HealthAndScore
+            health={health}
+            score={levelScore}
+            time={timer}
+            totalTime={LEVEL_TIME}
+          />
           <div className="gameContainer fade-in">
             {countdown > 0 && (
               <div className="space-themed-header-text countdown fade-in pop">
@@ -235,7 +237,6 @@ const GameUI: React.FC<GameUIProps> = ({
               selectedLevel={selectedLevel}
             />
           </div>
-          <HealthAndScore health={health} score={levelScore} time={timer} />
         </>
       )}
     </>

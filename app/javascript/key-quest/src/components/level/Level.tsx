@@ -26,7 +26,10 @@ const Level: React.FC<LevelProps> = ({
   return (
     <div
       key={index}
-      className={classNames("level-container", { locked: locked })}
+      className={classNames("level-container", {
+        active: selectedLevel === index,
+        locked: locked,
+      })}
       onClick={() => (locked ? "" : handleLevelChange(index))}
     >
       <img
@@ -36,12 +39,14 @@ const Level: React.FC<LevelProps> = ({
           bob: selectedLevel === index,
         })}
       />
-      <label
-        htmlFor={`level-${index}`}
-        className={classNames({
-          active: selectedLevel === index,
-        })}
-      >
+      <span className="level-container__status">
+        {locked
+          ? "Locked sector"
+          : selectedLevel === index
+            ? "Destination selected"
+            : `Sector ${index + 1}`}
+      </span>
+      <label htmlFor={`level-${index}`}>
         {level.name}
       </label>
       <input

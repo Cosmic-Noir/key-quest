@@ -1,24 +1,90 @@
 .healthAndScore
-  display: flex
   position: absolute
-  top: 20px
-  flex-direction: column
-  align-items: flex-start
-  justify-content: space-between
-  padding: 15px
+  top: 10px
+  left: 50%
+  width: min(72vw, 760px)
+  transform: translateX(-50%)
+  height: 72px
+  display: grid
+  grid-template-columns: 1fr 1fr 1fr
+  align-items: center
   color: white
-  font-size: 1.2rem
-  margin: 10px
-  width: 400px
-  z-index: 9
+  z-index: 8
+
+.hudMetric
+  display: flex
+  flex-direction: column
+
+.hudLabel
+  color: #8ed8f1
+  font-size: clamp(.55rem, .8vw, .75rem)
+  letter-spacing: .18em
+  text-transform: uppercase
+
+.lifeSupport
+  align-items: flex-start
+  gap: 3px
+  strong
+    font-size: clamp(1.35rem, 2.4vw, 2rem)
+    line-height: 1
+
+.healthBarTrack
+  width: clamp(110px, 18vw, 230px)
+  height: 6px
+  overflow: hidden
+  background: #264760
+  border-radius: 3px
 
 .healthBar
-  background-color: green
-  height: 20px
-  border-radius: 5px
+  height: 100%
+  background: #ff786a
+  border-radius: inherit
+  transition: width .2s ease
 
-.stats
-  display: flex
-  flex-direction: row
-  justify-content: space-between
-  width: 100%
+.scoreMetric
+  align-items: center
+  gap: 2px
+  strong
+    font-size: clamp(1.75rem, 3.2vw, 2.75rem)
+    line-height: 1
+
+.timeMetric
+  justify-self: end
+  align-items: center
+  gap: 1px
+
+.timeRing
+  position: relative
+  width: 58px
+  height: 58px
+  display: grid
+  place-items: center
+  svg
+    position: absolute
+    inset: 0
+    width: 100%
+    height: 100%
+    transform: rotate(-90deg)
+  strong
+    font-size: .8rem
+
+.timeTrack, .timeProgress
+  fill: none
+  stroke-width: 4
+
+.timeTrack
+  stroke: #254a66
+
+.timeProgress
+  stroke: #61d8ff
+  stroke-linecap: round
+  transition: stroke-dashoffset .2s linear
+
+@media (max-height: 600px)
+  .healthAndScore
+    top: 6px
+    height: 62px
+
+  .timeRing
+    width: 48px
+    height: 48px

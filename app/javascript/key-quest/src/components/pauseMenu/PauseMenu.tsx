@@ -18,7 +18,11 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ handlePause }) => {
   };
 
   return (
-    <div className="pause-menu space-container">
+    <section className="pause-menu mission-panel">
+      <header className="screen-heading">
+        <p className="screen-eyebrow">Navigation suspended</p>
+        <h1>Mission paused</h1>
+      </header>
       <Tabs value={value} onChange={handleChange} textColor="inherit">
         <Tab className="pause-menu__tab" label="Audio" />
         <Tab className="pause-menu__tab" label="Difficulty" />
@@ -32,10 +36,10 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ handlePause }) => {
           className="difficulty-selection__button fade-in"
           onClick={handlePause}
         >
-          Unpause
+          Resume mission&nbsp; →
         </Button>
       </Box>
-    </div>
+    </section>
   );
 };
 

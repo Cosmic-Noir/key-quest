@@ -1,33 +1,69 @@
 
 .pause-menu
   position: absolute
-  width: 60%
+  width: min(760px, calc(100vw - 40px))
+  max-height: calc(100dvh - 40px)
+  overflow-y: auto
   display: flex
   flex-direction: column
   align-items: center
   justify-content: center
-  top: 20px
+  top: 50%
+  left: 50%
+  transform: translate(-50%, -50%)
   z-index: 10
-  padding: 20px
-  border-radius: 4px
-  > *
-    margin: 10px
+
+  .screen-heading
+    margin-bottom: 8px
+
   .difficulty-image
     display: none
   .difficulty-selection
     border: none
     background: none
     box-shadow: none
+    width: 100%
     margin: 0
     padding: 0
+    gap: 12px
+
+    &::before, .screen-heading
+      display: none
+
+    .difficulties-container
+      width: 100%
+
+    .difficulty-container
+      padding-block: 12px
+
+    .difficulty-description
+      font-size: .82rem
+
   .MuiBox-root
     display: flex
     justify-content: center
 
+  .MuiTabs-root
+    min-height: 42px
+    border-bottom: 1px solid rgba(142, 216, 241, .15)
+
+  .MuiTabs-indicator
+    background: #61d8ff
+
+  .MuiTab-root
+    min-height: 42px
+    color: #8ed8f1
+    font-size: .72rem
+    font-weight: 800
+    letter-spacing: .12em
+
+  .Mui-selected
+    color: #fff
+
 /* Overlay to darken the background */
 .show-pause-menu
-  background: black
-  opacity: 50%
+  background: rgba(0, 8, 24, .72)
+  backdrop-filter: blur(8px)
   width: 100%
   height: 100%
   position: fixed
@@ -46,3 +82,16 @@
   flex-direction: column
   align-items: center
   gap: 20px
+  width: min(100%, 600px)
+  box-sizing: border-box
+
+@media (max-width: 680px)
+  .pause-menu
+    width: calc(100vw - 24px)
+    max-height: calc(100dvh - 24px)
+
+    .difficulty-container
+      display: flex
+
+  .pause-menu__content
+    padding: 16px !important
