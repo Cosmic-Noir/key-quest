@@ -13,6 +13,10 @@ import asteroidsImg from 'assets/asteroids.png';
 import asteroidImg from 'assets/asteroid.png';
 import nebula1Img from 'assets/nebula1.png';
 import crystal1Img from 'assets/crystal1.png';
+import galacticCoreCrystalImg from 'assets/galacticCoreCrystal.png';
+import galacticCoreReactorImg from 'assets/galacticCoreReactor.png';
+import galacticCoreSentinelImg from 'assets/galacticCoreSentinel.png';
+import galacticCoreSingularityImg from 'assets/galacticCoreSingularity.png';
 
 const ALL_LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP".split("");
 const ALL_NUMBERS = "1234567890".split("");
@@ -299,7 +303,14 @@ const levels: Level[] = [
     name: "Galactic Core",
     words: LEVEL_FIVE_WORDS,
     letters: ALL_CHARACTERS,
-    img: coreImg
+    img: coreImg,
+    levelImages: [
+      galacticCoreCrystalImg,
+      galacticCoreSentinelImg,
+      galacticCoreSingularityImg,
+      galacticCoreReactorImg,
+      galacticCoreSingularityImg
+    ]
   }
 ];
 
