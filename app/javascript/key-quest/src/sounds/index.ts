@@ -2,6 +2,7 @@ import dingSoundAudio from 'assets/ding.wav';
 import fizzleSoundAudio from 'assets/fizzle.wav';
 
 type AudioContextConstructor = typeof AudioContext;
+const POWER_EFFECT_GAIN = 0.3;
 
 let sharedAudioContext: AudioContext | null = null;
 
@@ -34,7 +35,7 @@ const playSweep = (
   oscillator.type = type;
   oscillator.frequency.setValueAtTime(startFrequency, now);
   oscillator.frequency.exponentialRampToValueAtTime(endFrequency, now + duration);
-  gain.gain.setValueAtTime(Math.max(volume * 0.22, 0.0001), now);
+  gain.gain.setValueAtTime(Math.max(volume * POWER_EFFECT_GAIN, 0.0001), now);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
   oscillator.connect(gain);
   gain.connect(context.destination);

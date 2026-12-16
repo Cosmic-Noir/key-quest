@@ -1,16 +1,41 @@
 import levels, { Difficulty } from "./levels";
+import DIFFICULTIES from "./difficulties";
 
 const difficulties: Difficulty[] = ["easy", "medium", "hard"];
+const expectedBankSizes: Record<Difficulty, number> = {
+  easy: 40,
+  medium: 50,
+  hard: 72,
+};
 
 test("every level has a substantial non-repeating target bank", () => {
   levels.forEach((level) => {
     difficulties.forEach((difficulty) => {
       const words = level.words[difficulty];
-      const expectedSize = difficulty === "easy" ? 24 : difficulty === "medium" ? 30 : 36;
+      const expectedSize = expectedBankSizes[difficulty];
 
       expect(words).toHaveLength(expectedSize);
       expect(new Set(words).size).toBe(words.length);
     });
+  });
+});
+
+test("authored banks outlast expected word demand in a sixty-second round", () => {
+  difficulties.forEach((difficulty) => {
+    const totalSpawns = 60_000 / DIFFICULTIES[difficulty].spawnInterval;
+    const expectedWordSpawns = totalSpawns * 0.5;
+
+    expect(expectedBankSizes[difficulty]).toBeGreaterThan(expectedWordSpawns);
+  });
+});
+
+test.each([
+  ["easy", 8],
+  ["medium", 18],
+  ["hard", 24],
+] as const)("keeps %s targets within the intended readability length", (difficulty, maxLength) => {
+  levels.forEach((level) => {
+    expect(Math.max(...level.words[difficulty].map((word) => word.length))).toBeLessThanOrEqual(maxLength);
   });
 });
 
