@@ -91,8 +91,11 @@ const App: React.FC = () => {
               <MenuIcon onClick={handlePause} id="menu-icon" />
             )}
             {isGameStarted && <Audio />}
-            {isPaused && <div className="show-pause-menu"></div>}
-            {isPaused && <PauseMenu handlePause={handlePause} />}
+            {isPaused && (
+              <div className="show-pause-menu">
+                <PauseMenu handlePause={handlePause} />
+              </div>
+            )}
             {currentPhase === GamePhase.StartScreen && (
               <main className="start-screen fade-in">
                 <p className="screen-eyebrow">Deep-space typing adventure</p>
