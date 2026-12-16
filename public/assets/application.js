@@ -56397,6 +56397,30 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var fizzle_default = "/assets/fizzle-MHNXS45T.wav";
 
   // app/javascript/key-quest/src/sounds/index.ts
+  var sharedAudioContext = null;
+  var getAudioContext = () => {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    sharedAudioContext ||= new AudioContextClass();
+    return sharedAudioContext;
+  };
+  var playSweep = (volume, startFrequency, endFrequency, duration2, type) => {
+    const context = getAudioContext();
+    if (!context) return;
+    if (context.state === "suspended") void context.resume();
+    const now = context.currentTime;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(startFrequency, now);
+    oscillator.frequency.exponentialRampToValueAtTime(endFrequency, now + duration2);
+    gain.gain.setValueAtTime(Math.max(volume * 0.22, 1e-4), now);
+    gain.gain.exponentialRampToValueAtTime(1e-4, now + duration2);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(now);
+    oscillator.stop(now + duration2);
+  };
   var dingSound = (volume) => {
     const dingSound2 = new Audio(ding_default);
     dingSound2.volume = volume;
@@ -56407,6 +56431,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     fizzleSound2.volume = volume;
     fizzleSound2.play();
   };
+  var pulseSound = (volume) => playSweep(volume, 280, 65, 0.65, "sine");
+  var freezeSound = (volume) => playSweep(volume, 440, 1320, 0.45, "triangle");
+  var thawSound = (volume) => playSweep(volume, 880, 180, 0.7, "sine");
 
   // app/javascript/key-quest/src/components/imageGallery/ImageGallery.tsx
   var import_jsx_runtime61 = __toESM(require_jsx_runtime());
@@ -56687,6 +56714,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       const thawTimeout = setTimeout(() => {
         setIsFrozen(false);
         setFreezePhase("thawing");
+        if (isFxSoundOn) thawSound(fxVolume);
       }, FREEZE_DURATION);
       return () => {
         clearTimeout(holdTimeout);
@@ -56739,9 +56767,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         isVisible: true
       };
     };
-    const triggerPopEffect = (elementIndex) => {
+    const triggerPopEffect = (elementIndex, playSound = true) => {
       const popDuration = 500;
-      if (isFxSoundOn) dingSound(fxVolume);
+      if (playSound && isFxSoundOn) dingSound(fxVolume);
       setElements(
         (prevElements) => prevElements.map(
           (el, index) => index === elementIndex ? { ...el, isPopping: true } : el
@@ -56780,9 +56808,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           );
           if (!target) return;
           const targetRect = target.getBoundingClientRect();
-          const targetX = targetRect.left + targetRect.width / 2;
-          const targetY = targetRect.top + targetRect.height / 2;
-          if (Math.hypot(targetX - originX, targetY - originY) <= PULSE_RADIUS) {
+          const closestX = Math.max(
+            targetRect.left,
+            Math.min(originX, targetRect.right)
+          );
+          const closestY = Math.max(
+            targetRect.top,
+            Math.min(originY, targetRect.bottom)
+          );
+          if (Math.hypot(closestX - originX, closestY - originY) <= PULSE_RADIUS) {
             affectedIndexes.add(index);
           }
         });
@@ -56842,10 +56876,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       } else if (element.powerUp === "freeze") {
         setIsFrozen(true);
         setPowerUpMessage("FREEZE \xB7 THREATS FROZEN");
-        triggerPopEffect(elementIndex);
+        if (isFxSoundOn) freezeSound(fxVolume);
+        triggerPopEffect(elementIndex, false);
       } else if (element.powerUp === "pulse") {
         setPowerUpMessage("PULSE \xB7 LOCAL SECTOR CLEARED");
-        if (isFxSoundOn) dingSound(fxVolume);
+        if (isFxSoundOn) pulseSound(fxVolume);
         triggerPulseEffect(elementIndex);
       } else {
         triggerPopEffect(elementIndex);

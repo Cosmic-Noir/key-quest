@@ -1,7 +1,13 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useGameSettings } from "hooks/useGameSettings";
 import { useSoundSettings } from "hooks/useSoundSettings";
-import { dingSound, fizzleSound } from "sounds/index";
+import {
+  dingSound,
+  fizzleSound,
+  freezeSound,
+  pulseSound,
+  thawSound,
+} from "sounds/index";
 import { ImageGallery } from "components/imageGallery";
 import { VisualKeyboard } from "components/visualKeyboard";
 import { Letter } from "components/letter";
@@ -133,6 +139,7 @@ const GameArea: React.FC<GameAreaProps> = ({
     const thawTimeout = setTimeout(() => {
       setIsFrozen(false);
       setFreezePhase("thawing");
+      if (isFxSoundOn) thawSound(fxVolume);
     }, FREEZE_DURATION);
     return () => {
       clearTimeout(holdTimeout);
@@ -195,9 +202,9 @@ const GameArea: React.FC<GameAreaProps> = ({
   };
 
   // Function to handle pop effect and removal
-  const triggerPopEffect = (elementIndex: number) => {
+  const triggerPopEffect = (elementIndex: number, playSound = true) => {
     const popDuration = 500; // Duration of the pop effect
-    if (isFxSoundOn) dingSound(fxVolume);
+    if (playSound && isFxSoundOn) dingSound(fxVolume);
 
     setElements((prevElements) =>
       prevElements.map((el, index) =>
@@ -244,9 +251,15 @@ const GameArea: React.FC<GameAreaProps> = ({
         );
         if (!target) return;
         const targetRect = target.getBoundingClientRect();
-        const targetX = targetRect.left + targetRect.width / 2;
-        const targetY = targetRect.top + targetRect.height / 2;
-        if (Math.hypot(targetX - originX, targetY - originY) <= PULSE_RADIUS) {
+        const closestX = Math.max(
+          targetRect.left,
+          Math.min(originX, targetRect.right)
+        );
+        const closestY = Math.max(
+          targetRect.top,
+          Math.min(originY, targetRect.bottom)
+        );
+        if (Math.hypot(closestX - originX, closestY - originY) <= PULSE_RADIUS) {
           affectedIndexes.add(index);
         }
       });
@@ -319,10 +332,11 @@ const GameArea: React.FC<GameAreaProps> = ({
     } else if (element.powerUp === "freeze") {
       setIsFrozen(true);
       setPowerUpMessage("FREEZE · THREATS FROZEN");
-      triggerPopEffect(elementIndex);
+      if (isFxSoundOn) freezeSound(fxVolume);
+      triggerPopEffect(elementIndex, false);
     } else if (element.powerUp === "pulse") {
       setPowerUpMessage("PULSE · LOCAL SECTOR CLEARED");
-      if (isFxSoundOn) dingSound(fxVolume);
+      if (isFxSoundOn) pulseSound(fxVolume);
       triggerPulseEffect(elementIndex);
     } else {
       triggerPopEffect(elementIndex);

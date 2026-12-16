@@ -1,6 +1,7 @@
 import { act, fireEvent, render } from "@testing-library/react";
 
 import GameArea from "./GameArea";
+import { freezeSound, pulseSound, thawSound } from "sounds/index";
 
 jest.mock("hooks/useGameSettings", () => ({
   useGameSettings: () => ({
@@ -15,16 +16,23 @@ jest.mock("hooks/useGameSettings", () => ({
 
 jest.mock("hooks/useSoundSettings", () => ({
   useSoundSettings: () => ({
-    soundSettings: { isFxSoundOn: false, fxVolume: 0.5 },
+    soundSettings: { isFxSoundOn: true, fxVolume: 0.5 },
   }),
 }));
 
 jest.mock("components/imageGallery", () => ({ ImageGallery: () => null }));
 jest.mock("components/visualKeyboard", () => ({ VisualKeyboard: () => null }));
-jest.mock("sounds/index", () => ({ dingSound: jest.fn(), fizzleSound: jest.fn() }));
+jest.mock("sounds/index", () => ({
+  dingSound: jest.fn(),
+  fizzleSound: jest.fn(),
+  freezeSound: jest.fn(),
+  pulseSound: jest.fn(),
+  thawSound: jest.fn(),
+}));
 
 afterEach(() => {
   jest.useRealTimers();
+  jest.clearAllMocks();
   jest.restoreAllMocks();
 });
 
@@ -111,7 +119,7 @@ test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse
       return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
     }
     const index = Number(this.getAttribute("data-index"));
-    const left = index === 14 ? 500 : index === 15 ? 720 : index === 16 ? 850 : 100;
+    const left = index === 14 ? 500 : index === 15 ? 735 : index === 16 ? 850 : 100;
     return { left, right: left + 20, top: 100, bottom: 120, width: 20, height: 20, x: left, y: 100, toJSON: () => ({}) };
   });
   const onArcadeStateChange = jest.fn();
@@ -140,6 +148,7 @@ test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse
     "Console", "Systems", "Online", "Radar", "Calibrate",
   ].forEach((word) => word.split("").forEach((key) => fireEvent.keyDown(window, { key })));
 
+  expect(freezeSound).toHaveBeenCalledWith(0.5);
   expect(document.querySelector(".gameArea")).toHaveClass("frozen");
   expect(document.querySelector(".freeze-effect--freezing")).toHaveTextContent("CRYO LOCK");
   "Keyboard".split("").forEach((key) => fireEvent.keyDown(window, { key }));
@@ -147,6 +156,7 @@ test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse
   act(() => jest.advanceTimersByTime(700));
   expect(document.querySelector(".freeze-effect--frozen")).toBeInTheDocument();
   act(() => jest.advanceTimersByTime(3300));
+  expect(thawSound).toHaveBeenCalledWith(0.5);
   expect(document.querySelector(".gameArea")).not.toHaveClass("frozen");
   expect(document.querySelector(".freeze-effect--thawing")).toHaveTextContent("SYSTEMS THAWED");
   act(() => jest.advanceTimersByTime(800));
@@ -165,6 +175,7 @@ test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse
   expect(words[14]).toHaveClass("active");
   "ngines".split("").forEach((key) => fireEvent.keyDown(window, { key }));
 
+  expect(pulseSound).toHaveBeenCalledWith(0.5);
   expect(document.querySelectorAll(".word.pop").length).toBeGreaterThan(0);
   expect(document.querySelector(".pulse-wave")).toBeInTheDocument();
   expect(nearbyTarget).toHaveClass("pop");

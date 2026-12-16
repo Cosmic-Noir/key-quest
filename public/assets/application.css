@@ -1024,7 +1024,7 @@ li.hg-candidate-box-list-item:active {
       rgba(255, 119, 244, 0.16),
       rgba(167, 133, 255, 0.07) 48%,
       transparent 70%);
-  box-shadow: 0 0 18px rgba(255, 119, 244, 0.8), inset 0 0 24px rgba(167, 133, 255, 0.32);
+  box-shadow: inset 0 0 24px rgba(167, 133, 255, 0.32);
   transform: translate(-50%, -50%) scale(0.05);
   animation: pulse-wave-expand 0.65s cubic-bezier(0.12, 0.65, 0.25, 1) forwards;
 }
