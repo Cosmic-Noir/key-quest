@@ -25,6 +25,11 @@ interface GameElement {
 
 type PowerUp = "shield" | "freeze" | "pulse";
 
+interface PulseWave {
+  x: number;
+  y: number;
+}
+
 export interface ArcadeState {
   combo: number;
   isOverdrive: boolean;
@@ -35,6 +40,8 @@ export interface ArcadeState {
 
 const FREEZE_DURATION = 4000;
 const OVERDRIVE_DURATION = 6000;
+const PULSE_RADIUS = 190;
+const PULSE_WAVE_DURATION = 650;
 const POWER_UP_INTERVAL = 5;
 const POWER_UPS: PowerUp[] = ["shield", "freeze", "pulse"];
 const SHIELD_BOOST_AMOUNT = 10;
@@ -74,6 +81,7 @@ const GameArea: React.FC<GameAreaProps> = ({
   const [isOverdrive, setIsOverdrive] = useState(false);
   const [longestStreak, setLongestStreak] = useState(0);
   const [powerUpMessage, setPowerUpMessage] = useState("");
+  const [pulseWave, setPulseWave] = useState<PulseWave | null>(null);
   const [reactorCharge, setReactorCharge] = useState(0);
 
   const level = levels[selectedLevel];
@@ -181,25 +189,58 @@ const GameArea: React.FC<GameAreaProps> = ({
     }, popDuration);
   };
 
-  const triggerPulseEffect = () => {
+  const triggerPulseEffect = (originIndex: number) => {
+    const affectedIndexes = new Set([originIndex]);
+    const gameArea = document.querySelector<HTMLElement>(".gameArea");
+    const origin = document.querySelector<HTMLElement>(
+      `[data-index="${originIndex}"]`
+    );
+
+    if (gameArea && origin) {
+      const gameAreaRect = gameArea.getBoundingClientRect();
+      const originRect = origin.getBoundingClientRect();
+      const originX = originRect.left + originRect.width / 2;
+      const originY = originRect.top + originRect.height / 2;
+
+      setPulseWave({
+        x: originX - gameAreaRect.left,
+        y: originY - gameAreaRect.top,
+      });
+
+      elementsRef.current.forEach((element, index) => {
+        if (!element.isVisible || element.hasCollided) return;
+        const target = document.querySelector<HTMLElement>(
+          `[data-index="${index}"]`
+        );
+        if (!target) return;
+        const targetRect = target.getBoundingClientRect();
+        const targetX = targetRect.left + targetRect.width / 2;
+        const targetY = targetRect.top + targetRect.height / 2;
+        if (Math.hypot(targetX - originX, targetY - originY) <= PULSE_RADIUS) {
+          affectedIndexes.add(index);
+        }
+      });
+    }
+
     setActiveWordIndex(null);
     setElements((prevElements) =>
-      prevElements.map((element) =>
-        element.isVisible && !element.hasCollided
+      prevElements.map((element, index) =>
+        affectedIndexes.has(index) && element.isVisible && !element.hasCollided
           ? { ...element, isPopping: true }
           : element
       )
     );
     setTimeout(() => {
       setElements((prevElements) =>
-        prevElements.map((element) =>
-          element.isPopping
+        prevElements.map((element, index) =>
+          affectedIndexes.has(index) && element.isPopping
             ? { ...element, isVisible: false, isPopping: false, typed: false }
             : element
         )
       );
       setActiveWordIndex(null);
     }, 500);
+    setTimeout(() => setPulseWave(null), PULSE_WAVE_DURATION);
   };
 
   // Function to handle Fizzle effect and removal
@@ -251,9 +292,9 @@ const GameArea: React.FC<GameAreaProps> = ({
       setTimeout(() => setIsFrozen(false), FREEZE_DURATION);
       triggerPopEffect(elementIndex);
     } else if (element.powerUp === "pulse") {
-      setPowerUpMessage("PULSE · SECTOR CLEARED");
+      setPowerUpMessage("PULSE · LOCAL SECTOR CLEARED");
       if (isFxSoundOn) dingSound(fxVolume);
-      triggerPulseEffect();
+      triggerPulseEffect(elementIndex);
     } else {
       triggerPopEffect(elementIndex);
     }
@@ -451,6 +492,18 @@ const GameArea: React.FC<GameAreaProps> = ({
 
   return (
     <div className={`gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}`}>
+      {pulseWave && (
+        <div
+          className="pulse-wave"
+          style={{
+            height: PULSE_RADIUS * 2,
+            left: pulseWave.x,
+            top: pulseWave.y,
+            width: PULSE_RADIUS * 2,
+          }}
+          aria-hidden="true"
+        />
+      )}
       {<ImageGallery srcs={levelImages} />}
       {elements.map((element, index) =>
         element.isVisible ? (

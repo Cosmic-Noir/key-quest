@@ -56590,7 +56590,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
               "span",
               {
                 className: "word__power-up",
-                "aria-label": powerUp === "shield" ? "Shield power-up restores 10 force field points" : powerUp === "freeze" ? "Freeze power-up stops threats for 4 seconds" : "Pulse power-up clears visible threats",
+                "aria-label": powerUp === "shield" ? "Shield power-up restores 10 force field points" : powerUp === "freeze" ? "Freeze power-up stops threats for 4 seconds" : "Pulse power-up clears nearby threats",
                 children: powerUp === "shield" ? "SHIELD +10" : powerUp.toUpperCase()
               }
             ),
@@ -56617,6 +56617,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var import_jsx_runtime65 = __toESM(require_jsx_runtime());
   var FREEZE_DURATION = 4e3;
   var OVERDRIVE_DURATION = 6e3;
+  var PULSE_RADIUS = 190;
+  var PULSE_WAVE_DURATION = 650;
   var POWER_UP_INTERVAL = 5;
   var POWER_UPS = ["shield", "freeze", "pulse"];
   var SHIELD_BOOST_AMOUNT = 10;
@@ -56642,6 +56644,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const [isOverdrive, setIsOverdrive] = (0, import_react11.useState)(false);
     const [longestStreak, setLongestStreak] = (0, import_react11.useState)(0);
     const [powerUpMessage, setPowerUpMessage] = (0, import_react11.useState)("");
+    const [pulseWave, setPulseWave] = (0, import_react11.useState)(null);
     const [reactorCharge, setReactorCharge] = (0, import_react11.useState)(0);
     const level = levels_default[selectedLevel];
     const words = level.words[difficulty];
@@ -56728,21 +56731,50 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         );
       }, popDuration);
     };
-    const triggerPulseEffect = () => {
+    const triggerPulseEffect = (originIndex) => {
+      const affectedIndexes = /* @__PURE__ */ new Set([originIndex]);
+      const gameArea = document.querySelector(".gameArea");
+      const origin9 = document.querySelector(
+        `[data-index="${originIndex}"]`
+      );
+      if (gameArea && origin9) {
+        const gameAreaRect = gameArea.getBoundingClientRect();
+        const originRect = origin9.getBoundingClientRect();
+        const originX = originRect.left + originRect.width / 2;
+        const originY = originRect.top + originRect.height / 2;
+        setPulseWave({
+          x: originX - gameAreaRect.left,
+          y: originY - gameAreaRect.top
+        });
+        elementsRef.current.forEach((element, index) => {
+          if (!element.isVisible || element.hasCollided) return;
+          const target = document.querySelector(
+            `[data-index="${index}"]`
+          );
+          if (!target) return;
+          const targetRect = target.getBoundingClientRect();
+          const targetX = targetRect.left + targetRect.width / 2;
+          const targetY = targetRect.top + targetRect.height / 2;
+          if (Math.hypot(targetX - originX, targetY - originY) <= PULSE_RADIUS) {
+            affectedIndexes.add(index);
+          }
+        });
+      }
       setActiveWordIndex(null);
       setElements(
         (prevElements) => prevElements.map(
-          (element) => element.isVisible && !element.hasCollided ? { ...element, isPopping: true } : element
+          (element, index) => affectedIndexes.has(index) && element.isVisible && !element.hasCollided ? { ...element, isPopping: true } : element
         )
       );
       setTimeout(() => {
         setElements(
           (prevElements) => prevElements.map(
-            (element) => element.isPopping ? { ...element, isVisible: false, isPopping: false, typed: false } : element
+            (element, index) => affectedIndexes.has(index) && element.isPopping ? { ...element, isVisible: false, isPopping: false, typed: false } : element
           )
         );
         setActiveWordIndex(null);
       }, 500);
+      setTimeout(() => setPulseWave(null), PULSE_WAVE_DURATION);
     };
     const triggerFizzleEffect = (elementIndex) => {
       const fizzleDuration = 500;
@@ -56786,9 +56818,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         setTimeout(() => setIsFrozen(false), FREEZE_DURATION);
         triggerPopEffect(elementIndex);
       } else if (element.powerUp === "pulse") {
-        setPowerUpMessage("PULSE \xB7 SECTOR CLEARED");
+        setPowerUpMessage("PULSE \xB7 LOCAL SECTOR CLEARED");
         if (isFxSoundOn) dingSound(fxVolume);
-        triggerPulseEffect();
+        triggerPulseEffect(elementIndex);
       } else {
         triggerPopEffect(elementIndex);
       }
@@ -56926,6 +56958,19 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }, [elements, activeWordIndex, typedChars]);
     const levelImages = level.levelImages ?? [];
     return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}`, children: [
+      pulseWave && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(
+        "div",
+        {
+          className: "pulse-wave",
+          style: {
+            height: PULSE_RADIUS * 2,
+            left: pulseWave.x,
+            top: pulseWave.y,
+            width: PULSE_RADIUS * 2
+          },
+          "aria-hidden": "true"
+        }
+      ),
       /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(ImageGallery_default, { srcs: levelImages }),
       elements.map(
         (element, index) => element.isVisible ? element.char.length === 1 ? /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(

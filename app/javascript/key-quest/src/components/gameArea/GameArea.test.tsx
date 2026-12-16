@@ -103,12 +103,16 @@ test("marks the fifth story word as SHIELD and restores capped force field healt
   expect(restoreHealth(95)).toBe(100);
 });
 
-test("cycles FREEZE and PULSE power-ups and safely clears an active target", () => {
+test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse wave", () => {
   jest.useFakeTimers();
   jest.spyOn(Math, "random").mockReturnValue(0.99);
   jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const left = this.classList.contains("gameArea") ? 0 : 100;
-    return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    const index = Number(this.getAttribute("data-index"));
+    const left = index === 14 ? 500 : index === 15 ? 620 : index === 16 ? 850 : 100;
+    return { left, right: left + 20, top: 100, bottom: 120, width: 20, height: 20, x: left, y: 100, toJSON: () => ({}) };
   });
   const onArcadeStateChange = jest.fn();
 
@@ -140,6 +144,12 @@ test("cycles FREEZE and PULSE power-ups and safely clears an active target", () 
   "Keyboard".split("").forEach((key) => fireEvent.keyDown(window, { key }));
   expect(words[10]).toHaveClass("pop");
   act(() => jest.advanceTimersByTime(4000));
+  act(() => jest.advanceTimersByTime(5000));
+
+  const nearbyTarget = document.querySelector('[data-index="15"]');
+  const distantTarget = document.querySelector('[data-index="16"]');
+  expect(nearbyTarget).toBeInTheDocument();
+  expect(distantTarget).toBeInTheDocument();
 
   ["Practice", "Targets", "Approach"].forEach((word) =>
     word.split("").forEach((key) => fireEvent.keyDown(window, { key }))
@@ -149,6 +159,9 @@ test("cycles FREEZE and PULSE power-ups and safely clears an active target", () 
   "ngines".split("").forEach((key) => fireEvent.keyDown(window, { key }));
 
   expect(document.querySelectorAll(".word.pop").length).toBeGreaterThan(0);
+  expect(document.querySelector(".pulse-wave")).toBeInTheDocument();
+  expect(nearbyTarget).toHaveClass("pop");
+  expect(distantTarget).not.toHaveClass("pop");
   expect(document.querySelector(".word.active")).not.toBeInTheDocument();
   expect(onArcadeStateChange).toHaveBeenCalledWith(
     expect.objectContaining({ combo: 15, longestStreak: 15 })
@@ -156,6 +169,10 @@ test("cycles FREEZE and PULSE power-ups and safely clears an active target", () 
   expect(onArcadeStateChange).toHaveBeenCalledWith(
     expect.objectContaining({ isOverdrive: true })
   );
+
+  act(() => jest.advanceTimersByTime(650));
+  expect(document.querySelector(".pulse-wave")).not.toBeInTheDocument();
+  expect(distantTarget).toBeInTheDocument();
 });
 
 test("breaks the combo on an incorrect printable key", () => {
