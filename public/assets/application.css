@@ -613,6 +613,9 @@ li.hg-candidate-box-list-item:active {
     right: 100%;
   }
 }
+.scroll-speed-12 {
+  animation: scrollHorizontal 12s linear infinite;
+}
 .scroll-speed-11 {
   animation: scrollHorizontal 11s linear infinite;
 }

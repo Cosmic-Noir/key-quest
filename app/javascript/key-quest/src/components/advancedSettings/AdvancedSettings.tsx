@@ -28,8 +28,8 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
   autoSpawnEnabled,
   handleAutoSpawnChange,
 }) => {
-  // Inverts the range from 1-10 to 10-1 for display
-  const displayScrollSpeed = 12 - scrollSpeed;
+  // Inverts travel duration so a higher display value still means faster.
+  const displayScrollSpeed = 13 - scrollSpeed;
 
   // Inverts the range from 200-2000 to 2000-200 for display
 
@@ -66,12 +66,12 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
             className="advanced-settings_slider"
             value={displayScrollSpeed}
             onChange={(e, value) =>
-              handleScrollSpeedChange(11 - (value as number))
+              handleScrollSpeedChange(13 - (value as number))
             }
             step={1}
             marks
             min={1}
-            max={8}
+            max={10}
           />
         </div>
         <div className="advanced-settings_section">
@@ -89,9 +89,9 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
               const actualValue = maxInterval - (value as number) + minInterval;
               handleSpawnIntervalChange(actualValue);
             }}
-            step={100}
+            step={50}
             marks
-            min={900}
+            min={200}
             max={2000}
           />
         </div>

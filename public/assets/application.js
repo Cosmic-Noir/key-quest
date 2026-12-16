@@ -46884,8 +46884,8 @@ try {
       label: "Space Cadet",
       description: "Embark on a leisurely journey through the cosmos, perfect for new typists. Navigate through fields of lowercase asteroids, encounter shorter cosmic words, and enjoy the slower drift of celestial bodies.",
       autoSpawnEnabled: false,
-      spawnInterval: 1500,
-      scrollSpeed: 11,
+      spawnInterval: 1e3,
+      scrollSpeed: 12,
       difficulty: "easy",
       scoreMultiplier: 1,
       img: spaceCadetDiff_default
@@ -46894,18 +46894,18 @@ try {
       label: "Orbital Officer",
       description: "Gear up for an interstellar challenge, ideal for experienced spacefarers. Encounter varied planetary landscapes with capitalization, longer alien words, and experience faster meteor showers of letters and words.",
       autoSpawnEnabled: true,
-      spawnInterval: 1e3,
-      scrollSpeed: 8,
+      spawnInterval: 750,
+      scrollSpeed: 10,
       difficulty: "medium",
       scoreMultiplier: 1.5,
       img: orbitalOfficerDiff_default
     },
     hard: {
       label: "Space Voyager",
-      description: "Dive into the heart of a typing galaxy, only for the bravest commanders. Brace for lightning-fast comet tails of really long words, quicksilver scrolling, and relentless generation of cosmic vocabulary.",
+      description: "Dive into the heart of a typing galaxy, only for the bravest commanders. Brace for dense comet streams of really long words, crowded flight paths, and relentless generation of cosmic vocabulary.",
       autoSpawnEnabled: true,
-      spawnInterval: 500,
-      scrollSpeed: 5,
+      spawnInterval: 450,
+      scrollSpeed: 7,
       difficulty: "hard",
       scoreMultiplier: 2,
       img: starVoyagerDiff_default
@@ -46916,9 +46916,27 @@ try {
   // app/javascript/key-quest/src/hooks/useGameSettings.ts
   var LOCAL_STORAGE_KEY = "gameSettings";
   var defaultGameSettings = difficulties_default.easy;
+  var LEGACY_DEFAULTS = {
+    easy: { autoSpawnEnabled: false, spawnInterval: 1500, scrollSpeed: 11 },
+    medium: { autoSpawnEnabled: true, spawnInterval: 1e3, scrollSpeed: 8 },
+    hard: { autoSpawnEnabled: true, spawnInterval: 500, scrollSpeed: 5 }
+  };
+  var migrateDefaultGameSettings = (settings) => {
+    const legacyDefault = LEGACY_DEFAULTS[settings.difficulty];
+    if (legacyDefault && settings.autoSpawnEnabled === legacyDefault.autoSpawnEnabled && settings.spawnInterval === legacyDefault.spawnInterval && settings.scrollSpeed === legacyDefault.scrollSpeed) {
+      return difficulties_default[settings.difficulty];
+    }
+    return settings;
+  };
   var fetchGameSettings = async () => {
     const storedSettings = localStorage.getItem(LOCAL_STORAGE_KEY);
-    return storedSettings ? JSON.parse(storedSettings) : defaultGameSettings;
+    if (!storedSettings) return defaultGameSettings;
+    const settings = JSON.parse(storedSettings);
+    const migratedSettings = migrateDefaultGameSettings(settings);
+    if (migratedSettings !== settings) {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(migratedSettings));
+    }
+    return migratedSettings;
   };
   var updateGameSettingsInStorage = async (newSettings) => {
     const currentSettings = await fetchGameSettings();
@@ -55142,7 +55160,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     autoSpawnEnabled,
     handleAutoSpawnChange
   }) => {
-    const displayScrollSpeed = 12 - scrollSpeed;
+    const displayScrollSpeed = 13 - scrollSpeed;
     const maxInterval = 2e3;
     const minInterval = 200;
     const spawnIntervalSliderValue = maxInterval - (spawnInterval - minInterval);
@@ -55174,11 +55192,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             {
               className: "advanced-settings_slider",
               value: displayScrollSpeed,
-              onChange: (e, value) => handleScrollSpeedChange(11 - value),
+              onChange: (e, value) => handleScrollSpeedChange(13 - value),
               step: 1,
               marks: true,
               min: 1,
-              max: 8
+              max: 10
             }
           )
         ] }),
@@ -55204,9 +55222,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
                 const actualValue = maxInterval - value + minInterval;
                 handleSpawnIntervalChange(actualValue);
               },
-              step: 100,
+              step: 50,
               marks: true,
-              min: 900,
+              min: 200,
               max: 2e3
             }
           )
