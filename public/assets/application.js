@@ -2444,7 +2444,7 @@
           var HostPortal = 4;
           var HostComponent = 5;
           var HostText = 6;
-          var Fragment30 = 7;
+          var Fragment31 = 7;
           var Mode = 8;
           var ContextConsumer = 9;
           var ContextProvider = 10;
@@ -3601,7 +3601,7 @@
                 return "DehydratedFragment";
               case ForwardRef:
                 return getWrappedName$1(type, type.render, "ForwardRef");
-              case Fragment30:
+              case Fragment31:
                 return "Fragment";
               case HostComponent:
                 return type;
@@ -12030,7 +12030,7 @@
               }
             }
             function updateFragment2(returnFiber, current2, fragment, lanes, key) {
-              if (current2 === null || current2.tag !== Fragment30) {
+              if (current2 === null || current2.tag !== Fragment31) {
                 var created = createFiberFromFragment(fragment, returnFiber.mode, lanes, key);
                 created.return = returnFiber;
                 return created;
@@ -12433,7 +12433,7 @@
                 if (child.key === key) {
                   var elementType = element.type;
                   if (elementType === REACT_FRAGMENT_TYPE) {
-                    if (child.tag === Fragment30) {
+                    if (child.tag === Fragment31) {
                       deleteRemainingChildren(returnFiber, child.sibling);
                       var existing = useFiber(child, element.props.children);
                       existing.return = returnFiber;
@@ -17909,7 +17909,7 @@
                 var _resolvedProps2 = workInProgress2.elementType === type ? _unresolvedProps2 : resolveDefaultProps(type, _unresolvedProps2);
                 return updateForwardRef(current2, workInProgress2, type, _resolvedProps2, renderLanes2);
               }
-              case Fragment30:
+              case Fragment31:
                 return updateFragment(current2, workInProgress2, renderLanes2);
               case Mode:
                 return updateMode(current2, workInProgress2, renderLanes2);
@@ -18181,7 +18181,7 @@
               case SimpleMemoComponent:
               case FunctionComponent:
               case ForwardRef:
-              case Fragment30:
+              case Fragment31:
               case Mode:
               case Profiler:
               case ContextConsumer:
@@ -22442,7 +22442,7 @@
             return fiber;
           }
           function createFiberFromFragment(elements, mode, lanes, key) {
-            var fiber = createFiber(Fragment30, elements, key, mode);
+            var fiber = createFiber(Fragment31, elements, key, mode);
             fiber.lanes = lanes;
             return fiber;
           }
@@ -24580,7 +24580,7 @@
           var ContextProvider = REACT_PROVIDER_TYPE;
           var Element2 = REACT_ELEMENT_TYPE;
           var ForwardRef = REACT_FORWARD_REF_TYPE;
-          var Fragment30 = REACT_FRAGMENT_TYPE;
+          var Fragment31 = REACT_FRAGMENT_TYPE;
           var Lazy = REACT_LAZY_TYPE;
           var Memo = REACT_MEMO_TYPE;
           var Portal3 = REACT_PORTAL_TYPE;
@@ -24639,7 +24639,7 @@
           exports.ContextProvider = ContextProvider;
           exports.Element = Element2;
           exports.ForwardRef = ForwardRef;
-          exports.Fragment = Fragment30;
+          exports.Fragment = Fragment31;
           exports.Lazy = Lazy;
           exports.Memo = Memo;
           exports.Portal = Portal3;
@@ -26757,7 +26757,7 @@ The following color spaces are supported: srgb, display-p3, a98-rgb, prophoto-rg
           var ContextProvider = REACT_PROVIDER_TYPE;
           var Element2 = REACT_ELEMENT_TYPE;
           var ForwardRef = REACT_FORWARD_REF_TYPE;
-          var Fragment30 = REACT_FRAGMENT_TYPE;
+          var Fragment31 = REACT_FRAGMENT_TYPE;
           var Lazy = REACT_LAZY_TYPE;
           var Memo = REACT_MEMO_TYPE;
           var Portal3 = REACT_PORTAL_TYPE;
@@ -26816,7 +26816,7 @@ The following color spaces are supported: srgb, display-p3, a98-rgb, prophoto-rg
           exports.ContextProvider = ContextProvider;
           exports.Element = Element2;
           exports.ForwardRef = ForwardRef;
-          exports.Fragment = Fragment30;
+          exports.Fragment = Fragment31;
           exports.Lazy = Lazy;
           exports.Memo = Memo;
           exports.Portal = Portal3;
@@ -28358,7 +28358,7 @@ The following color spaces are supported: srgb, display-p3, a98-rgb, prophoto-rg
           var ContextProvider = REACT_PROVIDER_TYPE;
           var Element2 = REACT_ELEMENT_TYPE;
           var ForwardRef = REACT_FORWARD_REF_TYPE;
-          var Fragment30 = REACT_FRAGMENT_TYPE;
+          var Fragment31 = REACT_FRAGMENT_TYPE;
           var Lazy = REACT_LAZY_TYPE;
           var Memo = REACT_MEMO_TYPE;
           var Portal3 = REACT_PORTAL_TYPE;
@@ -28426,7 +28426,7 @@ The following color spaces are supported: srgb, display-p3, a98-rgb, prophoto-rg
           exports.ContextProvider = ContextProvider;
           exports.Element = Element2;
           exports.ForwardRef = ForwardRef;
-          exports.Fragment = Fragment30;
+          exports.Fragment = Fragment31;
           exports.Lazy = Lazy;
           exports.Memo = Memo;
           exports.Portal = Portal3;
@@ -57206,6 +57206,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var PULSE_RADIUS = 230;
   var PULSE_WAVE_DURATION = 650;
   var POWER_UP_INTERVAL = 5;
+  var TUTORIAL_POWER_UP_INTERVAL = 3;
   var POWER_UPS = ["shield", "freeze", "pulse"];
   var SHIELD_BOOST_AMOUNT = 10;
   var SHIELD_BUFFER_MAX = 30;
@@ -57222,7 +57223,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     onCorrectKeystrokesChange,
     onArcadeStateChange,
     selectedLevel,
-    surgePhase
+    surgePhase,
+    tutorialEnabled = false,
+    onTutorialPauseChange,
+    onTutorialSafetyFocusChange
   }) => {
     const { gameSettings } = useGameSettings();
     const { difficulty, autoSpawnEnabled, spawnInterval, scrollSpeed } = gameSettings;
@@ -57242,6 +57246,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const [reactorCharge, setReactorCharge] = (0, import_react11.useState)(0);
     const [shieldBuffer, setShieldBuffer] = (0, import_react11.useState)(0);
     const [mistypedWordIndex, setMistypedWordIndex] = (0, import_react11.useState)(null);
+    const [tutorialStage, setTutorialStage] = (0, import_react11.useState)(
+      tutorialEnabled ? "waiting" : null
+    );
+    const [tutorialSkipped, setTutorialSkipped] = (0, import_react11.useState)(false);
+    const [seenPowerUps, setSeenPowerUps] = (0, import_react11.useState)([]);
     const level = levels_default[selectedLevel];
     const words = level.words[difficulty];
     const letters = level.letters;
@@ -57253,6 +57262,22 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     (0, import_react11.useEffect)(() => {
       elementsRef.current = elements;
     }, [elements]);
+    const isTutorialPaused = Boolean(tutorialStage && tutorialStage !== "waiting");
+    const isGameplayPaused = isPaused || isTutorialPaused;
+    (0, import_react11.useEffect)(() => {
+      onTutorialPauseChange?.(isTutorialPaused);
+    }, [isTutorialPaused, onTutorialPauseChange]);
+    (0, import_react11.useEffect)(
+      () => () => onTutorialPauseChange?.(false),
+      [onTutorialPauseChange]
+    );
+    (0, import_react11.useEffect)(() => {
+      onTutorialSafetyFocusChange?.(tutorialStage === "briefing");
+    }, [onTutorialSafetyFocusChange, tutorialStage]);
+    (0, import_react11.useEffect)(
+      () => () => onTutorialSafetyFocusChange?.(false),
+      [onTutorialSafetyFocusChange]
+    );
     (0, import_react11.useEffect)(() => {
       shieldBufferRef.current = shieldBuffer;
     }, [shieldBuffer]);
@@ -57279,6 +57304,34 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     (0, import_react11.useEffect)(() => {
       if (activeWordIndex === null) setTypedChars(0);
     }, [activeWordIndex]);
+    (0, import_react11.useEffect)(() => {
+      if (!tutorialEnabled || tutorialStage !== "waiting" || !currentChar) return;
+      setTutorialStage("match");
+    }, [currentChar, tutorialEnabled, tutorialStage]);
+    (0, import_react11.useEffect)(() => {
+      if (!tutorialEnabled || tutorialSkipped || tutorialStage !== null || activeWordIndex !== null) return;
+      if (elements.some(
+        (element) => element.isVisible && element.powerUp && !seenPowerUps.includes(element.powerUp)
+      )) {
+        setTutorialStage("powerUp");
+      }
+    }, [activeWordIndex, elements, seenPowerUps, tutorialEnabled, tutorialSkipped, tutorialStage]);
+    (0, import_react11.useEffect)(() => {
+      if (tutorialStage !== "briefing" && tutorialStage !== "powerUp") return;
+      const continueOnEnter = (event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        if (tutorialStage === "powerUp") {
+          const powerUp = elements.find(
+            (element) => element.isVisible && element.powerUp && !seenPowerUps.includes(element.powerUp)
+          )?.powerUp;
+          if (powerUp) setSeenPowerUps((seen) => [...seen, powerUp]);
+        }
+        setTutorialStage(null);
+      };
+      window.addEventListener("keydown", continueOnEnter);
+      return () => window.removeEventListener("keydown", continueOnEnter);
+    }, [elements, seenPowerUps, tutorialStage]);
     (0, import_react11.useEffect)(() => {
       onArcadeStateChange({
         combo,
@@ -57350,8 +57403,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       let char2;
       let powerUp;
       if (isWord) {
-        if ((activeWordIndexRef.current + 1) % POWER_UP_INTERVAL === 0) {
-          const rewardIndex = (activeWordIndexRef.current + 1) / POWER_UP_INTERVAL - 1;
+        const powerUpInterval = tutorialEnabled ? TUTORIAL_POWER_UP_INTERVAL : POWER_UP_INTERVAL;
+        if ((activeWordIndexRef.current + 1) % powerUpInterval === 0) {
+          const rewardIndex = (activeWordIndexRef.current + 1) / powerUpInterval - 1;
           powerUp = POWER_UPS[rewardIndex % POWER_UPS.length];
         }
         char2 = activeWords[activeWordIndexRef.current];
@@ -57521,7 +57575,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       }
     };
     (0, import_react11.useEffect)(() => {
-      if (autoSpawnEnabled) {
+      if (autoSpawnEnabled && !isGameplayPaused) {
         const allElementsInvisible = elements.every((el) => !el.isVisible);
         if (allElementsInvisible) {
           setElements((prevElements) => [
@@ -57530,10 +57584,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           ]);
         }
       }
-    }, [elements, autoSpawnEnabled]);
+    }, [elements, autoSpawnEnabled, isGameplayPaused]);
     (0, import_react11.useEffect)(() => {
       const handleKeyPress = (event) => {
-        if (isPaused || event.key.length !== 1) return;
+        const tutorialAcceptsTyping = tutorialStage === null || tutorialStage === "waiting" || tutorialStage === "match" || tutorialStage === "word";
+        if (isPaused || !tutorialAcceptsTyping || event.key.length !== 1) return;
         onTotalKeystrokesChange((prev2) => prev2 + 1);
         let updatedElements = [...elementsRef.current];
         let matched = false;
@@ -57548,6 +57603,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
                 setActiveWordIndex(null);
                 setTypedChars(0);
                 completeTarget(activeElement, activeWordIndex, 5);
+                if (tutorialStage === "word") setTutorialStage("briefing");
               } else {
                 setTypedChars(typedChars + 1);
               }
@@ -57574,9 +57630,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
                 onCorrectKeystrokesChange((prev2) => prev2 + 1);
                 if (el.char.length === 1) {
                   completeTarget(el, index, 1);
+                  if (tutorialStage === "match") setTutorialStage("briefing");
                 } else {
                   setActiveWordIndex(index);
                   setTypedChars(1);
+                  if (tutorialStage === "match") setTutorialStage("word");
                 }
                 break;
               }
@@ -57591,19 +57649,20 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       return () => {
         window.removeEventListener("keydown", handleKeyPress);
       };
-    }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health, surgePhase]);
+    }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health, surgePhase, tutorialStage]);
     (0, import_react11.useEffect)(() => {
       let interval;
-      if (!isPaused && !isFrozen) {
+      if (!isGameplayPaused && !isFrozen) {
         const surgeIntervalMultiplier = surgePhase === "active" ? level.surge?.spawnIntervalMultiplier[difficulty] ?? 1 : 1;
         interval = setInterval(() => {
           setElements((prev2) => [...prev2, getRandomElement(prev2)]);
         }, spawnInterval * (isOverdrive ? 1.5 : 1) * surgeIntervalMultiplier);
       }
       return () => clearInterval(interval);
-    }, [isPaused, isFrozen, isOverdrive, difficulty, spawnInterval, surgePhase, selectedLevel]);
+    }, [isGameplayPaused, isFrozen, isOverdrive, difficulty, spawnInterval, surgePhase, selectedLevel]);
     (0, import_react11.useEffect)(() => {
       const checkCollision = () => {
+        if (isGameplayPaused) return;
         const gameArea = document.querySelector(".gameArea");
         if (gameArea) {
           const gameAreaRect = gameArea.getBoundingClientRect();
@@ -57647,7 +57706,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       };
       const interval = setInterval(checkCollision, 100);
       return () => clearInterval(interval);
-    }, [elements, isFrozen, setHealth, isFxSoundOn, fxVolume]);
+    }, [elements, isFrozen, isGameplayPaused, setHealth, isFxSoundOn, fxVolume]);
     (0, import_react11.useEffect)(() => {
       const determineNextChar = () => {
         if (activeWordIndex !== null) {
@@ -57671,7 +57730,49 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       determineNextChar();
     }, [elements, activeWordIndex, typedChars]);
     const levelImages = level.levelImages ?? [];
-    return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}`, children: [
+    const tutorialFocusIndex = tutorialStage === "word" ? activeWordIndex : tutorialStage === "powerUp" ? elements.findIndex(
+      (element) => element.isVisible && element.powerUp && !seenPowerUps.includes(element.powerUp)
+    ) : tutorialStage === "match" ? elements.findIndex(
+      (element) => element.isVisible && !element.hasCollided && !element.isPopping
+    ) : null;
+    const tutorialPowerUp = tutorialStage === "powerUp" && tutorialFocusIndex !== null ? elements[tutorialFocusIndex]?.powerUp : void 0;
+    const dismissTutorialStep = () => {
+      if (tutorialPowerUp) {
+        setSeenPowerUps((seen) => [...seen, tutorialPowerUp]);
+      }
+      setTutorialStage(null);
+    };
+    const skipTutorial = () => {
+      setTutorialSkipped(true);
+      setTutorialStage(null);
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}${isTutorialPaused ? " tutorial-active" : ""}`, children: [
+      isTutorialPaused && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("div", { className: "tutorial-backdrop", "aria-hidden": "true" }),
+      isTutorialPaused && /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("section", { className: "tutorial-card", role: "dialog", "aria-modal": "true", "aria-labelledby": "tutorial-title", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("p", { className: "tutorial-card__eyebrow", children: "Training Station \xB7 Guided lesson" }),
+        /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("h2", { id: "tutorial-title", children: tutorialStage === "match" ? "Follow the flight keyboard" : tutorialStage === "word" ? "Stay with the word" : tutorialStage === "powerUp" ? `${tutorialPowerUp?.toUpperCase()} signal detected` : "Keep the astronaut safe" }),
+        tutorialStage === "match" && /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("p", { children: [
+          "The gold key matches the first letter of the highlighted target. Press ",
+          /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("kbd", { children: currentChar }),
+          " now."
+        ] }),
+        tutorialStage === "word" && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("p", { children: "Good lock. Type each gold letter in order. The keyboard always shows the next key." }),
+        tutorialStage === "briefing" && /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)(import_jsx_runtime65.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("p", { children: "Targets drift toward your astronaut's force field. Clear them before impact, and accurate streaks charge Overdrive for 2\xD7 score." }),
+          /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("button", { className: "tutorial-card__primary", type: "button", onClick: dismissTutorialStep, children: [
+            "Continue \xB7 ",
+            /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("kbd", { children: "Enter" })
+          ] })
+        ] }),
+        tutorialStage === "powerUp" && /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)(import_jsx_runtime65.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("p", { children: seenPowerUps.length === 0 ? "Power-ups are activated the same way: finish the glowing word. SHIELD repairs your field or adds buffer armor." : tutorialPowerUp === "freeze" ? "FREEZE stops every moving threat for four seconds." : "PULSE clears nearby threats." }),
+          /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("button", { className: "tutorial-card__primary", type: "button", onClick: dismissTutorialStep, children: [
+            "Type the power-up \xB7 ",
+            /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("kbd", { children: "Enter" })
+          ] })
+        ] }),
+        tutorialStage === "match" && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("button", { className: "tutorial-card__skip", type: "button", onClick: skipTutorial, children: "Skip tutorial" })
+      ] }),
       surgePhase !== "standard" && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("div", { className: `surge-ambience surge-ambience--${surgePhase}`, "aria-hidden": "true" }),
       surgePhase !== "standard" && /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `surge-announcement surge-announcement--${surgePhase}`, role: "status", children: [
         /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("strong", { children: surgePhase === "warning" ? "SURGE INCOMING" : "CORE SURGE" }),
@@ -57699,9 +57800,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             ref: (ref) => ref && ref.setAttribute("data-index", index.toString()),
             letter: element.char,
             style: { top: `${element.top}%` },
-            isPaused: isPaused || isFrozen,
+            isPaused: isGameplayPaused || isFrozen,
             isVisible: element.isVisible,
-            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""}`
+            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""}${index === tutorialFocusIndex ? " tutorial-focus" : ""}`
           },
           index
         ) : /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(
@@ -57710,17 +57811,17 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             ref: (ref) => ref && ref.setAttribute("data-index", index.toString()),
             word: element.char,
             style: { top: `${element.top}%` },
-            isPaused: isPaused || isFrozen,
+            isPaused: isGameplayPaused || isFrozen,
             isActive: index === activeWordIndex,
             powerUp: element.powerUp,
             typedChars,
             isVisible: element.isVisible,
-            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""}${index === mistypedWordIndex ? " mistyped" : ""}`
+            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""}${index === mistypedWordIndex ? " mistyped" : ""}${index === tutorialFocusIndex ? " tutorial-focus" : ""}`
           },
           index
         ) : null
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(VisualKeyboard_default, { nextKey: currentChar })
+      /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("div", { className: tutorialStage === "match" || tutorialStage === "word" ? "tutorial-keyboard-focus" : "", children: /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(VisualKeyboard_default, { nextKey: currentChar }) })
     ] });
   };
   var GameArea_default = GameArea;
@@ -57737,14 +57838,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     shieldBuffer,
     time,
     totalTime,
-    surgePhase
+    surgePhase,
+    isTutorialFocused = false
   }) => {
     const timerCircumference = 2 * Math.PI * 34;
     const timerOffset = timerCircumference * (1 - time / totalTime);
     const formattedTime = `${String(Math.floor(time / 60)).padStart(2, "0")}:${String(
       time % 60
     ).padStart(2, "0")}`;
-    return /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("div", { className: "healthAndScore fade-in", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("div", { className: `healthAndScore fade-in${isTutorialFocused ? " tutorial-force-field-focus" : ""}`, children: [
       /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("section", { className: "hudMetric lifeSupport", children: [
         /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "hudLabel", children: "Force field" }),
         /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("strong", { children: [
@@ -57951,6 +58053,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const [wpm, setWpm] = (0, import_react12.useState)(0);
     const [arcadeState, setArcadeState] = (0, import_react12.useState)(INITIAL_ARCADE_STATE);
     const [missionGrade, setMissionGrade] = (0, import_react12.useState)("D");
+    const [isTutorialPaused, setIsTutorialPaused] = (0, import_react12.useState)(false);
+    const [isTutorialSafetyFocused, setIsTutorialSafetyFocused] = (0, import_react12.useState)(false);
     const surgePhase = getSurgePhase(level, timer);
     (0, import_react12.useEffect)(() => {
       const startDelay = setTimeout(() => {
@@ -58015,7 +58119,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     };
     (0, import_react12.useEffect)(() => {
       let timeout2;
-      if (isLevelRunning && !isPaused && timer > 0) {
+      if (isLevelRunning && !isPaused && !isTutorialPaused && timer > 0) {
         timeout2 = setTimeout(() => {
           setTimer(timer - 1);
         }, 1e3);
@@ -58031,7 +58135,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       return () => {
         clearTimeout(timeout2);
       };
-    }, [isLevelRunning, timer, isPaused, health]);
+    }, [isLevelRunning, timer, isPaused, isTutorialPaused, health]);
     (0, import_react12.useEffect)(() => {
       if (!isLevelRunning && (timer <= 0 || health <= 0)) {
         endLevel();
@@ -58083,10 +58187,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           score: levelScore,
           time: timer,
           totalTime: levelTime,
-          surgePhase
+          surgePhase,
+          isTutorialFocused: isTutorialSafetyFocused
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime69.jsxs)("div", { className: "gameContainer fade-in", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime69.jsxs)("div", { className: `gameContainer fade-in${isTutorialSafetyFocused ? " tutorial-safety-focus" : ""}`, children: [
         countdown > 0 && /* @__PURE__ */ (0, import_jsx_runtime69.jsx)("div", { className: "space-themed-header-text countdown fade-in pop", children: countdown }),
         /* @__PURE__ */ (0, import_jsx_runtime69.jsx)(person_default, {}),
         /* @__PURE__ */ (0, import_jsx_runtime69.jsx)(
@@ -58100,7 +58205,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             onCorrectKeystrokesChange: setCorrectKeystrokes,
             onArcadeStateChange: setArcadeState,
             selectedLevel,
-            surgePhase
+            surgePhase,
+            tutorialEnabled: selectedLevel === 0,
+            onTutorialPauseChange: setIsTutorialPaused,
+            onTutorialSafetyFocusChange: setIsTutorialSafetyFocused
           }
         )
       ] })

@@ -58,6 +58,8 @@ const GameUI: React.FC<GameUIProps> = ({
   const [wpm, setWpm] = useState(0);
   const [arcadeState, setArcadeState] = useState(INITIAL_ARCADE_STATE);
   const [missionGrade, setMissionGrade] = useState<MissionGrade>("D");
+  const [isTutorialPaused, setIsTutorialPaused] = useState(false);
+  const [isTutorialSafetyFocused, setIsTutorialSafetyFocused] = useState(false);
   const surgePhase = getSurgePhase(level, timer);
 
   // Start delay before the level begins
@@ -159,7 +161,7 @@ const GameUI: React.FC<GameUIProps> = ({
     let timeout: any;
 
     // Condition for running the timer
-    if (isLevelRunning && !isPaused && timer > 0) {
+    if (isLevelRunning && !isPaused && !isTutorialPaused && timer > 0) {
       timeout = setTimeout(() => {
         setTimer(timer - 1);
       }, 1000);
@@ -180,7 +182,7 @@ const GameUI: React.FC<GameUIProps> = ({
     return () => {
       clearTimeout(timeout);
     };
-  }, [isLevelRunning, timer, isPaused, health]);
+  }, [isLevelRunning, timer, isPaused, isTutorialPaused, health]);
 
   // New useEffect that triggers endLevel based on levelWon state change
   useEffect(() => {
@@ -244,8 +246,9 @@ const GameUI: React.FC<GameUIProps> = ({
             time={timer}
             totalTime={levelTime}
             surgePhase={surgePhase}
+            isTutorialFocused={isTutorialSafetyFocused}
           />
-          <div className="gameContainer fade-in">
+          <div className={`gameContainer fade-in${isTutorialSafetyFocused ? " tutorial-safety-focus" : ""}`}>
             {countdown > 0 && (
               <div className="space-themed-header-text countdown fade-in pop">
                 {countdown}
@@ -262,6 +265,9 @@ const GameUI: React.FC<GameUIProps> = ({
               onArcadeStateChange={setArcadeState}
               selectedLevel={selectedLevel}
               surgePhase={surgePhase}
+              tutorialEnabled={selectedLevel === 0}
+              onTutorialPauseChange={setIsTutorialPaused}
+              onTutorialSafetyFocusChange={setIsTutorialSafetyFocused}
             />
           </div>
         </>

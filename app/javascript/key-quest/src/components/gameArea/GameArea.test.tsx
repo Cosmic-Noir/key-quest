@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import GameArea from "./GameArea";
 import {
@@ -27,7 +27,11 @@ jest.mock("hooks/useSoundSettings", () => ({
 }));
 
 jest.mock("components/imageGallery", () => ({ ImageGallery: () => null }));
-jest.mock("components/visualKeyboard", () => ({ VisualKeyboard: () => null }));
+jest.mock("components/visualKeyboard", () => ({
+  VisualKeyboard: ({ nextKey }: { nextKey: string }) => (
+    <div data-testid="visual-keyboard">{nextKey}</div>
+  ),
+}));
 jest.mock("sounds/index", () => ({
   dingSound: jest.fn(),
   fizzleSound: jest.fn(),
@@ -43,6 +47,98 @@ afterEach(() => {
   jest.useRealTimers();
   jest.clearAllMocks();
   jest.restoreAllMocks();
+});
+
+test("guides Training Station through the first target and first power-up", () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const left = this.classList.contains("gameArea") ? 0 : 100;
+    return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
+  });
+  const onTutorialPauseChange = jest.fn();
+  const onTutorialSafetyFocusChange = jest.fn();
+
+  render(
+    <GameArea
+      health={100}
+      isPaused={false}
+      setHealth={jest.fn()}
+      setLevelScore={jest.fn()}
+      onTotalKeystrokesChange={jest.fn()}
+      onCorrectKeystrokesChange={jest.fn()}
+      onArcadeStateChange={jest.fn()}
+      selectedLevel={0}
+      surgePhase="standard"
+      tutorialEnabled
+      onTutorialPauseChange={onTutorialPauseChange}
+      onTutorialSafetyFocusChange={onTutorialSafetyFocusChange}
+    />
+  );
+
+  act(() => jest.advanceTimersByTime(1000));
+  expect(screen.getByRole("dialog")).toHaveTextContent("Follow the flight keyboard");
+  expect(screen.getByTestId("visual-keyboard")).toHaveTextContent("C");
+  expect(document.querySelector(".word")).toHaveClass("tutorial-focus", "paused");
+  expect(onTutorialPauseChange).toHaveBeenLastCalledWith(true);
+
+  fireEvent.keyDown(window, { key: "C" });
+  expect(screen.getByRole("dialog")).toHaveTextContent("Stay with the word");
+  expect(screen.getByTestId("visual-keyboard")).toHaveTextContent("a");
+
+  "adet".split("").forEach((key) => fireEvent.keyDown(window, { key }));
+  expect(screen.getByRole("dialog")).toHaveTextContent("Keep the astronaut safe");
+  expect(screen.queryByText("SHIELD")).not.toBeInTheDocument();
+  expect(onTutorialSafetyFocusChange).toHaveBeenLastCalledWith(true);
+  fireEvent.keyDown(window, { key: "Enter" });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(onTutorialSafetyFocusChange).toHaveBeenLastCalledWith(false);
+
+  act(() => jest.advanceTimersByTime(2000));
+  expect(screen.getByRole("dialog")).toHaveTextContent("SHIELD signal detected");
+  expect(document.querySelector(".power-up--shield")).toHaveClass("tutorial-focus", "paused");
+  expect(screen.queryByRole("button", { name: "Skip tutorial" })).not.toBeInTheDocument();
+  fireEvent.keyDown(window, { key: "Enter" });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(onTutorialPauseChange).toHaveBeenLastCalledWith(false);
+
+  act(() => jest.advanceTimersByTime(3000));
+  expect(screen.getByRole("dialog")).toHaveTextContent("FREEZE signal detected");
+  expect(screen.getByRole("dialog")).toHaveTextContent("FREEZE stops every moving threat for four seconds.");
+  expect(screen.getByRole("dialog")).not.toHaveTextContent("Power-ups are activated");
+  fireEvent.keyDown(window, { key: "Enter" });
+
+  act(() => jest.advanceTimersByTime(3000));
+  expect(screen.getByRole("dialog")).toHaveTextContent("PULSE signal detected");
+  expect(screen.getByRole("dialog")).toHaveTextContent("PULSE clears nearby threats.");
+  expect(screen.getByRole("dialog")).not.toHaveTextContent("Power-ups are activated");
+  fireEvent.keyDown(window, { key: "Enter" });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+test("offers Skip tutorial only on the opening lesson", () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+
+  render(
+    <GameArea
+      health={100}
+      isPaused={false}
+      setHealth={jest.fn()}
+      setLevelScore={jest.fn()}
+      onTotalKeystrokesChange={jest.fn()}
+      onCorrectKeystrokesChange={jest.fn()}
+      onArcadeStateChange={jest.fn()}
+      selectedLevel={0}
+      surgePhase="standard"
+      tutorialEnabled
+    />
+  );
+
+  act(() => jest.advanceTimersByTime(1000));
+  fireEvent.click(screen.getByRole("button", { name: "Skip tutorial" }));
+  act(() => jest.advanceTimersByTime(10000));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
 test("releases an active word when it collides so another word can be selected", () => {

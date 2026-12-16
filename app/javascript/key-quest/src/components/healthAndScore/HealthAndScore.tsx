@@ -13,6 +13,7 @@ interface HealthAndScoreProps {
   time: number;
   totalTime: number;
   surgePhase: SurgePhase;
+  isTutorialFocused?: boolean;
 }
 
 const HealthAndScore: React.FC<HealthAndScoreProps> = ({
@@ -26,6 +27,7 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
   time,
   totalTime,
   surgePhase,
+  isTutorialFocused = false,
 }) => {
   const timerCircumference = 2 * Math.PI * 34;
   const timerOffset = timerCircumference * (1 - time / totalTime);
@@ -34,7 +36,7 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
   ).padStart(2, "0")}`;
 
   return (
-    <div className="healthAndScore fade-in">
+    <div className={`healthAndScore fade-in${isTutorialFocused ? " tutorial-force-field-focus" : ""}`}>
       <section className="hudMetric lifeSupport">
         <span className="hudLabel">Force field</span>
         <strong>{health}%</strong>

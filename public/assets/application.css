@@ -1202,6 +1202,110 @@ li.hg-candidate-box-list-item:active {
 .collision.gameArea::before {
   background: red !important;
 }
+.tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  background: rgba(0, 8, 24, 0.76);
+  backdrop-filter: blur(2px);
+}
+.tutorial-card {
+  position: fixed;
+  top: clamp(82px, 13vh, 130px);
+  left: 50%;
+  z-index: 14;
+  width: min(560px, 100vw - 36px);
+  box-sizing: border-box;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid rgba(97, 216, 255, 0.65);
+  border-radius: 18px;
+  color: white;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(8, 40, 72, 0.98),
+      rgba(2, 18, 43, 0.98));
+  box-shadow: 0 22px 80px rgba(0, 0, 0, 0.62), 0 0 30px rgba(97, 216, 255, 0.2);
+  transform: translateX(-50%);
+  text-align: left;
+}
+.tutorial-card h2 {
+  margin: 3px 0 10px;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+}
+.tutorial-card p {
+  margin: 0 0 16px;
+  color: #c8e8f4;
+  font-size: clamp(0.88rem, 1.8vw, 1.05rem);
+  line-height: 1.55;
+}
+.tutorial-card kbd {
+  display: inline-block;
+  min-width: 1.8em;
+  padding: 0.12em 0.35em;
+  border: 1px solid white;
+  border-radius: 0.3em;
+  color: #08223a;
+  background: #ffe66d;
+  box-shadow: 0 0 14px rgba(255, 230, 109, 0.7);
+  font: inherit;
+  font-weight: 900;
+  text-align: center;
+}
+.tutorial-card__eyebrow {
+  margin-bottom: 2px !important;
+  color: #61d8ff !important;
+  font-size: 0.66rem !important;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.tutorial-card__primary,
+.tutorial-card__skip {
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tutorial-card__primary {
+  padding: 10px 16px;
+  border-radius: 9px;
+  color: #06213a;
+  background: #61d8ff;
+}
+.tutorial-card__skip {
+  margin-left: 12px;
+  padding: 8px;
+  color: #a9cfdf;
+  background: transparent;
+  font-size: 0.72rem;
+}
+.tutorial-active .tutorial-focus {
+  z-index: 13;
+  filter: drop-shadow(0 0 12px #ffe66d);
+}
+.tutorial-active .tutorial-keyboard-focus .react-simple-keyboard {
+  z-index: 13;
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(255, 230, 109, 0.9), 0 0 36px rgba(255, 230, 109, 0.45);
+}
+@media (max-height: 700px) {
+  .tutorial-card {
+    top: 68px;
+    padding: 14px 18px;
+  }
+  .tutorial-card h2 {
+    margin-bottom: 6px;
+  }
+  .tutorial-card p {
+    margin-bottom: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-active .tutorial-focus {
+    filter: none;
+  }
+}
 
 /* app/javascript/key-quest/src/components/healthAndScore/healthAndScore.sass */
 .healthAndScore {
@@ -1216,6 +1320,20 @@ li.hg-candidate-box-list-item:active {
   align-items: center;
   color: white;
   z-index: 8;
+}
+.healthAndScore.tutorial-force-field-focus {
+  z-index: 13;
+}
+.healthAndScore.tutorial-force-field-focus .lifeSupport {
+  padding: 8px 12px;
+  border: 1px solid rgba(97, 216, 255, 0.85);
+  border-radius: 12px;
+  background: rgba(3, 25, 48, 0.94);
+  box-shadow: 0 0 0 3px rgba(97, 216, 255, 0.16), 0 0 30px rgba(97, 216, 255, 0.62);
+}
+.healthAndScore.tutorial-force-field-focus .scoreMetric,
+.healthAndScore.tutorial-force-field-focus .timeMetric {
+  opacity: 0.18;
 }
 .hudMetric {
   display: flex;
@@ -1436,6 +1554,19 @@ li.hg-candidate-box-list-item:active {
 .person img {
   width: min(90px, 80%);
   height: auto;
+}
+.tutorial-safety-focus .person {
+  position: relative;
+  z-index: 13;
+  padding: 12px;
+  border: 1px solid rgba(97, 216, 255, 0.85);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      rgba(97, 216, 255, 0.28),
+      rgba(3, 25, 48, 0.88) 68%);
+  box-shadow: 0 0 0 4px rgba(97, 216, 255, 0.14), 0 0 36px rgba(97, 216, 255, 0.7);
 }
 
 /* app/javascript/key-quest/src/components/scoreCard/scoreCard.sass */

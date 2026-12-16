@@ -56,6 +56,7 @@ const OVERDRIVE_DURATION = 6000;
 const PULSE_RADIUS = 230;
 const PULSE_WAVE_DURATION = 650;
 const POWER_UP_INTERVAL = 5;
+const TUTORIAL_POWER_UP_INTERVAL = 3;
 const POWER_UPS: PowerUp[] = ["shield", "freeze", "pulse"];
 const SHIELD_BOOST_AMOUNT = 10;
 const SHIELD_BUFFER_MAX = 30;
@@ -74,7 +75,12 @@ interface GameAreaProps {
   onArcadeStateChange: (state: ArcadeState) => void;
   selectedLevel: number;
   surgePhase: SurgePhase;
+  tutorialEnabled?: boolean;
+  onTutorialPauseChange?: (isPaused: boolean) => void;
+  onTutorialSafetyFocusChange?: (isFocused: boolean) => void;
 }
+
+type TutorialStage = "waiting" | "match" | "word" | "briefing" | "powerUp" | null;
 
 const GameArea: React.FC<GameAreaProps> = ({
   health,
@@ -86,6 +92,9 @@ const GameArea: React.FC<GameAreaProps> = ({
   onArcadeStateChange,
   selectedLevel,
   surgePhase,
+  tutorialEnabled = false,
+  onTutorialPauseChange,
+  onTutorialSafetyFocusChange,
 }) => {
   const { gameSettings } = useGameSettings();
   const { difficulty, autoSpawnEnabled, spawnInterval, scrollSpeed } =
@@ -108,6 +117,11 @@ const GameArea: React.FC<GameAreaProps> = ({
   const [reactorCharge, setReactorCharge] = useState(0);
   const [shieldBuffer, setShieldBuffer] = useState(0);
   const [mistypedWordIndex, setMistypedWordIndex] = useState<number | null>(null);
+  const [tutorialStage, setTutorialStage] = useState<TutorialStage>(
+    tutorialEnabled ? "waiting" : null
+  );
+  const [tutorialSkipped, setTutorialSkipped] = useState(false);
+  const [seenPowerUps, setSeenPowerUps] = useState<PowerUp[]>([]);
 
   const level = levels[selectedLevel];
   const words = level.words[difficulty as Difficulty];
@@ -122,6 +136,27 @@ const GameArea: React.FC<GameAreaProps> = ({
   useEffect(() => {
     elementsRef.current = elements;
   }, [elements]);
+
+  const isTutorialPaused = Boolean(tutorialStage && tutorialStage !== "waiting");
+  const isGameplayPaused = isPaused || isTutorialPaused;
+
+  useEffect(() => {
+    onTutorialPauseChange?.(isTutorialPaused);
+  }, [isTutorialPaused, onTutorialPauseChange]);
+
+  useEffect(
+    () => () => onTutorialPauseChange?.(false),
+    [onTutorialPauseChange]
+  );
+
+  useEffect(() => {
+    onTutorialSafetyFocusChange?.(tutorialStage === "briefing");
+  }, [onTutorialSafetyFocusChange, tutorialStage]);
+
+  useEffect(
+    () => () => onTutorialSafetyFocusChange?.(false),
+    [onTutorialSafetyFocusChange]
+  );
 
   useEffect(() => {
     shieldBufferRef.current = shieldBuffer;
@@ -154,6 +189,53 @@ const GameArea: React.FC<GameAreaProps> = ({
   useEffect(() => {
     if (activeWordIndex === null) setTypedChars(0);
   }, [activeWordIndex]);
+
+  useEffect(() => {
+    if (!tutorialEnabled || tutorialStage !== "waiting" || !currentChar) return;
+    setTutorialStage("match");
+  }, [currentChar, tutorialEnabled, tutorialStage]);
+
+  useEffect(() => {
+    if (
+      !tutorialEnabled ||
+      tutorialSkipped ||
+      tutorialStage !== null ||
+      activeWordIndex !== null
+    ) return;
+
+    if (
+      elements.some(
+        (element) =>
+          element.isVisible &&
+          element.powerUp &&
+          !seenPowerUps.includes(element.powerUp)
+      )
+    ) {
+      setTutorialStage("powerUp");
+    }
+  }, [activeWordIndex, elements, seenPowerUps, tutorialEnabled, tutorialSkipped, tutorialStage]);
+
+  useEffect(() => {
+    if (tutorialStage !== "briefing" && tutorialStage !== "powerUp") return;
+
+    const continueOnEnter = (event: KeyboardEvent) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      if (tutorialStage === "powerUp") {
+        const powerUp = elements.find(
+          (element) =>
+            element.isVisible &&
+            element.powerUp &&
+            !seenPowerUps.includes(element.powerUp)
+        )?.powerUp;
+        if (powerUp) setSeenPowerUps((seen) => [...seen, powerUp]);
+      }
+      setTutorialStage(null);
+    };
+
+    window.addEventListener("keydown", continueOnEnter);
+    return () => window.removeEventListener("keydown", continueOnEnter);
+  }, [elements, seenPowerUps, tutorialStage]);
 
   useEffect(() => {
     onArcadeStateChange({
@@ -239,8 +321,11 @@ const GameArea: React.FC<GameAreaProps> = ({
     let powerUp: PowerUp | undefined;
 
     if (isWord) {
-      if ((activeWordIndexRef.current + 1) % POWER_UP_INTERVAL === 0) {
-        const rewardIndex = (activeWordIndexRef.current + 1) / POWER_UP_INTERVAL - 1;
+      const powerUpInterval = tutorialEnabled
+        ? TUTORIAL_POWER_UP_INTERVAL
+        : POWER_UP_INTERVAL;
+      if ((activeWordIndexRef.current + 1) % powerUpInterval === 0) {
+        const rewardIndex = (activeWordIndexRef.current + 1) / powerUpInterval - 1;
         powerUp = POWER_UPS[rewardIndex % POWER_UPS.length];
       }
       char = activeWords[activeWordIndexRef.current];
@@ -442,7 +527,7 @@ const GameArea: React.FC<GameAreaProps> = ({
   };
 
   useEffect(() => {
-    if (autoSpawnEnabled) {
+    if (autoSpawnEnabled && !isGameplayPaused) {
       const allElementsInvisible = elements.every((el) => !el.isVisible);
 
       if (allElementsInvisible) {
@@ -452,11 +537,16 @@ const GameArea: React.FC<GameAreaProps> = ({
         ]);
       }
     }
-  }, [elements, autoSpawnEnabled]);
+  }, [elements, autoSpawnEnabled, isGameplayPaused]);
 
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
-      if (isPaused || event.key.length !== 1) return;
+      const tutorialAcceptsTyping =
+        tutorialStage === null ||
+        tutorialStage === "waiting" ||
+        tutorialStage === "match" ||
+        tutorialStage === "word";
+      if (isPaused || !tutorialAcceptsTyping || event.key.length !== 1) return;
 
       onTotalKeystrokesChange((prev) => prev + 1);
 
@@ -478,6 +568,7 @@ const GameArea: React.FC<GameAreaProps> = ({
               setActiveWordIndex(null);
               setTypedChars(0);
               completeTarget(activeElement, activeWordIndex, 5);
+              if (tutorialStage === "word") setTutorialStage("briefing");
             } else {
               // Continue typing the word
               setTypedChars(typedChars + 1);
@@ -510,10 +601,12 @@ const GameArea: React.FC<GameAreaProps> = ({
               if (el.char.length === 1) {
                 // Single letter, pop effect and increase score
                 completeTarget(el, index, 1);
+                if (tutorialStage === "match") setTutorialStage("briefing");
               } else {
                 // Start typing a word
                 setActiveWordIndex(index);
                 setTypedChars(1);
+                if (tutorialStage === "match") setTutorialStage("word");
               }
               // Exit loop after finding a match
               break;
@@ -533,12 +626,12 @@ const GameArea: React.FC<GameAreaProps> = ({
     return () => {
       window.removeEventListener("keydown", handleKeyPress);
     };
-  }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health, surgePhase]);
+  }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health, surgePhase, tutorialStage]);
 
   useEffect(() => {
     let interval: any;
 
-    if (!isPaused && !isFrozen) {
+    if (!isGameplayPaused && !isFrozen) {
       const surgeIntervalMultiplier =
         surgePhase === "active"
           ? level.surge?.spawnIntervalMultiplier[difficulty as Difficulty] ?? 1
@@ -549,10 +642,11 @@ const GameArea: React.FC<GameAreaProps> = ({
     }
 
     return () => clearInterval(interval);
-  }, [isPaused, isFrozen, isOverdrive, difficulty, spawnInterval, surgePhase, selectedLevel]);
+  }, [isGameplayPaused, isFrozen, isOverdrive, difficulty, spawnInterval, surgePhase, selectedLevel]);
 
   useEffect(() => {
     const checkCollision = () => {
+      if (isGameplayPaused) return;
       const gameArea = document.querySelector(".gameArea");
 
       if (gameArea) {
@@ -610,7 +704,7 @@ const GameArea: React.FC<GameAreaProps> = ({
     // Set an interval to repeatedly check for collisions
     const interval = setInterval(checkCollision, 100);
     return () => clearInterval(interval);
-  }, [elements, isFrozen, setHealth, isFxSoundOn, fxVolume]);
+  }, [elements, isFrozen, isGameplayPaused, setHealth, isFxSoundOn, fxVolume]);
 
   useEffect(() => {
     const determineNextChar = () => {
@@ -650,9 +744,84 @@ const GameArea: React.FC<GameAreaProps> = ({
   }, [elements, activeWordIndex, typedChars]);
 
   const levelImages = level.levelImages ?? [];
+  const tutorialFocusIndex =
+    tutorialStage === "word"
+      ? activeWordIndex
+      : tutorialStage === "powerUp"
+      ? elements.findIndex(
+          (element) =>
+            element.isVisible &&
+            element.powerUp &&
+            !seenPowerUps.includes(element.powerUp)
+        )
+      : tutorialStage === "match"
+      ? elements.findIndex(
+          (element) => element.isVisible && !element.hasCollided && !element.isPopping
+        )
+      : null;
+  const tutorialPowerUp =
+    tutorialStage === "powerUp" && tutorialFocusIndex !== null
+      ? elements[tutorialFocusIndex]?.powerUp
+      : undefined;
+
+  const dismissTutorialStep = () => {
+    if (tutorialPowerUp) {
+      setSeenPowerUps((seen) => [...seen, tutorialPowerUp]);
+    }
+    setTutorialStage(null);
+  };
+
+  const skipTutorial = () => {
+    setTutorialSkipped(true);
+    setTutorialStage(null);
+  };
 
   return (
-    <div className={`gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}`}>
+    <div className={`gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}${isTutorialPaused ? " tutorial-active" : ""}`}>
+      {isTutorialPaused && (
+        <div className="tutorial-backdrop" aria-hidden="true" />
+      )}
+      {isTutorialPaused && (
+        <section className="tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+          <p className="tutorial-card__eyebrow">Training Station · Guided lesson</p>
+          <h2 id="tutorial-title">
+            {tutorialStage === "match"
+              ? "Follow the flight keyboard"
+              : tutorialStage === "word"
+              ? "Stay with the word"
+              : tutorialStage === "powerUp"
+              ? `${tutorialPowerUp?.toUpperCase()} signal detected`
+              : "Keep the astronaut safe"}
+          </h2>
+          {tutorialStage === "match" && (
+            <p>The gold key matches the first letter of the highlighted target. Press <kbd>{currentChar}</kbd> now.</p>
+          )}
+          {tutorialStage === "word" && (
+            <p>Good lock. Type each gold letter in order. The keyboard always shows the next key.</p>
+          )}
+          {tutorialStage === "briefing" && (
+            <>
+              <p>Targets drift toward your astronaut's force field. Clear them before impact, and accurate streaks charge Overdrive for 2× score.</p>
+              <button className="tutorial-card__primary" type="button" onClick={dismissTutorialStep}>Continue · <kbd>Enter</kbd></button>
+            </>
+          )}
+          {tutorialStage === "powerUp" && (
+            <>
+              <p>
+                {seenPowerUps.length === 0
+                  ? "Power-ups are activated the same way: finish the glowing word. SHIELD repairs your field or adds buffer armor."
+                  : tutorialPowerUp === "freeze"
+                  ? "FREEZE stops every moving threat for four seconds."
+                  : "PULSE clears nearby threats."}
+              </p>
+              <button className="tutorial-card__primary" type="button" onClick={dismissTutorialStep}>Type the power-up · <kbd>Enter</kbd></button>
+            </>
+          )}
+          {tutorialStage === "match" && (
+            <button className="tutorial-card__skip" type="button" onClick={skipTutorial}>Skip tutorial</button>
+          )}
+        </section>
+      )}
       {surgePhase !== "standard" && (
         <div className={`surge-ambience surge-ambience--${surgePhase}`} aria-hidden="true" />
       )}
@@ -694,11 +863,11 @@ const GameArea: React.FC<GameAreaProps> = ({
               }
               letter={element.char}
               style={{ top: `${element.top}%` }}
-              isPaused={isPaused || isFrozen}
+              isPaused={isGameplayPaused || isFrozen}
               isVisible={element.isVisible}
               className={`scroll-speed-${scrollSpeed}${
                 element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""
-              }`}
+              }${index === tutorialFocusIndex ? " tutorial-focus" : ""}`}
             />
           ) : (
             <Word
@@ -708,19 +877,21 @@ const GameArea: React.FC<GameAreaProps> = ({
               }
               word={element.char}
               style={{ top: `${element.top}%` }}
-              isPaused={isPaused || isFrozen}
+              isPaused={isGameplayPaused || isFrozen}
               isActive={index === activeWordIndex}
               powerUp={element.powerUp}
               typedChars={typedChars}
               isVisible={element.isVisible}
               className={`scroll-speed-${scrollSpeed}${
                 element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""
-              }${index === mistypedWordIndex ? " mistyped" : ""}`}
+              }${index === mistypedWordIndex ? " mistyped" : ""}${index === tutorialFocusIndex ? " tutorial-focus" : ""}`}
             />
           )
         ) : null
       )}
-      <VisualKeyboard nextKey={currentChar} />
+      <div className={tutorialStage === "match" || tutorialStage === "word" ? "tutorial-keyboard-focus" : ""}>
+        <VisualKeyboard nextKey={currentChar} />
+      </div>
     </div>
   );
 };
