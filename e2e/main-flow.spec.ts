@@ -1,0 +1,129 @@
+import { expect, Page, test } from "@playwright/test";
+
+type PlayerState = {
+  highestLevelUnlocked?: number;
+  difficulty?: "easy" | "medium" | "hard";
+  spawnInterval?: number;
+};
+
+const seedPlayer = async (page: Page, state: PlayerState = {}) => {
+  await page.addInitScript(({ highestLevelUnlocked, difficulty, spawnInterval }) => {
+    localStorage.clear();
+    if (highestLevelUnlocked !== undefined) {
+      localStorage.setItem(
+        "gameScores",
+        JSON.stringify({
+          highestLevelUnlocked,
+          levels: {},
+          allTimeBest: {
+            score: 0,
+            level: 0,
+            accuracy: 0,
+            wpm: 0,
+            difficulty: "easy",
+          },
+          totalScore: 0,
+        })
+      );
+    }
+    if (difficulty) {
+      const settings = {
+        easy: {
+          difficulty: "easy",
+          autoSpawnEnabled: false,
+          spawnInterval: 1000,
+          scrollSpeed: 12,
+          description: "Easy mission",
+        },
+        medium: {
+          difficulty: "medium",
+          autoSpawnEnabled: true,
+          spawnInterval: 750,
+          scrollSpeed: 10,
+          description: "Medium mission",
+        },
+        hard: {
+          difficulty: "hard",
+          autoSpawnEnabled: true,
+          spawnInterval: 450,
+          scrollSpeed: 7,
+          description: "Hard mission",
+        },
+      };
+      localStorage.setItem(
+        "gameSettings",
+        JSON.stringify({
+          ...settings[difficulty],
+          ...(spawnInterval === undefined ? {} : { spawnInterval }),
+        })
+      );
+    }
+  }, state);
+};
+
+test("a new player chooses a rank and launches Training Station", async ({ page }) => {
+  await seedPlayer(page);
+  await page.goto("/");
+
+  await expect(page.getByRole("button", { name: /begin mission/i })).toBeVisible();
+  await page.getByRole("button", { name: /begin mission/i }).click();
+  await expect(page.getByRole("heading", { name: /choose your rank/i })).toBeVisible();
+
+  await page.getByText("Space Voyager", { exact: true }).click();
+  await expect(page.locator("#hard")).toBeChecked();
+  await expect(page.getByText("×2")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("gameSettings")!).difficulty))
+    .toBe("hard");
+
+  await page.getByRole("button", { name: /next/i }).click();
+  await expect(page.getByRole("heading", { name: /select your destination/i })).toBeVisible();
+  await expect(page.locator("#level-0")).toBeChecked();
+  await expect(page.locator("input[name=level]:disabled")).toHaveCount(4);
+
+  await page.getByRole("button", { name: /start level/i }).click();
+  await expect(page.getByRole("progressbar", { name: /force field/i })).toBeVisible();
+  await expect(page.getByText("01:00", { exact: true })).toBeVisible();
+});
+
+test("a returning player launches Galactic Core and can pause and resume", async ({ page }) => {
+  await seedPlayer(page, { highestLevelUnlocked: 4, difficulty: "medium" });
+  await page.goto("/");
+  await page.getByRole("button", { name: /begin mission/i }).click();
+  await expect(page.locator("#medium")).toBeChecked();
+  await page.getByRole("button", { name: /next/i }).click();
+
+  await page.getByText("Galactic Core", { exact: true }).click();
+  await expect(page.locator("#level-4")).toBeChecked();
+  await expect(page.getByText("Destination selected")).toBeVisible();
+  await page.getByRole("button", { name: /start level/i }).click();
+  await expect(page.getByText("01:30", { exact: true })).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: /mission paused/i })).toBeVisible();
+  await page.getByRole("button", { name: /resume mission/i }).click();
+  await expect(page.getByRole("heading", { name: /mission paused/i })).toBeHidden();
+  await expect(page.getByRole("progressbar", { name: /force field/i })).toBeVisible();
+});
+
+test("completing a mission unlocks the next sector", async ({ page }) => {
+  await page.clock.install();
+  await seedPlayer(page, { difficulty: "easy", spawnInterval: 100_000 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /begin mission/i }).click();
+  await page.getByRole("button", { name: /next/i }).click();
+  await page.getByRole("button", { name: /start level/i }).click();
+
+  await page.clock.runFor(64_000);
+  await expect(page.getByText("Mission complete", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /sector secured/i })).toBeVisible();
+  await page.getByRole("button", { name: /select another level/i }).click();
+
+  await expect(page.locator("#level-1")).toBeEnabled();
+  await expect(page.getByText("Sector 2", { exact: true })).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => JSON.parse(localStorage.getItem("gameScores")!).highestLevelUnlocked)
+    )
+    .toBe(1);
+});
