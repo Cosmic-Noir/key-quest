@@ -56795,7 +56795,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }, [elements, autoSpawnEnabled]);
     (0, import_react11.useEffect)(() => {
       const handleKeyPress = (event) => {
-        if (isPaused || isFrozen || event.key.length !== 1) return;
+        if (isPaused || event.key.length !== 1) return;
         onTotalKeystrokesChange((prev2) => prev2 + 1);
         let updatedElements = [...elementsRef.current];
         let matched = false;
@@ -56843,7 +56843,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       return () => {
         window.removeEventListener("keydown", handleKeyPress);
       };
-    }, [activeWordIndex, combo, typedChars, isFrozen, isOverdrive, isPaused, fxVolume, isFxSoundOn]);
+    }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn]);
     (0, import_react11.useEffect)(() => {
       let interval;
       if (!isPaused && !isFrozen) {

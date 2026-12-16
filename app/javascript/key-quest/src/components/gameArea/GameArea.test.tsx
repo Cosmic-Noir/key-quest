@@ -137,9 +137,11 @@ test("cycles FREEZE and PULSE power-ups and safely clears an active target", () 
   ].forEach((word) => word.split("").forEach((key) => fireEvent.keyDown(window, { key })));
 
   expect(document.querySelector(".gameArea")).toHaveClass("frozen");
+  "Keyboard".split("").forEach((key) => fireEvent.keyDown(window, { key }));
+  expect(words[10]).toHaveClass("pop");
   act(() => jest.advanceTimersByTime(4000));
 
-  ["Keyboard", "Practice", "Targets", "Approach"].forEach((word) =>
+  ["Practice", "Targets", "Approach"].forEach((word) =>
     word.split("").forEach((key) => fireEvent.keyDown(window, { key }))
   );
   fireEvent.keyDown(window, { key: "E" });
@@ -187,4 +189,39 @@ test("breaks the combo on an incorrect printable key", () => {
   expect(onArcadeStateChange).toHaveBeenCalledWith(
     expect.objectContaining({ combo: 0, longestStreak: 1 })
   );
+});
+
+test("keeps a collided letter in its scrolling position while it fades", () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0);
+  let hasCollided = false;
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const left = this.classList.contains("gameArea") ? 0 : hasCollided ? 10 : 100;
+    return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
+  });
+
+  render(
+    <GameArea
+      isPaused={false}
+      setHealth={jest.fn()}
+      setLevelScore={jest.fn()}
+      onTotalKeystrokesChange={jest.fn()}
+      onCorrectKeystrokesChange={jest.fn()}
+      onArcadeStateChange={jest.fn()}
+      selectedLevel={0}
+    />
+  );
+
+  act(() => jest.advanceTimersByTime(1000));
+  const letter = document.querySelector(".letter");
+  expect(letter).toHaveClass("scroll-speed-8");
+
+  hasCollided = true;
+  act(() => jest.advanceTimersByTime(100));
+  expect(letter).toHaveClass("scroll-speed-8", "fizzle");
+
+  act(() => jest.advanceTimersByTime(499));
+  expect(letter).toBeInTheDocument();
+  act(() => jest.advanceTimersByTime(1));
+  expect(letter).not.toBeInTheDocument();
 });

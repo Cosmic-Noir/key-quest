@@ -282,7 +282,7 @@ const GameArea: React.FC<GameAreaProps> = ({
 
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
-      if (isPaused || isFrozen || event.key.length !== 1) return;
+      if (isPaused || event.key.length !== 1) return;
 
       onTotalKeystrokesChange((prev) => prev + 1);
 
@@ -349,7 +349,7 @@ const GameArea: React.FC<GameAreaProps> = ({
     return () => {
       window.removeEventListener("keydown", handleKeyPress);
     };
-  }, [activeWordIndex, combo, typedChars, isFrozen, isOverdrive, isPaused, fxVolume, isFxSoundOn]);
+  }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn]);
 
   useEffect(() => {
     let interval: any;
