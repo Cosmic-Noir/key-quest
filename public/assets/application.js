@@ -56616,8 +56616,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   // app/javascript/key-quest/src/components/gameArea/GameArea.tsx
   var import_jsx_runtime65 = __toESM(require_jsx_runtime());
   var FREEZE_DURATION = 4e3;
+  var FREEZE_IMPACT_DURATION = 700;
+  var THAW_IMPACT_DURATION = 800;
   var OVERDRIVE_DURATION = 6e3;
-  var PULSE_RADIUS = 190;
+  var PULSE_RADIUS = 230;
   var PULSE_WAVE_DURATION = 650;
   var POWER_UP_INTERVAL = 5;
   var POWER_UPS = ["shield", "freeze", "pulse"];
@@ -56640,6 +56642,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const [typedChars, setTypedChars] = (0, import_react11.useState)(0);
     const [currentChar, setCurrentChar] = (0, import_react11.useState)("");
     const [combo, setCombo] = (0, import_react11.useState)(0);
+    const [freezePhase, setFreezePhase] = (0, import_react11.useState)(null);
     const [isFrozen, setIsFrozen] = (0, import_react11.useState)(false);
     const [isOverdrive, setIsOverdrive] = (0, import_react11.useState)(false);
     const [longestStreak, setLongestStreak] = (0, import_react11.useState)(0);
@@ -56674,6 +56677,30 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       const timeout2 = setTimeout(() => setIsOverdrive(false), OVERDRIVE_DURATION);
       return () => clearTimeout(timeout2);
     }, [isOverdrive]);
+    (0, import_react11.useEffect)(() => {
+      if (!isFrozen) return;
+      setFreezePhase("freezing");
+      const holdTimeout = setTimeout(
+        () => setFreezePhase("frozen"),
+        FREEZE_IMPACT_DURATION
+      );
+      const thawTimeout = setTimeout(() => {
+        setIsFrozen(false);
+        setFreezePhase("thawing");
+      }, FREEZE_DURATION);
+      return () => {
+        clearTimeout(holdTimeout);
+        clearTimeout(thawTimeout);
+      };
+    }, [isFrozen]);
+    (0, import_react11.useEffect)(() => {
+      if (freezePhase !== "thawing") return;
+      const timeout2 = setTimeout(
+        () => setFreezePhase(null),
+        THAW_IMPACT_DURATION
+      );
+      return () => clearTimeout(timeout2);
+    }, [freezePhase]);
     (0, import_react11.useEffect)(() => {
       if (reactorCharge < 100 || isOverdrive) return;
       setReactorCharge(0);
@@ -56815,7 +56842,6 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       } else if (element.powerUp === "freeze") {
         setIsFrozen(true);
         setPowerUpMessage("FREEZE \xB7 THREATS FROZEN");
-        setTimeout(() => setIsFrozen(false), FREEZE_DURATION);
         triggerPopEffect(elementIndex);
       } else if (element.powerUp === "pulse") {
         setPowerUpMessage("PULSE \xB7 LOCAL SECTOR CLEARED");
@@ -56957,7 +56983,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       determineNextChar();
     }, [elements, activeWordIndex, typedChars]);
     const levelImages = level.levelImages ?? [];
-    return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}`, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}`, children: [
+      freezePhase && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("div", { className: `freeze-effect freeze-effect--${freezePhase}`, "aria-hidden": "true", children: freezePhase !== "frozen" && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("span", { className: "freeze-effect__label", children: freezePhase === "freezing" ? "CRYO LOCK" : "SYSTEMS THAWED" }) }),
       pulseWave && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(
         "div",
         {

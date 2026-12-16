@@ -893,6 +893,124 @@ li.hg-candidate-box-list-item:active {
   background: #80dfff;
   box-shadow: 0 0 26px #80dfff;
 }
+.gameArea.thawing::before {
+  background: #dffaff;
+  box-shadow: 0 0 30px rgba(223, 250, 255, 0.9);
+}
+.freeze-effect {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  overflow: hidden;
+}
+.freeze-effect::before,
+.freeze-effect::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.freeze-effect::before {
+  background:
+    repeating-linear-gradient(
+      118deg,
+      transparent 0 11%,
+      rgba(210, 248, 255, 0.2) 11.2% 11.5%,
+      transparent 11.8% 23%),
+    repeating-linear-gradient(
+      32deg,
+      transparent 0 17%,
+      rgba(128, 223, 255, 0.16) 17.2% 17.5%,
+      transparent 17.8% 31%);
+  mix-blend-mode: screen;
+}
+.freeze-effect::after {
+  box-shadow: inset 0 0 150px rgba(128, 223, 255, 0.68), inset 0 0 28px rgba(235, 253, 255, 0.88);
+}
+.freeze-effect--freezing {
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(235, 253, 255, 0.78),
+      rgba(128, 223, 255, 0.26) 38%,
+      rgba(22, 66, 112, 0.2) 72%);
+  backdrop-filter: saturate(0.55) brightness(1.14);
+  animation: freeze-screen-impact 0.7s ease-out forwards;
+}
+.freeze-effect--frozen {
+  opacity: 0.42;
+  background: linear-gradient(rgba(128, 223, 255, 0.08), rgba(36, 97, 145, 0.16));
+  backdrop-filter: saturate(0.6) contrast(1.08);
+  animation: frozen-screen-hum 1.8s ease-in-out infinite alternate;
+}
+.freeze-effect--thawing {
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.72),
+      rgba(128, 223, 255, 0.24) 42%,
+      transparent 76%);
+  animation: thaw-screen-impact 0.8s ease-in forwards;
+}
+.freeze-effect__label {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  color: #effdff;
+  font-size: clamp(1.1rem, 3vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 8px #80dfff, 0 0 24px rgba(128, 223, 255, 0.9);
+  white-space: nowrap;
+}
+@keyframes freeze-screen-impact {
+  0% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  24% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.48;
+    transform: scale(1);
+  }
+}
+@keyframes frozen-screen-hum {
+  from {
+    opacity: 0.32;
+  }
+  to {
+    opacity: 0.48;
+  }
+}
+@keyframes thaw-screen-impact {
+  0% {
+    opacity: 0.72;
+    filter: brightness(1.35);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    filter: brightness(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .freeze-effect {
+    animation: none;
+  }
+  .freeze-effect--freezing,
+  .freeze-effect--frozen {
+    opacity: 0.4;
+  }
+  .freeze-effect--thawing {
+    opacity: 0.25;
+  }
+}
 .pulse-wave {
   position: absolute;
   z-index: 4;

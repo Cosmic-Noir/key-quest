@@ -111,7 +111,7 @@ test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse
       return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
     }
     const index = Number(this.getAttribute("data-index"));
-    const left = index === 14 ? 500 : index === 15 ? 620 : index === 16 ? 850 : 100;
+    const left = index === 14 ? 500 : index === 15 ? 720 : index === 16 ? 850 : 100;
     return { left, right: left + 20, top: 100, bottom: 120, width: 20, height: 20, x: left, y: 100, toJSON: () => ({}) };
   });
   const onArcadeStateChange = jest.fn();
@@ -141,9 +141,16 @@ test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse
   ].forEach((word) => word.split("").forEach((key) => fireEvent.keyDown(window, { key })));
 
   expect(document.querySelector(".gameArea")).toHaveClass("frozen");
+  expect(document.querySelector(".freeze-effect--freezing")).toHaveTextContent("CRYO LOCK");
   "Keyboard".split("").forEach((key) => fireEvent.keyDown(window, { key }));
   expect(words[10]).toHaveClass("pop");
-  act(() => jest.advanceTimersByTime(4000));
+  act(() => jest.advanceTimersByTime(700));
+  expect(document.querySelector(".freeze-effect--frozen")).toBeInTheDocument();
+  act(() => jest.advanceTimersByTime(3300));
+  expect(document.querySelector(".gameArea")).not.toHaveClass("frozen");
+  expect(document.querySelector(".freeze-effect--thawing")).toHaveTextContent("SYSTEMS THAWED");
+  act(() => jest.advanceTimersByTime(800));
+  expect(document.querySelector(".freeze-effect")).not.toBeInTheDocument();
   act(() => jest.advanceTimersByTime(5000));
 
   const nearbyTarget = document.querySelector('[data-index="15"]');

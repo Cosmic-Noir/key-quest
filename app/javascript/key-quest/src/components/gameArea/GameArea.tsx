@@ -24,6 +24,7 @@ interface GameElement {
 }
 
 type PowerUp = "shield" | "freeze" | "pulse";
+type FreezePhase = "freezing" | "frozen" | "thawing";
 
 interface PulseWave {
   x: number;
@@ -39,8 +40,10 @@ export interface ArcadeState {
 }
 
 const FREEZE_DURATION = 4000;
+const FREEZE_IMPACT_DURATION = 700;
+const THAW_IMPACT_DURATION = 800;
 const OVERDRIVE_DURATION = 6000;
-const PULSE_RADIUS = 190;
+const PULSE_RADIUS = 230;
 const PULSE_WAVE_DURATION = 650;
 const POWER_UP_INTERVAL = 5;
 const POWER_UPS: PowerUp[] = ["shield", "freeze", "pulse"];
@@ -77,6 +80,7 @@ const GameArea: React.FC<GameAreaProps> = ({
   const [typedChars, setTypedChars] = useState<number>(0);
   const [currentChar, setCurrentChar] = useState<string>("");
   const [combo, setCombo] = useState(0);
+  const [freezePhase, setFreezePhase] = useState<FreezePhase | null>(null);
   const [isFrozen, setIsFrozen] = useState(false);
   const [isOverdrive, setIsOverdrive] = useState(false);
   const [longestStreak, setLongestStreak] = useState(0);
@@ -118,6 +122,32 @@ const GameArea: React.FC<GameAreaProps> = ({
     const timeout = setTimeout(() => setIsOverdrive(false), OVERDRIVE_DURATION);
     return () => clearTimeout(timeout);
   }, [isOverdrive]);
+
+  useEffect(() => {
+    if (!isFrozen) return;
+    setFreezePhase("freezing");
+    const holdTimeout = setTimeout(
+      () => setFreezePhase("frozen"),
+      FREEZE_IMPACT_DURATION
+    );
+    const thawTimeout = setTimeout(() => {
+      setIsFrozen(false);
+      setFreezePhase("thawing");
+    }, FREEZE_DURATION);
+    return () => {
+      clearTimeout(holdTimeout);
+      clearTimeout(thawTimeout);
+    };
+  }, [isFrozen]);
+
+  useEffect(() => {
+    if (freezePhase !== "thawing") return;
+    const timeout = setTimeout(
+      () => setFreezePhase(null),
+      THAW_IMPACT_DURATION
+    );
+    return () => clearTimeout(timeout);
+  }, [freezePhase]);
 
   useEffect(() => {
     if (reactorCharge < 100 || isOverdrive) return;
@@ -289,7 +319,6 @@ const GameArea: React.FC<GameAreaProps> = ({
     } else if (element.powerUp === "freeze") {
       setIsFrozen(true);
       setPowerUpMessage("FREEZE · THREATS FROZEN");
-      setTimeout(() => setIsFrozen(false), FREEZE_DURATION);
       triggerPopEffect(elementIndex);
     } else if (element.powerUp === "pulse") {
       setPowerUpMessage("PULSE · LOCAL SECTOR CLEARED");
@@ -491,7 +520,16 @@ const GameArea: React.FC<GameAreaProps> = ({
   const levelImages = level.levelImages ?? [];
 
   return (
-    <div className={`gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}`}>
+    <div className={`gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}`}>
+      {freezePhase && (
+        <div className={`freeze-effect freeze-effect--${freezePhase}`} aria-hidden="true">
+          {freezePhase !== "frozen" && (
+            <span className="freeze-effect__label">
+              {freezePhase === "freezing" ? "CRYO LOCK" : "SYSTEMS THAWED"}
+            </span>
+          )}
+        </div>
+      )}
       {pulseWave && (
         <div
           className="pulse-wave"
