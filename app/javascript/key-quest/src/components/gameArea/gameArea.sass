@@ -7,14 +7,25 @@
   right: 10px
   z-index: 1
   margin: 20px
-  transition: background .8s ease, box-shadow .8s ease
+  transition: box-shadow .8s ease
 
 .gameArea.surge-warning
   box-shadow: inset 0 0 70px rgba(255, 227, 110, .08)
 
 .gameArea.core-surge
-  background: radial-gradient(circle at 68% 52%, rgba(255, 119, 244, .12), transparent 52%), radial-gradient(circle at 28% 44%, rgba(255, 158, 82, .1), transparent 46%)
   box-shadow: inset 0 0 90px rgba(255, 119, 244, .12)
+
+.surge-ambience
+  position: fixed
+  inset: 0
+  z-index: 0
+  pointer-events: none
+
+.surge-ambience--warning
+  background: radial-gradient(circle at 50% 48%, rgba(255, 227, 110, .05), transparent 58%)
+
+.surge-ambience--active
+  background: radial-gradient(circle at 68% 52%, rgba(255, 119, 244, .12), transparent 52%), radial-gradient(circle at 28% 44%, rgba(255, 158, 82, .1), transparent 46%)
   animation: core-surge-ambience 1.4s ease-in-out infinite alternate
 
 .surge-announcement
@@ -59,11 +70,10 @@
 
 @keyframes core-surge-ambience
   to
-    filter: saturate(1.16) brightness(1.06)
-    box-shadow: inset 0 0 110px rgba(255, 119, 244, .2)
+    opacity: .62
 
 @media (prefers-reduced-motion: reduce)
-  .gameArea.core-surge, .surge-announcement
+  .surge-ambience, .surge-announcement
     animation: none
 .gameArea::before
   content: ''

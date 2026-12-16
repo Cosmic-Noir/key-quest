@@ -654,6 +654,9 @@ const GameArea: React.FC<GameAreaProps> = ({
   return (
     <div className={`gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}`}>
       {surgePhase !== "standard" && (
+        <div className={`surge-ambience surge-ambience--${surgePhase}`} aria-hidden="true" />
+      )}
+      {surgePhase !== "standard" && (
         <div className={`surge-announcement surge-announcement--${surgePhase}`} role="status">
           <strong>{surgePhase === "warning" ? "SURGE INCOMING" : "CORE SURGE"}</strong>
           <span>{surgePhase === "warning" ? "Brace for the final phase" : "1.25× score · target pressure rising"}</span>

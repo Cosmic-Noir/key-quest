@@ -907,12 +907,28 @@ li.hg-candidate-box-list-item:active {
   right: 10px;
   z-index: 1;
   margin: 20px;
-  transition: background 0.8s ease, box-shadow 0.8s ease;
+  transition: box-shadow 0.8s ease;
 }
 .gameArea.surge-warning {
   box-shadow: inset 0 0 70px rgba(255, 227, 110, 0.08);
 }
 .gameArea.core-surge {
+  box-shadow: inset 0 0 90px rgba(255, 119, 244, 0.12);
+}
+.surge-ambience {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.surge-ambience--warning {
+  background:
+    radial-gradient(
+      circle at 50% 48%,
+      rgba(255, 227, 110, 0.05),
+      transparent 58%);
+}
+.surge-ambience--active {
   background:
     radial-gradient(
       circle at 68% 52%,
@@ -922,7 +938,6 @@ li.hg-candidate-box-list-item:active {
       circle at 28% 44%,
       rgba(255, 158, 82, 0.1),
       transparent 46%);
-  box-shadow: inset 0 0 90px rgba(255, 119, 244, 0.12);
   animation: core-surge-ambience 1.4s ease-in-out infinite alternate;
 }
 .surge-announcement {
@@ -969,12 +984,11 @@ li.hg-candidate-box-list-item:active {
 }
 @keyframes core-surge-ambience {
   to {
-    filter: saturate(1.16) brightness(1.06);
-    box-shadow: inset 0 0 110px rgba(255, 119, 244, 0.2);
+    opacity: 0.62;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gameArea.core-surge,
+  .surge-ambience,
   .surge-announcement {
     animation: none;
   }

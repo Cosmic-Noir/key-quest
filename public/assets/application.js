@@ -57672,6 +57672,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }, [elements, activeWordIndex, typedChars]);
     const levelImages = level.levelImages ?? [];
     return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}`, children: [
+      surgePhase !== "standard" && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("div", { className: `surge-ambience surge-ambience--${surgePhase}`, "aria-hidden": "true" }),
       surgePhase !== "standard" && /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `surge-announcement surge-announcement--${surgePhase}`, role: "status", children: [
         /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("strong", { children: surgePhase === "warning" ? "SURGE INCOMING" : "CORE SURGE" }),
         /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("span", { children: surgePhase === "warning" ? "Brace for the final phase" : "1.25\xD7 score \xB7 target pressure rising" })
