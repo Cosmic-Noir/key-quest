@@ -14,6 +14,13 @@ const openAdvancedPauseSettings = async (page: Page) => {
   await advancedSettings.click();
   await expect(advancedSettings).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator(".advanced-settings_details")).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator(".advanced-settings")
+        .evaluate((element) => element.getBoundingClientRect().height)
+    )
+    .toBeGreaterThan(350);
 };
 
 const renderedVisibility = async (locator: Locator) =>
@@ -56,11 +63,11 @@ const renderedVisibility = async (locator: Locator) =>
     };
   });
 
-test("expanded advanced settings render both slider scales inside the pause panel", async ({
+test("expanded advanced settings keep ranks visible and expose unclipped controls", async ({
   page,
 }) => {
-  // This CSS viewport matches the attached 1200×1064 screenshot at display scaling.
-  const viewport = { width: 768, height: 681 };
+  // This CSS viewport matches the display-scaled screenshots from playtesting.
+  const viewport = { width: 768, height: 804 };
   await page.setViewportSize(viewport);
   await openAdvancedPauseSettings(page);
 
@@ -68,21 +75,69 @@ test("expanded advanced settings render both slider scales inside the pause pane
   const pauseBox = await pausePanel.boundingBox();
   expect(pauseBox).not.toBeNull();
   expect(pauseBox!.x).toBeGreaterThanOrEqual(12);
-  expect(pauseBox!.y).toBeGreaterThanOrEqual(12);
   expect(pauseBox!.x + pauseBox!.width).toBeLessThanOrEqual(viewport.width - 12);
-  expect(pauseBox!.y + pauseBox!.height).toBeLessThanOrEqual(viewport.height - 12);
+
+  const ranks = page.locator(".difficulties-container");
+  await expect
+    .poll(async () => (await renderedVisibility(ranks)).visibleHeight)
+    .toBeGreaterThan(40);
+  const rankVisibility = await renderedVisibility(ranks);
+  expect(rankVisibility.visibleHeight).toBe(rankVisibility.height);
+  expect(rankVisibility.visibleWidth).toBe(rankVisibility.width);
+
+  const layout = await page.evaluate(() => {
+    const rect = (selector: string) =>
+      document.querySelector(selector)!.getBoundingClientRect();
+    const overlay = document.querySelector(".show-pause-menu")!;
+    const content = document.querySelector(".pause-menu__content")!;
+    const pause = rect(".pause-menu");
+    const difficulty = rect(".pause-menu .difficulty-selection");
+    const accordion = rect(".advanced-settings");
+
+    return {
+      accordionBottom: accordion.bottom,
+      contentBottom: rect(".pause-menu__content").bottom,
+      contentClientHeight: content.clientHeight,
+      contentScrollHeight: content.scrollHeight,
+      difficultyBottom: difficulty.bottom,
+      overlayClientHeight: overlay.clientHeight,
+      overlayScrollHeight: overlay.scrollHeight,
+      overlayScrollTop: overlay.scrollTop,
+      pauseBottom: pause.bottom,
+    };
+  });
+
+  expect(layout.overlayScrollTop).toBe(0);
+  expect(layout.accordionBottom).toBeLessThanOrEqual(layout.difficultyBottom);
+  expect(layout.difficultyBottom).toBeLessThanOrEqual(layout.contentBottom);
+  expect(layout.contentBottom).toBeLessThanOrEqual(layout.pauseBottom);
+  expect(layout.contentScrollHeight).toBeLessThanOrEqual(layout.contentClientHeight + 1);
+  expect(layout.overlayScrollHeight).toBeGreaterThan(layout.overlayClientHeight);
 
   const sliders = page.locator(".advanced-settings_slider");
   await expect(sliders).toHaveCount(2);
-  await expect
-    .poll(async () => (await renderedVisibility(sliders.last())).visibleHeight)
-    .toBeGreaterThan(20);
 
   for (let index = 0; index < 2; index += 1) {
-    const visibility = await renderedVisibility(sliders.nth(index));
+    const slider = sliders.nth(index);
+    await slider.scrollIntoViewIfNeeded();
+    const visibility = await renderedVisibility(slider);
     expect(visibility.width).toBeGreaterThan(200);
     expect(visibility.height).toBeGreaterThan(20);
     expect(visibility.visibleWidth).toBe(visibility.width);
     expect(visibility.visibleHeight).toBe(visibility.height);
   }
+
+  await page.locator(".show-pause-menu").evaluate((element) =>
+    element.scrollTo({ top: element.scrollHeight })
+  );
+  const bottomEdges = await page.evaluate(() => {
+    const pause = document.querySelector(".pause-menu")!.getBoundingClientRect();
+    const accordion = document
+      .querySelector(".advanced-settings")!
+      .getBoundingClientRect();
+    return { accordionBottom: accordion.bottom, pauseBottom: pause.bottom };
+  });
+  expect(bottomEdges.accordionBottom).toBeGreaterThan(12);
+  expect(bottomEdges.accordionBottom).toBeLessThan(viewport.height - 12);
+  expect(bottomEdges.pauseBottom).toBeLessThanOrEqual(viewport.height - 12);
 });

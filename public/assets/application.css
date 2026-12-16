@@ -1680,10 +1680,12 @@ li.hg-candidate-box-list-item:active {
 /* app/javascript/key-quest/src/components/pauseMenu/pauseMenu.sass */
 .pause-menu {
   position: relative;
+  z-index: 1;
   width: min(760px, 100vw - 40px);
-  max-height: calc(100dvh - 40px);
+  max-height: none;
   overflow: hidden;
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
@@ -1742,16 +1744,24 @@ li.hg-candidate-box-list-item:active {
   color: #fff;
 }
 .show-pause-menu {
-  background: rgba(0, 8, 24, 0.72);
-  backdrop-filter: blur(8px);
   position: fixed;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   box-sizing: border-box;
   padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 10;
+}
+.show-pause-menu::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 8, 24, 0.72);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
 }
 .settings-section {
   display: flex;
@@ -1763,14 +1773,12 @@ li.hg-candidate-box-list-item:active {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
   gap: 20px;
   width: min(100%, 600px);
   box-sizing: border-box;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
+  overflow: visible;
 }
 .pause-menu__content > * {
   flex: 0 0 auto;
@@ -1781,7 +1789,6 @@ li.hg-candidate-box-list-item:active {
   }
   .pause-menu {
     width: calc(100vw - 24px);
-    max-height: calc(100dvh - 24px);
   }
   .pause-menu .difficulty-container {
     display: flex;
