@@ -99,7 +99,9 @@ const LEVEL_TWO_WORDS = {
     "RestoresCourse", "AftCamera", "ShowsDebris", "RecedingSlowly",
     "ForwardScanner", "FindsNoThreats", "CrewRelaxes", "EnginesCruise",
     "UnchartedSector", "OpensAhead", "BeltCrossing", "LoggedSuccessful",
-    "NextWaypoint", "AwaitingDiscovery"
+    "NextWaypoint", "AwaitingDiscovery", "PioneerSignal", "ChartsTheVoid",
+    "DustCloudSettles", "EnginesAnswer", "ClearLaneAhead", "BeaconConfirmed",
+    "OuterBeltBehind", "ExpeditionContinues"
   ]
 };
 
@@ -118,7 +120,7 @@ const LEVEL_THREE_WORDS = {
     "9504", "1123", "3345", "5567", "7789", "1212", "2323", "3434",
     "4545", "5656", "6767", "7878", "8989", "9090", "1470", "2581",
     "3692", "4703", "5814", "6925", "7036", "8147", "9258", "1369",
-    "2470"
+    "2470", "3581", "4692"
   ],
   hard: [
     "1205", "3487", "9062", "5714", "2389", "7603", "4158", "8926",
@@ -131,7 +133,8 @@ const LEVEL_THREE_WORDS = {
     "147258", "258369", "369147", "741852", "852963", "963741", "102938",
     "564738", "192837", "465738", "918273", "645372", "314265", "271605",
     "161290", "505050", "606060", "707070", "818181", "929292", "120120",
-    "240240"
+    "240240", "330330", "440440", "550550", "660660", "770770",
+    "880880", "990990", "135531", "246642", "357753", "468864", "579975"
   ]
 };
 
@@ -226,7 +229,58 @@ const LEVEL_FIVE_WORDS = {
     "AutopilotPlots", "GentleReturnArc", "FamiliarPlanets",
     "AppearOnScanner", "OrbitalStation", "OpensDockingBay", "ApproachLights",
     "GuideTheVessel", "FinalBurnComplete", "LandingGearReady",
-    "ExplorersReturn", "NewQuestAwaits"
+    "ExplorersReturn", "NewQuestAwaits", "ReturnTelemetry", "ConfirmsSafeTransit",
+    "FleetBeaconAnswers", "ExpeditionRecord", "StoredForTheAcademy",
+    "NextCrewPreparing", "CorePassageMapped", "FrontierNowOpen"
+  ]
+};
+
+const LEVEL_FOUR_SURGE_WORDS = {
+  easy: [
+    "Surge!", "Core#", "Flash@", "Lock[]", "Brace{}", "Shift^", "Pulse+",
+    "Trace?", "Decode!", "Relay>", "Reply<<", "Link|", "Clear."
+  ],
+  medium: [
+    "SurgeIncoming!", "Cipher@Peak", "Symbols#Flood", "Pattern*Quick",
+    "Channel+Hot", "Decode=Now", "Brace{Fast}", "Vector[Shift]",
+    "Signal<Close>", "Reply>Urgent", "Carrier^High", "Noise%Rising",
+    "Filter&Hold", "Packet/Final", "Core:Answer", "Access$Open", "Contact!"
+  ],
+  hard: [
+    "CORE_SURGE!INCOMING", "SymbolStorm@Maximum", "CipherGrid#Overload",
+    "Recursive*Burst", "Decode+Accelerate", "Checksum=Holding",
+    "Brackets[Resonate]", "Vectors<Converge>", "Protocol{Final}",
+    "Carrier_Wave_Rising", "Amplitude^AtPeak", "Signal%Saturating",
+    "Fragments&Aligning", "Message/Unfolding", "Warning:CoreAwake",
+    "Coordinates@Resolved", "Gateway#Opening", "Access$Authorized",
+    "Override+Accepted", "Sequence=Complete", "Resonance{Locked}",
+    "Channel[Stable]", "Transmit<Answer>", "Archive_Illuminated",
+    "Contact!Established", "Civilization?Responds", "Dialogue>Begins"
+  ]
+};
+
+const LEVEL_FIVE_SURGE_WORDS = {
+  easy: [
+    "Surge!", "Core++", "Heat#", "Hold!", "Dive>", "Align=", "Pulse^",
+    "Shield+", "Spin*", "Break<", "Rise@", "Clear!", "Home~"
+  ],
+  medium: [
+    "CoreSurge!", "Gravity+Peak", "Reactor#Flare", "Crystal@Bright",
+    "Sentinel_Awake", "HoldCourse!", "Shield[Max]", "Vector<Core>",
+    "Dive/Now", "Heat%Critical", "Power+Balance", "Orbit&Tight",
+    "Signal@Zenith", "StabilizeNow!", "Release>Fast", "HorizonClear",
+    "CoreConquered"
+  ],
+  hard: [
+    "CORE_SURGE!FINAL_PHASE", "EventHorizon@Maximum", "GravityWell++Deep",
+    "Reactor#Overdrive", "CrystalResonance^Peak", "Sentinel_Array_Active",
+    "QuantumFlux%Rising", "MagneticField[Locked]", "Trajectory<Commit>",
+    "ShieldArray{Maximum}", "Vector/IntoTheCore", "Temperature!Critical",
+    "Containment=Straining", "Synchronize&PulseNow", "CounterRotate*Hard",
+    "Stabilizer+FullBurn", "EnergyFlow{Locked}", "Singularity@Aligned",
+    "Telemetry#Fragmenting", "ManualOverride!Accepted", "Frequency=Perfect",
+    "Containment+Restored", "Extract>FinalKey", "Archive[Opening]",
+    "Course<BreakFree>", "HorizonBehindUs", "KEY_QUEST!COMPLETE"
   ]
 };
 
@@ -238,23 +292,46 @@ const ALL_CHARACTERS = [
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
-interface LevelWords {
+export interface LevelWords {
   easy: string[];
   medium: string[];
   hard: string[];
 }
 
-interface Level {
+export interface SurgeConfig {
+  startsAtRemainingSeconds: number;
+  warningSeconds: number;
+  scoreMultiplier: number;
+  spawnIntervalMultiplier: Record<Difficulty, number>;
+  words: LevelWords;
+}
+
+export interface Level {
   name: string;
+  durationSeconds: number;
   words: LevelWords; // Use Difficulty type here
   letters: string[]; 
   img: string;
   levelImages?: string[]; // Optional array of strings for level-specific images
+  surge?: SurgeConfig;
 }
+
+export type SurgePhase = "standard" | "warning" | "active";
+
+export const getSurgePhase = (level: Level, timeRemaining: number): SurgePhase => {
+  if (!level.surge) return "standard";
+  if (timeRemaining <= level.surge.startsAtRemainingSeconds) return "active";
+  if (
+    timeRemaining <=
+    level.surge.startsAtRemainingSeconds + level.surge.warningSeconds
+  ) return "warning";
+  return "standard";
+};
 
 const levels: Level[] = [
   {
     name: "Training Station",
+    durationSeconds: 60,
     words: LEVEL_ONE_WORDS,
     letters: ALL_LETTERS,
     img: trainingStationImg,
@@ -268,6 +345,7 @@ const levels: Level[] = [
   },
   {
     name: "Lexicon Asteroid Belt",
+    durationSeconds: 70,
     words: LEVEL_TWO_WORDS,
     letters: ALL_LETTERS,
     img: lexiconBeltImg,
@@ -281,6 +359,7 @@ const levels: Level[] = [
   },
   {
     name: "Nebula of Numbers",
+    durationSeconds: 75,
     words: LEVEL_THREE_WORDS,
     letters: ALL_NUMBERS,
     img: nebulaImg,
@@ -294,6 +373,7 @@ const levels: Level[] = [
   },
   {
     name: "Interstellar Symbol Decryption",
+    durationSeconds: 80,
     words: LEVEL_FOUR_WORDS,
     letters: ALL_SYMBOLS,
     img: symbolsImg,
@@ -303,10 +383,18 @@ const levels: Level[] = [
       crystal1Img,
       crystal1Img,
       crystal1Img
-    ]
+    ],
+    surge: {
+      startsAtRemainingSeconds: 20,
+      warningSeconds: 5,
+      scoreMultiplier: 1.25,
+      spawnIntervalMultiplier: { easy: 0.85, medium: 0.9, hard: 0.92 },
+      words: LEVEL_FOUR_SURGE_WORDS,
+    }
   },
   {
     name: "Galactic Core",
+    durationSeconds: 90,
     words: LEVEL_FIVE_WORDS,
     letters: ALL_CHARACTERS,
     img: coreImg,
@@ -316,7 +404,14 @@ const levels: Level[] = [
       galacticCoreSingularityImg,
       galacticCoreReactorImg,
       galacticCoreSingularityImg
-    ]
+    ],
+    surge: {
+      startsAtRemainingSeconds: 22,
+      warningSeconds: 5,
+      scoreMultiplier: 1.25,
+      spawnIntervalMultiplier: { easy: 0.85, medium: 0.9, hard: 0.92 },
+      words: LEVEL_FIVE_SURGE_WORDS,
+    }
   }
 ];
 

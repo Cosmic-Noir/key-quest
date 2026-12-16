@@ -163,6 +163,29 @@
   stroke-linecap: round
   transition: stroke-dashoffset .2s linear
 
+.timeMetric--warning
+  .timeProgress
+    stroke: #ffe36e
+  .hudLabel
+    color: #ffe36e
+    animation: surge-label-pulse .8s ease-in-out infinite alternate
+
+.timeMetric--active
+  .timeProgress
+    stroke: #ff77f4
+  .timeRing
+    filter: drop-shadow(0 0 8px rgba(255, 119, 244, .65))
+  .hudLabel
+    color: #ff9df7
+
+@keyframes surge-label-pulse
+  to
+    opacity: .55
+
+@media (prefers-reduced-motion: reduce)
+  .timeMetric--warning .hudLabel
+    animation: none
+
 @media (max-height: 600px)
   .healthAndScore
     top: 6px

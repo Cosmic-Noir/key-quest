@@ -55867,7 +55867,15 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       "BeltCrossing",
       "LoggedSuccessful",
       "NextWaypoint",
-      "AwaitingDiscovery"
+      "AwaitingDiscovery",
+      "PioneerSignal",
+      "ChartsTheVoid",
+      "DustCloudSettles",
+      "EnginesAnswer",
+      "ClearLaneAhead",
+      "BeaconConfirmed",
+      "OuterBeltBehind",
+      "ExpeditionContinues"
     ]
   };
   var LEVEL_THREE_WORDS = {
@@ -55963,7 +55971,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       "8147",
       "9258",
       "1369",
-      "2470"
+      "2470",
+      "3581",
+      "4692"
     ],
     hard: [
       "1205",
@@ -56037,7 +56047,19 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       "818181",
       "929292",
       "120120",
-      "240240"
+      "240240",
+      "330330",
+      "440440",
+      "550550",
+      "660660",
+      "770770",
+      "880880",
+      "990990",
+      "135531",
+      "246642",
+      "357753",
+      "468864",
+      "579975"
     ]
   };
   var LEVEL_FOUR_WORDS = {
@@ -56377,7 +56399,145 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       "FinalBurnComplete",
       "LandingGearReady",
       "ExplorersReturn",
-      "NewQuestAwaits"
+      "NewQuestAwaits",
+      "ReturnTelemetry",
+      "ConfirmsSafeTransit",
+      "FleetBeaconAnswers",
+      "ExpeditionRecord",
+      "StoredForTheAcademy",
+      "NextCrewPreparing",
+      "CorePassageMapped",
+      "FrontierNowOpen"
+    ]
+  };
+  var LEVEL_FOUR_SURGE_WORDS = {
+    easy: [
+      "Surge!",
+      "Core#",
+      "Flash@",
+      "Lock[]",
+      "Brace{}",
+      "Shift^",
+      "Pulse+",
+      "Trace?",
+      "Decode!",
+      "Relay>",
+      "Reply<<",
+      "Link|",
+      "Clear."
+    ],
+    medium: [
+      "SurgeIncoming!",
+      "Cipher@Peak",
+      "Symbols#Flood",
+      "Pattern*Quick",
+      "Channel+Hot",
+      "Decode=Now",
+      "Brace{Fast}",
+      "Vector[Shift]",
+      "Signal<Close>",
+      "Reply>Urgent",
+      "Carrier^High",
+      "Noise%Rising",
+      "Filter&Hold",
+      "Packet/Final",
+      "Core:Answer",
+      "Access$Open",
+      "Contact!"
+    ],
+    hard: [
+      "CORE_SURGE!INCOMING",
+      "SymbolStorm@Maximum",
+      "CipherGrid#Overload",
+      "Recursive*Burst",
+      "Decode+Accelerate",
+      "Checksum=Holding",
+      "Brackets[Resonate]",
+      "Vectors<Converge>",
+      "Protocol{Final}",
+      "Carrier_Wave_Rising",
+      "Amplitude^AtPeak",
+      "Signal%Saturating",
+      "Fragments&Aligning",
+      "Message/Unfolding",
+      "Warning:CoreAwake",
+      "Coordinates@Resolved",
+      "Gateway#Opening",
+      "Access$Authorized",
+      "Override+Accepted",
+      "Sequence=Complete",
+      "Resonance{Locked}",
+      "Channel[Stable]",
+      "Transmit<Answer>",
+      "Archive_Illuminated",
+      "Contact!Established",
+      "Civilization?Responds",
+      "Dialogue>Begins"
+    ]
+  };
+  var LEVEL_FIVE_SURGE_WORDS = {
+    easy: [
+      "Surge!",
+      "Core++",
+      "Heat#",
+      "Hold!",
+      "Dive>",
+      "Align=",
+      "Pulse^",
+      "Shield+",
+      "Spin*",
+      "Break<",
+      "Rise@",
+      "Clear!",
+      "Home~"
+    ],
+    medium: [
+      "CoreSurge!",
+      "Gravity+Peak",
+      "Reactor#Flare",
+      "Crystal@Bright",
+      "Sentinel_Awake",
+      "HoldCourse!",
+      "Shield[Max]",
+      "Vector<Core>",
+      "Dive/Now",
+      "Heat%Critical",
+      "Power+Balance",
+      "Orbit&Tight",
+      "Signal@Zenith",
+      "StabilizeNow!",
+      "Release>Fast",
+      "HorizonClear",
+      "CoreConquered"
+    ],
+    hard: [
+      "CORE_SURGE!FINAL_PHASE",
+      "EventHorizon@Maximum",
+      "GravityWell++Deep",
+      "Reactor#Overdrive",
+      "CrystalResonance^Peak",
+      "Sentinel_Array_Active",
+      "QuantumFlux%Rising",
+      "MagneticField[Locked]",
+      "Trajectory<Commit>",
+      "ShieldArray{Maximum}",
+      "Vector/IntoTheCore",
+      "Temperature!Critical",
+      "Containment=Straining",
+      "Synchronize&PulseNow",
+      "CounterRotate*Hard",
+      "Stabilizer+FullBurn",
+      "EnergyFlow{Locked}",
+      "Singularity@Aligned",
+      "Telemetry#Fragmenting",
+      "ManualOverride!Accepted",
+      "Frequency=Perfect",
+      "Containment+Restored",
+      "Extract>FinalKey",
+      "Archive[Opening]",
+      "Course<BreakFree>",
+      "HorizonBehindUs",
+      "KEY_QUEST!COMPLETE"
     ]
   };
   var ALL_CHARACTERS = [
@@ -56385,9 +56545,16 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     ...ALL_NUMBERS,
     ...ALL_SYMBOLS
   ];
+  var getSurgePhase = (level, timeRemaining) => {
+    if (!level.surge) return "standard";
+    if (timeRemaining <= level.surge.startsAtRemainingSeconds) return "active";
+    if (timeRemaining <= level.surge.startsAtRemainingSeconds + level.surge.warningSeconds) return "warning";
+    return "standard";
+  };
   var levels = [
     {
       name: "Training Station",
+      durationSeconds: 60,
       words: LEVEL_ONE_WORDS,
       letters: ALL_LETTERS,
       img: trainingStation_default,
@@ -56401,6 +56568,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     },
     {
       name: "Lexicon Asteroid Belt",
+      durationSeconds: 70,
       words: LEVEL_TWO_WORDS,
       letters: ALL_LETTERS,
       img: lexiconBelt_default,
@@ -56414,6 +56582,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     },
     {
       name: "Nebula of Numbers",
+      durationSeconds: 75,
       words: LEVEL_THREE_WORDS,
       letters: ALL_NUMBERS,
       img: nebula_default,
@@ -56427,6 +56596,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     },
     {
       name: "Interstellar Symbol Decryption",
+      durationSeconds: 80,
       words: LEVEL_FOUR_WORDS,
       letters: ALL_SYMBOLS,
       img: symbols_default,
@@ -56436,10 +56606,18 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         crystal1_default,
         crystal1_default,
         crystal1_default
-      ]
+      ],
+      surge: {
+        startsAtRemainingSeconds: 20,
+        warningSeconds: 5,
+        scoreMultiplier: 1.25,
+        spawnIntervalMultiplier: { easy: 0.85, medium: 0.9, hard: 0.92 },
+        words: LEVEL_FOUR_SURGE_WORDS
+      }
     },
     {
       name: "Galactic Core",
+      durationSeconds: 90,
       words: LEVEL_FIVE_WORDS,
       letters: ALL_CHARACTERS,
       img: core_default,
@@ -56449,7 +56627,14 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         galacticCoreSingularity_default,
         galacticCoreReactor_default,
         galacticCoreSingularity_default
-      ]
+      ],
+      surge: {
+        startsAtRemainingSeconds: 22,
+        warningSeconds: 5,
+        scoreMultiplier: 1.25,
+        spawnIntervalMultiplier: { easy: 0.85, medium: 0.9, hard: 0.92 },
+        words: LEVEL_FIVE_SURGE_WORDS
+      }
     }
   ];
   var levels_default = levels;
@@ -56798,6 +56983,14 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var freezeSound = (volume) => playSweep(volume, 440, 1320, 0.45, "triangle");
   var thawSound = (volume) => playSweep(volume, 880, 180, 0.7, "sine");
   var mistypeSound = (volume) => playSweep(volume, 180, 110, 0.12, "square", MISTYPE_EFFECT_GAIN);
+  var surgeIncomingSound = (volume) => {
+    playSweep(volume, 220, 440, 0.35, "triangle", POWER_EFFECT_GAIN);
+    window.setTimeout(
+      () => playSweep(volume, 260, 520, 0.35, "triangle", POWER_EFFECT_GAIN),
+      420
+    );
+  };
+  var surgeSound = (volume) => playSweep(volume, 110, 880, 0.8, "sawtooth", POWER_EFFECT_GAIN);
 
   // app/javascript/key-quest/src/components/imageGallery/ImageGallery.tsx
   var import_jsx_runtime61 = __toESM(require_jsx_runtime());
@@ -57028,7 +57221,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     onTotalKeystrokesChange,
     onCorrectKeystrokesChange,
     onArcadeStateChange,
-    selectedLevel
+    selectedLevel,
+    surgePhase
   }) => {
     const { gameSettings } = useGameSettings();
     const { difficulty, autoSpawnEnabled, spawnInterval, scrollSpeed } = gameSettings;
@@ -57053,6 +57247,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const letters = level.letters;
     const elementsRef = (0, import_react11.useRef)([]);
     const wordIndexRef = (0, import_react11.useRef)(0);
+    const surgeWordIndexRef = (0, import_react11.useRef)(0);
     const shieldBufferRef = (0, import_react11.useRef)(0);
     const mistypeTimeoutRef = (0, import_react11.useRef)(null);
     (0, import_react11.useEffect)(() => {
@@ -57066,7 +57261,21 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }, []);
     (0, import_react11.useEffect)(() => {
       wordIndexRef.current = 0;
+      surgeWordIndexRef.current = 0;
     }, [difficulty, selectedLevel]);
+    (0, import_react11.useEffect)(() => {
+      if (!isFxSoundOn) return;
+      if (surgePhase === "warning") surgeIncomingSound(fxVolume);
+      if (surgePhase === "active") surgeSound(fxVolume);
+    }, [surgePhase, isFxSoundOn, fxVolume]);
+    (0, import_react11.useEffect)(() => {
+      const music = document.getElementById("background-music");
+      if (!music) return;
+      music.playbackRate = surgePhase === "active" ? 1.08 : surgePhase === "warning" ? 1.03 : 1;
+      return () => {
+        music.playbackRate = 1;
+      };
+    }, [surgePhase]);
     (0, import_react11.useEffect)(() => {
       if (activeWordIndex === null) setTypedChars(0);
     }, [activeWordIndex]);
@@ -57133,16 +57342,20 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       return TARGET_LANES[startingLane];
     };
     const getRandomElement = (currentElements = elementsRef.current) => {
-      const isWord = Math.random() > 0.5 && wordIndexRef.current < words.length;
+      const surgeWords = level.surge?.words[difficulty];
+      const isSurge = surgePhase === "active" && Boolean(surgeWords);
+      const activeWords = isSurge ? surgeWords : words;
+      const activeWordIndexRef = isSurge ? surgeWordIndexRef : wordIndexRef;
+      const isWord = Math.random() > 0.5 && activeWordIndexRef.current < activeWords.length;
       let char2;
       let powerUp;
       if (isWord) {
-        if ((wordIndexRef.current + 1) % POWER_UP_INTERVAL === 0) {
-          const rewardIndex = (wordIndexRef.current + 1) / POWER_UP_INTERVAL - 1;
+        if ((activeWordIndexRef.current + 1) % POWER_UP_INTERVAL === 0) {
+          const rewardIndex = (activeWordIndexRef.current + 1) / POWER_UP_INTERVAL - 1;
           powerUp = POWER_UPS[rewardIndex % POWER_UPS.length];
         }
-        char2 = words[wordIndexRef.current];
-        wordIndexRef.current += 1;
+        char2 = activeWords[activeWordIndexRef.current];
+        activeWordIndexRef.current += 1;
       } else {
         char2 = letters[Math.floor(Math.random() * letters.length)];
       }
@@ -57252,8 +57465,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       const nextCombo = combo + 1;
       const comboMultiplier = 1 + Math.min(Math.floor(nextCombo / 5), 3) * 0.25;
       const overdriveMultiplier = isOverdrive ? 2 : 1;
+      const surgeMultiplier = surgePhase === "active" ? level.surge?.scoreMultiplier ?? 1 : 1;
       const scoreMultiplier = difficulties_default[difficulty].scoreMultiplier;
-      const points = Math.round(basePoints * scoreMultiplier * comboMultiplier * overdriveMultiplier);
+      const points = Math.round(
+        basePoints * scoreMultiplier * comboMultiplier * overdriveMultiplier * surgeMultiplier
+      );
       setCombo(nextCombo);
       setLongestStreak((current) => Math.max(current, nextCombo));
       setLevelScore((current) => current + points);
@@ -57375,16 +57591,17 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       return () => {
         window.removeEventListener("keydown", handleKeyPress);
       };
-    }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health]);
+    }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health, surgePhase]);
     (0, import_react11.useEffect)(() => {
       let interval;
       if (!isPaused && !isFrozen) {
+        const surgeIntervalMultiplier = surgePhase === "active" ? level.surge?.spawnIntervalMultiplier[difficulty] ?? 1 : 1;
         interval = setInterval(() => {
           setElements((prev2) => [...prev2, getRandomElement(prev2)]);
-        }, spawnInterval * (isOverdrive ? 1.5 : 1));
+        }, spawnInterval * (isOverdrive ? 1.5 : 1) * surgeIntervalMultiplier);
       }
       return () => clearInterval(interval);
-    }, [isPaused, isFrozen, isOverdrive, difficulty]);
+    }, [isPaused, isFrozen, isOverdrive, difficulty, spawnInterval, surgePhase, selectedLevel]);
     (0, import_react11.useEffect)(() => {
       const checkCollision = () => {
         const gameArea = document.querySelector(".gameArea");
@@ -57454,7 +57671,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       determineNextChar();
     }, [elements, activeWordIndex, typedChars]);
     const levelImages = level.levelImages ?? [];
-    return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}`, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}`, children: [
+      surgePhase !== "standard" && /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `surge-announcement surge-announcement--${surgePhase}`, role: "status", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("strong", { children: surgePhase === "warning" ? "SURGE INCOMING" : "CORE SURGE" }),
+        /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("span", { children: surgePhase === "warning" ? "Brace for the final phase" : "1.25\xD7 score \xB7 target pressure rising" })
+      ] }),
       freezePhase && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("div", { className: `freeze-effect freeze-effect--${freezePhase}`, "aria-hidden": "true", children: freezePhase !== "frozen" && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("span", { className: "freeze-effect__label", children: freezePhase === "freezing" ? "CRYO LOCK" : "SYSTEMS THAWED" }) }),
       pulseWave && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(
         "div",
@@ -57514,7 +57735,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     score,
     shieldBuffer,
     time,
-    totalTime
+    totalTime,
+    surgePhase
   }) => {
     const timerCircumference = 2 * Math.PI * 34;
     const timerOffset = timerCircumference * (1 - time / totalTime);
@@ -57570,7 +57792,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         ),
         /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "reactorLabel", children: isOverdrive ? "Overdrive \xB7 2\xD7 score" : "Combo reactor" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("section", { className: "hudMetric timeMetric", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("section", { className: `hudMetric timeMetric${surgePhase !== "standard" ? ` timeMetric--${surgePhase}` : ""}`, children: [
         /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("div", { className: "timeRing", children: [
           /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("svg", { viewBox: "0 0 80 80", "aria-hidden": "true", children: [
             /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("circle", { className: "timeTrack", cx: "40", cy: "40", r: "34" }),
@@ -57588,7 +57810,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("strong", { children: formattedTime })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "hudLabel", children: "Time left" })
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "hudLabel", children: surgePhase === "active" ? "Core Surge \xB7 1.25\xD7" : surgePhase === "warning" ? "Surge incoming" : "Time left" })
       ] }),
       powerUpMessage && /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("div", { className: "powerUpMessage", role: "status", children: powerUpMessage })
     ] });
@@ -57691,7 +57913,6 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
 
   // app/javascript/key-quest/src/components/gameUI/GameUI.tsx
   var import_jsx_runtime69 = __toESM(require_jsx_runtime());
-  var LEVEL_TIME = 60;
   var START_DELAY = 3e3;
   var INITIAL_ARCADE_STATE = {
     combo: 0,
@@ -57709,7 +57930,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   }) => {
     const { gameSettings } = useGameSettings();
     const { gameScores, updateGameScores } = useScoreTracking();
-    const [timer, setTimer] = (0, import_react12.useState)(LEVEL_TIME);
+    const level = levels_default[selectedLevel];
+    const levelTime = level.durationSeconds;
+    const [timer, setTimer] = (0, import_react12.useState)(levelTime);
     const [health, setHealth] = (0, import_react12.useState)(100);
     const [isLevelRunning, setIsLevelRunning] = (0, import_react12.useState)(false);
     const [showLevelComplete, setShowLevelComplete] = (0, import_react12.useState)(false);
@@ -57727,6 +57950,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const [wpm, setWpm] = (0, import_react12.useState)(0);
     const [arcadeState, setArcadeState] = (0, import_react12.useState)(INITIAL_ARCADE_STATE);
     const [missionGrade, setMissionGrade] = (0, import_react12.useState)("D");
+    const surgePhase = getSurgePhase(level, timer);
     (0, import_react12.useEffect)(() => {
       const startDelay = setTimeout(() => {
         setIsLevelRunning(true);
@@ -57734,7 +57958,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       return () => clearTimeout(startDelay);
     }, []);
     const endLevel = () => {
-      const timeElapsed = LEVEL_TIME - timer;
+      const timeElapsed = levelTime - timer;
       const wordsPerMinute = Math.round(
         correctKeystrokes / 5 * (60 / timeElapsed)
       );
@@ -57834,8 +58058,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       {
         accuracy,
         handleLevelSelection,
-        levelImage: levels_default[selectedLevel].img,
-        levelName: levels_default[selectedLevel].name,
+        levelImage: level.img,
+        levelName: level.name,
         levelScore: totalLevelScore,
         levelWon,
         longestStreak: arcadeState.longestStreak,
@@ -57857,7 +58081,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           shieldBuffer: arcadeState.shieldBuffer,
           score: levelScore,
           time: timer,
-          totalTime: LEVEL_TIME
+          totalTime: levelTime,
+          surgePhase
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime69.jsxs)("div", { className: "gameContainer fade-in", children: [
@@ -57873,7 +58098,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             onTotalKeystrokesChange: setTotalKeystrokes,
             onCorrectKeystrokesChange: setCorrectKeystrokes,
             onArcadeStateChange: setArcadeState,
-            selectedLevel
+            selectedLevel,
+            surgePhase
           }
         )
       ] })

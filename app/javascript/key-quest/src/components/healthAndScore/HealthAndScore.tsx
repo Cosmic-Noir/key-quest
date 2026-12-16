@@ -1,4 +1,5 @@
 import React from "react";
+import type { SurgePhase } from "levels";
 import "./healthAndScore.sass";
 
 interface HealthAndScoreProps {
@@ -11,6 +12,7 @@ interface HealthAndScoreProps {
   shieldBuffer: number;
   time: number;
   totalTime: number;
+  surgePhase: SurgePhase;
 }
 
 const HealthAndScore: React.FC<HealthAndScoreProps> = ({
@@ -23,6 +25,7 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
   shieldBuffer,
   time,
   totalTime,
+  surgePhase,
 }) => {
   const timerCircumference = 2 * Math.PI * 34;
   const timerOffset = timerCircumference * (1 - time / totalTime);
@@ -72,7 +75,7 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
           {isOverdrive ? "Overdrive · 2× score" : "Combo reactor"}
         </span>
       </section>
-      <section className="hudMetric timeMetric">
+      <section className={`hudMetric timeMetric${surgePhase !== "standard" ? ` timeMetric--${surgePhase}` : ""}`}>
         <div className="timeRing">
           <svg viewBox="0 0 80 80" aria-hidden="true">
             <circle className="timeTrack" cx="40" cy="40" r="34" />
@@ -87,7 +90,13 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
           </svg>
           <strong>{formattedTime}</strong>
         </div>
-        <span className="hudLabel">Time left</span>
+        <span className="hudLabel">
+          {surgePhase === "active"
+            ? "Core Surge · 1.25×"
+            : surgePhase === "warning"
+              ? "Surge incoming"
+              : "Time left"}
+        </span>
       </section>
       {powerUpMessage && (
         <div className="powerUpMessage" role="status">

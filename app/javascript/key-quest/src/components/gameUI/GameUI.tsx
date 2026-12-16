@@ -6,7 +6,7 @@ import { Person } from "components/person";
 import { ScoreCard } from "components/scoreCard";
 import { useScoreTracking } from "hooks/useScoreTracking";
 import { useGameSettings } from "hooks/useGameSettings";
-import levels from "levels";
+import levels, { getSurgePhase } from "levels";
 import { calculateMissionGrade, MissionGrade } from "missionGrade";
 
 import "./gameUI.sass";
@@ -18,7 +18,6 @@ interface GameUIProps {
   handleLevelSelection: () => void;
 }
 
-const LEVEL_TIME = 60;
 const START_DELAY = 3000;
 const INITIAL_ARCADE_STATE: ArcadeState = {
   combo: 0,
@@ -37,9 +36,11 @@ const GameUI: React.FC<GameUIProps> = ({
 }) => {
   const { gameSettings } = useGameSettings();
   const { gameScores, updateGameScores } = useScoreTracking();
+  const level = levels[selectedLevel];
+  const levelTime = level.durationSeconds;
 
   // Level Settings:
-  const [timer, setTimer] = useState(LEVEL_TIME);
+  const [timer, setTimer] = useState(levelTime);
   const [health, setHealth] = useState(100);
   const [isLevelRunning, setIsLevelRunning] = useState(false);
   const [showLevelComplete, setShowLevelComplete] = useState(false);
@@ -57,6 +58,7 @@ const GameUI: React.FC<GameUIProps> = ({
   const [wpm, setWpm] = useState(0);
   const [arcadeState, setArcadeState] = useState(INITIAL_ARCADE_STATE);
   const [missionGrade, setMissionGrade] = useState<MissionGrade>("D");
+  const surgePhase = getSurgePhase(level, timer);
 
   // Start delay before the level begins
   // Todo - Show cute countdown before level starts
@@ -70,7 +72,7 @@ const GameUI: React.FC<GameUIProps> = ({
 
   const endLevel = () => {
     // Calculate WPM
-    const timeElapsed = LEVEL_TIME - timer;
+    const timeElapsed = levelTime - timer;
 
     // Average 5 letters per word *
     const wordsPerMinute = Math.round(
@@ -217,8 +219,8 @@ const GameUI: React.FC<GameUIProps> = ({
           <ScoreCard
             accuracy={accuracy}
             handleLevelSelection={handleLevelSelection}
-            levelImage={levels[selectedLevel].img}
-            levelName={levels[selectedLevel].name}
+            levelImage={level.img}
+            levelName={level.name}
             levelScore={totalLevelScore}
             levelWon={levelWon}
             longestStreak={arcadeState.longestStreak}
@@ -240,7 +242,8 @@ const GameUI: React.FC<GameUIProps> = ({
             shieldBuffer={arcadeState.shieldBuffer}
             score={levelScore}
             time={timer}
-            totalTime={LEVEL_TIME}
+            totalTime={levelTime}
+            surgePhase={surgePhase}
           />
           <div className="gameContainer fade-in">
             {countdown > 0 && (
@@ -258,6 +261,7 @@ const GameUI: React.FC<GameUIProps> = ({
               onCorrectKeystrokesChange={setCorrectKeystrokes}
               onArcadeStateChange={setArcadeState}
               selectedLevel={selectedLevel}
+              surgePhase={surgePhase}
             />
           </div>
         </>

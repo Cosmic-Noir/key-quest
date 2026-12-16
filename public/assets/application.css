@@ -907,6 +907,77 @@ li.hg-candidate-box-list-item:active {
   right: 10px;
   z-index: 1;
   margin: 20px;
+  transition: background 0.8s ease, box-shadow 0.8s ease;
+}
+.gameArea.surge-warning {
+  box-shadow: inset 0 0 70px rgba(255, 227, 110, 0.08);
+}
+.gameArea.core-surge {
+  background:
+    radial-gradient(
+      circle at 68% 52%,
+      rgba(255, 119, 244, 0.12),
+      transparent 52%),
+    radial-gradient(
+      circle at 28% 44%,
+      rgba(255, 158, 82, 0.1),
+      transparent 46%);
+  box-shadow: inset 0 0 90px rgba(255, 119, 244, 0.12);
+  animation: core-surge-ambience 1.4s ease-in-out infinite alternate;
+}
+.surge-announcement {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transform: translateX(-50%);
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 0 10px currentColor;
+  pointer-events: none;
+  animation: surge-announcement-arrive 0.65s ease-out both;
+}
+.surge-announcement strong {
+  font-size: clamp(0.85rem, 1.8vw, 1.25rem);
+  letter-spacing: 0.24em;
+}
+.surge-announcement span {
+  font-size: clamp(0.48rem, 0.9vw, 0.66rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.surge-announcement--warning {
+  color: #ffe36e;
+}
+.surge-announcement--active {
+  color: #ff9df7;
+}
+@keyframes surge-announcement-arrive {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+@keyframes core-surge-ambience {
+  to {
+    filter: saturate(1.16) brightness(1.06);
+    box-shadow: inset 0 0 110px rgba(255, 119, 244, 0.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gameArea.core-surge,
+  .surge-announcement {
+    animation: none;
+  }
 }
 .gameArea::before {
   content: "";
@@ -1282,6 +1353,32 @@ li.hg-candidate-box-list-item:active {
   stroke: #61d8ff;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.2s linear;
+}
+.timeMetric--warning .timeProgress {
+  stroke: #ffe36e;
+}
+.timeMetric--warning .hudLabel {
+  color: #ffe36e;
+  animation: surge-label-pulse 0.8s ease-in-out infinite alternate;
+}
+.timeMetric--active .timeProgress {
+  stroke: #ff77f4;
+}
+.timeMetric--active .timeRing {
+  filter: drop-shadow(0 0 8px rgba(255, 119, 244, 0.65));
+}
+.timeMetric--active .hudLabel {
+  color: #ff9df7;
+}
+@keyframes surge-label-pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeMetric--warning .hudLabel {
+    animation: none;
+  }
 }
 @media (max-height: 600px) {
   .healthAndScore {

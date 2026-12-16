@@ -1,7 +1,13 @@
 import { act, fireEvent, render } from "@testing-library/react";
 
 import GameArea from "./GameArea";
-import { freezeSound, mistypeSound, pulseSound, thawSound } from "sounds/index";
+import {
+  freezeSound,
+  mistypeSound,
+  pulseSound,
+  surgeSound,
+  thawSound,
+} from "sounds/index";
 
 jest.mock("hooks/useGameSettings", () => ({
   useGameSettings: () => ({
@@ -28,6 +34,8 @@ jest.mock("sounds/index", () => ({
   freezeSound: jest.fn(),
   mistypeSound: jest.fn(),
   pulseSound: jest.fn(),
+  surgeIncomingSound: jest.fn(),
+  surgeSound: jest.fn(),
   thawSound: jest.fn(),
 }));
 
@@ -57,6 +65,7 @@ test("releases an active word when it collides so another word can be selected",
       onCorrectKeystrokesChange={jest.fn()}
       onArcadeStateChange={jest.fn()}
       selectedLevel={0}
+      surgePhase="standard"
     />
   );
 
@@ -97,6 +106,7 @@ test("marks the fifth story word as SHIELD and restores capped force field healt
       onCorrectKeystrokesChange={jest.fn()}
       onArcadeStateChange={jest.fn()}
       selectedLevel={0}
+      surgePhase="standard"
     />
   );
 
@@ -142,6 +152,7 @@ test("stores a full-health SHIELD as buffer armor and spends it on collision", (
       onCorrectKeystrokesChange={jest.fn()}
       onArcadeStateChange={onArcadeStateChange}
       selectedLevel={0}
+      surgePhase="standard"
     />
   );
 
@@ -184,6 +195,7 @@ test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse
       onCorrectKeystrokesChange={jest.fn()}
       onArcadeStateChange={onArcadeStateChange}
       selectedLevel={0}
+      surgePhase="standard"
     />
   );
 
@@ -263,6 +275,7 @@ test("breaks the combo on an incorrect printable key", () => {
       onCorrectKeystrokesChange={jest.fn()}
       onArcadeStateChange={onArcadeStateChange}
       selectedLevel={0}
+      surgePhase="standard"
     />
   );
 
@@ -296,6 +309,7 @@ test("shakes an active word and plays an error cue without losing progress", () 
       onCorrectKeystrokesChange={jest.fn()}
       onArcadeStateChange={jest.fn()}
       selectedLevel={0}
+      surgePhase="standard"
     />
   );
 
@@ -333,6 +347,7 @@ test("keeps a collided letter in its scrolling position while it fades", () => {
       onCorrectKeystrokesChange={jest.fn()}
       onArcadeStateChange={jest.fn()}
       selectedLevel={0}
+      surgePhase="standard"
     />
   );
 
@@ -348,4 +363,46 @@ test("keeps a collided letter in its scrolling position while it fades", () => {
   expect(letter).toBeInTheDocument();
   act(() => jest.advanceTimersByTime(1));
   expect(letter).not.toBeInTheDocument();
+});
+
+test("Core Surge uses its authored finale bank, faster cadence, cue, and score bonus", () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const left = this.classList.contains("gameArea") ? 0 : 100;
+    return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
+  });
+  const setLevelScore = jest.fn();
+  const music = document.createElement("audio");
+  music.id = "background-music";
+  document.body.appendChild(music);
+
+  render(
+    <GameArea
+      health={100}
+      isPaused={false}
+      setHealth={jest.fn()}
+      setLevelScore={setLevelScore}
+      onTotalKeystrokesChange={jest.fn()}
+      onCorrectKeystrokesChange={jest.fn()}
+      onArcadeStateChange={jest.fn()}
+      selectedLevel={3}
+      surgePhase="active"
+    />
+  );
+
+  expect(document.querySelector(".gameArea")).toHaveClass("core-surge");
+  expect(document.querySelector(".surge-announcement")).toHaveTextContent("CORE SURGE");
+  expect(surgeSound).toHaveBeenCalledWith(0.5);
+  expect(music.playbackRate).toBe(1.08);
+
+  act(() => jest.advanceTimersByTime(899));
+  expect(document.querySelector(".word")).not.toBeInTheDocument();
+  act(() => jest.advanceTimersByTime(1));
+  expect(document.querySelector(".word")).toHaveTextContent("SurgeIncoming!");
+
+  "SurgeIncoming!".split("").forEach((key) => fireEvent.keyDown(window, { key }));
+  const addScore = setLevelScore.mock.calls[0][0];
+  expect(addScore(0)).toBe(9);
+  music.remove();
 });

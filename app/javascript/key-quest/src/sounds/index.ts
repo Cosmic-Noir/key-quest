@@ -69,3 +69,14 @@ export const thawSound = (volume: GLfloat) =>
 
 export const mistypeSound = (volume: GLfloat) =>
   playSweep(volume, 180, 110, 0.12, 'square', MISTYPE_EFFECT_GAIN);
+
+export const surgeIncomingSound = (volume: GLfloat) => {
+  playSweep(volume, 220, 440, 0.35, 'triangle', POWER_EFFECT_GAIN);
+  window.setTimeout(
+    () => playSweep(volume, 260, 520, 0.35, 'triangle', POWER_EFFECT_GAIN),
+    420
+  );
+};
+
+export const surgeSound = (volume: GLfloat) =>
+  playSweep(volume, 110, 880, 0.8, 'sawtooth', POWER_EFFECT_GAIN);

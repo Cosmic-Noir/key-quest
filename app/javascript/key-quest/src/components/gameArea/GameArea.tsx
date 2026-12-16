@@ -7,13 +7,15 @@ import {
   freezeSound,
   mistypeSound,
   pulseSound,
+  surgeIncomingSound,
+  surgeSound,
   thawSound,
 } from "sounds/index";
 import { ImageGallery } from "components/imageGallery";
 import { VisualKeyboard } from "components/visualKeyboard";
 import { Letter } from "components/letter";
 import { Word } from "components/word";
-import levels, { Difficulty } from "levels";
+import levels, { Difficulty, SurgePhase } from "levels";
 
 import "./gameArea.sass";
 import DIFFICULTIES from "difficulties";
@@ -71,6 +73,7 @@ interface GameAreaProps {
   onCorrectKeystrokesChange: React.Dispatch<React.SetStateAction<number>>;
   onArcadeStateChange: (state: ArcadeState) => void;
   selectedLevel: number;
+  surgePhase: SurgePhase;
 }
 
 const GameArea: React.FC<GameAreaProps> = ({
@@ -82,6 +85,7 @@ const GameArea: React.FC<GameAreaProps> = ({
   onCorrectKeystrokesChange,
   onArcadeStateChange,
   selectedLevel,
+  surgePhase,
 }) => {
   const { gameSettings } = useGameSettings();
   const { difficulty, autoSpawnEnabled, spawnInterval, scrollSpeed } =
@@ -111,6 +115,7 @@ const GameArea: React.FC<GameAreaProps> = ({
 
   const elementsRef = useRef<GameElement[]>([]);
   const wordIndexRef = useRef(0);
+  const surgeWordIndexRef = useRef(0);
   const shieldBufferRef = useRef(0);
   const mistypeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -128,7 +133,23 @@ const GameArea: React.FC<GameAreaProps> = ({
 
   useEffect(() => {
     wordIndexRef.current = 0;
+    surgeWordIndexRef.current = 0;
   }, [difficulty, selectedLevel]);
+
+  useEffect(() => {
+    if (!isFxSoundOn) return;
+    if (surgePhase === "warning") surgeIncomingSound(fxVolume);
+    if (surgePhase === "active") surgeSound(fxVolume);
+  }, [surgePhase, isFxSoundOn, fxVolume]);
+
+  useEffect(() => {
+    const music = document.getElementById("background-music") as HTMLAudioElement | null;
+    if (!music) return;
+    music.playbackRate = surgePhase === "active" ? 1.08 : surgePhase === "warning" ? 1.03 : 1;
+    return () => {
+      music.playbackRate = 1;
+    };
+  }, [surgePhase]);
 
   useEffect(() => {
     if (activeWordIndex === null) setTypedChars(0);
@@ -209,17 +230,21 @@ const GameArea: React.FC<GameAreaProps> = ({
   };
 
   const getRandomElement = (currentElements: GameElement[] = elementsRef.current) => {
-    const isWord = Math.random() > 0.5 && wordIndexRef.current < words.length;
+    const surgeWords = level.surge?.words[difficulty as Difficulty];
+    const isSurge = surgePhase === "active" && Boolean(surgeWords);
+    const activeWords = isSurge ? surgeWords! : words;
+    const activeWordIndexRef = isSurge ? surgeWordIndexRef : wordIndexRef;
+    const isWord = Math.random() > 0.5 && activeWordIndexRef.current < activeWords.length;
     let char: string;
     let powerUp: PowerUp | undefined;
 
     if (isWord) {
-      if ((wordIndexRef.current + 1) % POWER_UP_INTERVAL === 0) {
-        const rewardIndex = (wordIndexRef.current + 1) / POWER_UP_INTERVAL - 1;
+      if ((activeWordIndexRef.current + 1) % POWER_UP_INTERVAL === 0) {
+        const rewardIndex = (activeWordIndexRef.current + 1) / POWER_UP_INTERVAL - 1;
         powerUp = POWER_UPS[rewardIndex % POWER_UPS.length];
       }
-      char = words[wordIndexRef.current];
-      wordIndexRef.current += 1;
+      char = activeWords[activeWordIndexRef.current];
+      activeWordIndexRef.current += 1;
     } else {
       char = letters[Math.floor(Math.random() * letters.length)];
     }
@@ -352,8 +377,11 @@ const GameArea: React.FC<GameAreaProps> = ({
     const nextCombo = combo + 1;
     const comboMultiplier = 1 + Math.min(Math.floor(nextCombo / 5), 3) * 0.25;
     const overdriveMultiplier = isOverdrive ? 2 : 1;
+    const surgeMultiplier = surgePhase === "active" ? level.surge?.scoreMultiplier ?? 1 : 1;
     const scoreMultiplier = DIFFICULTIES[difficulty].scoreMultiplier;
-    const points = Math.round(basePoints * scoreMultiplier * comboMultiplier * overdriveMultiplier);
+    const points = Math.round(
+      basePoints * scoreMultiplier * comboMultiplier * overdriveMultiplier * surgeMultiplier
+    );
 
     setCombo(nextCombo);
     setLongestStreak((current) => Math.max(current, nextCombo));
@@ -505,19 +533,23 @@ const GameArea: React.FC<GameAreaProps> = ({
     return () => {
       window.removeEventListener("keydown", handleKeyPress);
     };
-  }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health]);
+  }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health, surgePhase]);
 
   useEffect(() => {
     let interval: any;
 
     if (!isPaused && !isFrozen) {
+      const surgeIntervalMultiplier =
+        surgePhase === "active"
+          ? level.surge?.spawnIntervalMultiplier[difficulty as Difficulty] ?? 1
+          : 1;
       interval = setInterval(() => {
         setElements((prev) => [...prev, getRandomElement(prev)]);
-      }, spawnInterval * (isOverdrive ? 1.5 : 1));
+      }, spawnInterval * (isOverdrive ? 1.5 : 1) * surgeIntervalMultiplier);
     }
 
     return () => clearInterval(interval);
-  }, [isPaused, isFrozen, isOverdrive, difficulty]);
+  }, [isPaused, isFrozen, isOverdrive, difficulty, spawnInterval, surgePhase, selectedLevel]);
 
   useEffect(() => {
     const checkCollision = () => {
@@ -620,7 +652,13 @@ const GameArea: React.FC<GameAreaProps> = ({
   const levelImages = level.levelImages ?? [];
 
   return (
-    <div className={`gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}`}>
+    <div className={`gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}`}>
+      {surgePhase !== "standard" && (
+        <div className={`surge-announcement surge-announcement--${surgePhase}`} role="status">
+          <strong>{surgePhase === "warning" ? "SURGE INCOMING" : "CORE SURGE"}</strong>
+          <span>{surgePhase === "warning" ? "Brace for the final phase" : "1.25× score · target pressure rising"}</span>
+        </div>
+      )}
       {freezePhase && (
         <div className={`freeze-effect freeze-effect--${freezePhase}`} aria-hidden="true">
           {freezePhase !== "frozen" && (
