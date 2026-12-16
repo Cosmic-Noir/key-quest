@@ -1681,12 +1681,16 @@ li.hg-candidate-box-list-item:active {
 .pause-menu {
   position: relative;
   width: min(760px, 100vw - 40px);
-  max-height: 100%;
+  max-height: calc(100dvh - 40px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
+}
+.pause-menu > .screen-heading,
+.pause-menu > .MuiTabs-root {
+  flex: 0 0 auto;
 }
 .pause-menu .screen-heading {
   margin-bottom: 8px;
@@ -1759,6 +1763,7 @@ li.hg-candidate-box-list-item:active {
   display: flex;
   flex-direction: column;
   align-items: center;
+  flex: 1 1 auto;
   min-height: 0;
   gap: 20px;
   width: min(100%, 600px);
@@ -1767,13 +1772,16 @@ li.hg-candidate-box-list-item:active {
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
+.pause-menu__content > * {
+  flex: 0 0 auto;
+}
 @media (max-width: 680px) {
   .show-pause-menu {
     padding: 12px;
   }
   .pause-menu {
     width: calc(100vw - 24px);
-    max-height: 100%;
+    max-height: calc(100dvh - 24px);
   }
   .pause-menu .difficulty-container {
     display: flex;

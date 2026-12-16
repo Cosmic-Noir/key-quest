@@ -2,12 +2,15 @@
 .pause-menu
   position: relative
   width: min(760px, calc(100vw - 40px))
-  max-height: 100%
+  max-height: calc(100dvh - 40px)
   overflow: hidden
   display: flex
   flex-direction: column
   align-items: center
   justify-content: flex-start
+
+  > .screen-heading, > .MuiTabs-root
+    flex: 0 0 auto
 
   .screen-heading
     margin-bottom: 8px
@@ -79,6 +82,7 @@
   display: flex
   flex-direction: column
   align-items: center
+  flex: 1 1 auto
   min-height: 0
   gap: 20px
   width: min(100%, 600px)
@@ -87,13 +91,16 @@
   overscroll-behavior: contain
   scrollbar-gutter: stable
 
+  > *
+    flex: 0 0 auto
+
 @media (max-width: 680px)
   .show-pause-menu
     padding: 12px
 
   .pause-menu
     width: calc(100vw - 24px)
-    max-height: 100%
+    max-height: calc(100dvh - 24px)
 
     .difficulty-container
       display: flex

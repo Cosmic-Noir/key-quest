@@ -36,6 +36,7 @@
     "dev": "node esbuild.config.js --serve",
     "watch": "CHOKIDAR_USEPOLLING=true node esbuild.config.js --watch",
     "test": "jest --config jest.config.js",
+    "test:browser": "playwright test",
     "typecheck": "tsc --noEmit",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build"
@@ -60,6 +61,7 @@
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
+    "@playwright/test": "1.53.2",
     "esbuild": "^0.23.1",
     "esbuild-sass-plugin": "^3.3.1",
     "gh-pages": "^6.1.1"
