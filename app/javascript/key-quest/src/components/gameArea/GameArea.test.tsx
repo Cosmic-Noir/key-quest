@@ -1,7 +1,7 @@
 import { act, fireEvent, render } from "@testing-library/react";
 
 import GameArea from "./GameArea";
-import { freezeSound, pulseSound, thawSound } from "sounds/index";
+import { freezeSound, mistypeSound, pulseSound, thawSound } from "sounds/index";
 
 jest.mock("hooks/useGameSettings", () => ({
   useGameSettings: () => ({
@@ -26,6 +26,7 @@ jest.mock("sounds/index", () => ({
   dingSound: jest.fn(),
   fizzleSound: jest.fn(),
   freezeSound: jest.fn(),
+  mistypeSound: jest.fn(),
   pulseSound: jest.fn(),
   thawSound: jest.fn(),
 }));
@@ -48,6 +49,7 @@ test("releases an active word when it collides so another word can be selected",
 
   render(
     <GameArea
+      health={80}
       isPaused={false}
       setHealth={jest.fn()}
       setLevelScore={jest.fn()}
@@ -87,6 +89,7 @@ test("marks the fifth story word as SHIELD and restores capped force field healt
 
   render(
     <GameArea
+      health={80}
       isPaused={false}
       setHealth={setHealth}
       setLevelScore={jest.fn()}
@@ -100,6 +103,9 @@ test("marks the fifth story word as SHIELD and restores capped force field healt
   act(() => jest.advanceTimersByTime(5000));
   const words = document.querySelectorAll(".word");
   expect(words).toHaveLength(5);
+  expect(
+    new Set(Array.from(words, (word) => (word as HTMLElement).style.top)).size
+  ).toBe(5);
   expect(words[4]).toHaveClass("power-up--shield");
   expect(words[4].querySelector(".word__power-up")).toHaveTextContent("SHIELD +10");
 
@@ -109,6 +115,50 @@ test("marks the fifth story word as SHIELD and restores capped force field healt
   const restoreHealth = setHealth.mock.calls[0][0];
   expect(restoreHealth(80)).toBe(90);
   expect(restoreHealth(95)).toBe(100);
+});
+
+test("stores a full-health SHIELD as buffer armor and spends it on collision", () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+  let shouldCollide = false;
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    const index = Number(this.getAttribute("data-index"));
+    const left = shouldCollide && index === 0 ? 10 : 100;
+    return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
+  });
+  const setHealth = jest.fn();
+  const onArcadeStateChange = jest.fn();
+
+  render(
+    <GameArea
+      health={100}
+      isPaused={false}
+      setHealth={setHealth}
+      setLevelScore={jest.fn()}
+      onTotalKeystrokesChange={jest.fn()}
+      onCorrectKeystrokesChange={jest.fn()}
+      onArcadeStateChange={onArcadeStateChange}
+      selectedLevel={0}
+    />
+  );
+
+  act(() => jest.advanceTimersByTime(5000));
+  "Gloves".split("").forEach((key) => fireEvent.keyDown(window, { key }));
+
+  expect(setHealth).not.toHaveBeenCalled();
+  expect(onArcadeStateChange).toHaveBeenCalledWith(
+    expect.objectContaining({ shieldBuffer: 10 })
+  );
+
+  shouldCollide = true;
+  act(() => jest.advanceTimersByTime(100));
+  expect(setHealth).not.toHaveBeenCalled();
+  expect(onArcadeStateChange).toHaveBeenCalledWith(
+    expect.objectContaining({ shieldBuffer: 5 })
+  );
 });
 
 test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse wave", () => {
@@ -126,6 +176,7 @@ test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse
 
   render(
     <GameArea
+      health={100}
       isPaused={false}
       setHealth={jest.fn()}
       setLevelScore={jest.fn()}
@@ -204,6 +255,7 @@ test("breaks the combo on an incorrect printable key", () => {
 
   render(
     <GameArea
+      health={100}
       isPaused={false}
       setHealth={jest.fn()}
       setLevelScore={jest.fn()}
@@ -226,6 +278,42 @@ test("breaks the combo on an incorrect printable key", () => {
   );
 });
 
+test("shakes an active word and plays an error cue without losing progress", () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const left = this.classList.contains("gameArea") ? 0 : 100;
+    return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
+  });
+
+  render(
+    <GameArea
+      health={100}
+      isPaused={false}
+      setHealth={jest.fn()}
+      setLevelScore={jest.fn()}
+      onTotalKeystrokesChange={jest.fn()}
+      onCorrectKeystrokesChange={jest.fn()}
+      onArcadeStateChange={jest.fn()}
+      selectedLevel={0}
+    />
+  );
+
+  act(() => jest.advanceTimersByTime(1000));
+  const word = document.querySelector(".word");
+  fireEvent.keyDown(window, { key: "C" });
+  fireEvent.keyDown(window, { key: "x" });
+
+  expect(word).toHaveClass("active", "mistyped");
+  expect(mistypeSound).toHaveBeenCalledWith(0.5);
+  act(() => jest.advanceTimersByTime(260));
+  expect(word).toHaveClass("active");
+  expect(word).not.toHaveClass("mistyped");
+
+  "adet".split("").forEach((key) => fireEvent.keyDown(window, { key }));
+  expect(word).toHaveClass("pop");
+});
+
 test("keeps a collided letter in its scrolling position while it fades", () => {
   jest.useFakeTimers();
   jest.spyOn(Math, "random").mockReturnValue(0);
@@ -237,6 +325,7 @@ test("keeps a collided letter in its scrolling position while it fades", () => {
 
   render(
     <GameArea
+      health={100}
       isPaused={false}
       setHealth={jest.fn()}
       setLevelScore={jest.fn()}

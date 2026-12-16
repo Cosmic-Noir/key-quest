@@ -87,6 +87,34 @@
     text-shadow: none
     transform: translateY(-2px) scale(1.08)
 
+.word.mistyped
+  border-color: #ff786a
+  box-shadow: 0 0 0 3px rgba(255, 120, 106, .18), 0 0 20px rgba(255, 120, 106, .72)
+
+  .isInWord
+    animation: mistype-shake .26s ease-out
+
+  .highlighted
+    color: white
+    background: #ff786a
+    box-shadow: 0 0 0 2px white, 0 0 18px #ff786a
+
+@keyframes mistype-shake
+  0%, 100%
+    transform: translateX(0)
+  20%
+    transform: translateX(-5px)
+  40%
+    transform: translateX(4px)
+  60%
+    transform: translateX(-3px)
+  80%
+    transform: translateX(2px)
+
+@media (prefers-reduced-motion: reduce)
+  .word.mistyped .isInWord
+    animation: none
+
 .word.pop
   background: transparent
   box-shadow: none

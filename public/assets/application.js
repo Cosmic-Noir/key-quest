@@ -56758,6 +56758,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
 
   // app/javascript/key-quest/src/sounds/index.ts
   var POWER_EFFECT_GAIN = 0.3;
+  var PULSE_EFFECT_GAIN = 0.45;
+  var MISTYPE_EFFECT_GAIN = 0.16;
   var sharedAudioContext = null;
   var getAudioContext = () => {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -56765,7 +56767,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     sharedAudioContext ||= new AudioContextClass();
     return sharedAudioContext;
   };
-  var playSweep = (volume, startFrequency, endFrequency, duration2, type) => {
+  var playSweep = (volume, startFrequency, endFrequency, duration2, type, gainMultiplier = POWER_EFFECT_GAIN) => {
     const context = getAudioContext();
     if (!context) return;
     if (context.state === "suspended") void context.resume();
@@ -56775,7 +56777,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     oscillator.type = type;
     oscillator.frequency.setValueAtTime(startFrequency, now);
     oscillator.frequency.exponentialRampToValueAtTime(endFrequency, now + duration2);
-    gain.gain.setValueAtTime(Math.max(volume * POWER_EFFECT_GAIN, 1e-4), now);
+    gain.gain.setValueAtTime(Math.max(volume * gainMultiplier, 1e-4), now);
     gain.gain.exponentialRampToValueAtTime(1e-4, now + duration2);
     oscillator.connect(gain);
     gain.connect(context.destination);
@@ -56792,9 +56794,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     fizzleSound2.volume = volume;
     fizzleSound2.play();
   };
-  var pulseSound = (volume) => playSweep(volume, 280, 65, 0.65, "sine");
+  var pulseSound = (volume) => playSweep(volume, 280, 65, 0.65, "sine", PULSE_EFFECT_GAIN);
   var freezeSound = (volume) => playSweep(volume, 440, 1320, 0.45, "triangle");
   var thawSound = (volume) => playSweep(volume, 880, 180, 0.7, "sine");
+  var mistypeSound = (volume) => playSweep(volume, 180, 110, 0.12, "square", MISTYPE_EFFECT_GAIN);
 
   // app/javascript/key-quest/src/components/imageGallery/ImageGallery.tsx
   var import_jsx_runtime61 = __toESM(require_jsx_runtime());
@@ -56978,7 +56981,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
               "span",
               {
                 className: "word__power-up",
-                "aria-label": powerUp === "shield" ? "Shield power-up restores 10 force field points" : powerUp === "freeze" ? "Freeze power-up stops threats for 4 seconds" : "Pulse power-up clears nearby threats",
+                "aria-label": powerUp === "shield" ? "Shield power-up restores 10 force field or buffer points" : powerUp === "freeze" ? "Freeze power-up stops threats for 4 seconds" : "Pulse power-up clears nearby threats",
                 children: powerUp === "shield" ? "SHIELD +10" : powerUp.toUpperCase()
               }
             ),
@@ -57012,7 +57015,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var POWER_UP_INTERVAL = 5;
   var POWER_UPS = ["shield", "freeze", "pulse"];
   var SHIELD_BOOST_AMOUNT = 10;
+  var SHIELD_BUFFER_MAX = 30;
+  var COLLISION_DAMAGE = 5;
+  var MISTYPE_FEEDBACK_DURATION = 260;
+  var TARGET_LANES = [10, 21, 32, 43, 54, 65, 76, 87];
+  var RECENT_LANES_TO_AVOID = 6;
   var GameArea = ({
+    health,
     isPaused,
     setHealth,
     setLevelScore,
@@ -57037,14 +57046,24 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const [powerUpMessage, setPowerUpMessage] = (0, import_react11.useState)("");
     const [pulseWave, setPulseWave] = (0, import_react11.useState)(null);
     const [reactorCharge, setReactorCharge] = (0, import_react11.useState)(0);
+    const [shieldBuffer, setShieldBuffer] = (0, import_react11.useState)(0);
+    const [mistypedWordIndex, setMistypedWordIndex] = (0, import_react11.useState)(null);
     const level = levels_default[selectedLevel];
     const words = level.words[difficulty];
     const letters = level.letters;
     const elementsRef = (0, import_react11.useRef)([]);
     const wordIndexRef = (0, import_react11.useRef)(0);
+    const shieldBufferRef = (0, import_react11.useRef)(0);
+    const mistypeTimeoutRef = (0, import_react11.useRef)(null);
     (0, import_react11.useEffect)(() => {
       elementsRef.current = elements;
     }, [elements]);
+    (0, import_react11.useEffect)(() => {
+      shieldBufferRef.current = shieldBuffer;
+    }, [shieldBuffer]);
+    (0, import_react11.useEffect)(() => () => {
+      if (mistypeTimeoutRef.current) clearTimeout(mistypeTimeoutRef.current);
+    }, []);
     (0, import_react11.useEffect)(() => {
       wordIndexRef.current = 0;
     }, [difficulty, selectedLevel]);
@@ -57057,9 +57076,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         isOverdrive,
         longestStreak,
         powerUpMessage,
-        reactorCharge
+        reactorCharge,
+        shieldBuffer
       });
-    }, [combo, isOverdrive, longestStreak, powerUpMessage, reactorCharge]);
+    }, [combo, isOverdrive, longestStreak, powerUpMessage, reactorCharge, shieldBuffer]);
     (0, import_react11.useEffect)(() => {
       if (!isOverdrive) return;
       const timeout2 = setTimeout(() => setIsOverdrive(false), OVERDRIVE_DURATION);
@@ -57101,7 +57121,18 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       const timeout2 = setTimeout(() => setPowerUpMessage(""), 2400);
       return () => clearTimeout(timeout2);
     }, [powerUpMessage]);
-    const getRandomElement = () => {
+    const getTargetTop = (currentElements) => {
+      const blockedLanes = new Set(
+        currentElements.filter((element) => element.isVisible && !element.hasCollided).slice(-RECENT_LANES_TO_AVOID).map((element) => element.top)
+      );
+      const startingLane = Math.floor(Math.random() * TARGET_LANES.length);
+      for (let offset2 = 0; offset2 < TARGET_LANES.length; offset2 += 1) {
+        const lane = TARGET_LANES[(startingLane + offset2) % TARGET_LANES.length];
+        if (!blockedLanes.has(lane)) return lane;
+      }
+      return TARGET_LANES[startingLane];
+    };
+    const getRandomElement = (currentElements = elementsRef.current) => {
       const isWord = Math.random() > 0.5 && wordIndexRef.current < words.length;
       let char2;
       let powerUp;
@@ -57118,7 +57149,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       if (difficulty === "easy") {
         char2 = char2.toLowerCase();
       }
-      const top2 = Math.random() * 100;
+      const top2 = getTargetTop(currentElements);
       return {
         char: char2,
         powerUp,
@@ -57231,8 +57262,22 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         return Math.min(100, current + Math.min(30, 8 + element.char.length * 2));
       });
       if (element.powerUp === "shield") {
-        setHealth((current) => Math.min(current + SHIELD_BOOST_AMOUNT, 100));
-        setPowerUpMessage("SHIELD \xB7 FIELD +10");
+        const restoredHealth = Math.min(SHIELD_BOOST_AMOUNT, 100 - health);
+        const bufferBoost = SHIELD_BOOST_AMOUNT - restoredHealth;
+        if (restoredHealth > 0) {
+          setHealth((current) => Math.min(current + restoredHealth, 100));
+        }
+        if (bufferBoost > 0) {
+          const nextBuffer = Math.min(
+            shieldBufferRef.current + bufferBoost,
+            SHIELD_BUFFER_MAX
+          );
+          shieldBufferRef.current = nextBuffer;
+          setShieldBuffer(nextBuffer);
+        }
+        setPowerUpMessage(
+          bufferBoost > 0 ? restoredHealth > 0 ? `SHIELD \xB7 FIELD +${restoredHealth} \xB7 BUFFER +${bufferBoost}` : `SHIELD \xB7 BUFFER +${bufferBoost}` : "SHIELD \xB7 FIELD +10"
+        );
         triggerPopEffect(elementIndex);
       } else if (element.powerUp === "freeze") {
         setIsFrozen(true);
@@ -57247,10 +57292,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         triggerPopEffect(elementIndex);
       }
     };
-    const triggerShieldCollisionEffect = () => {
+    const triggerShieldCollisionEffect = (absorbedByBuffer = false) => {
       const gameArea = document.querySelector(".gameArea");
       if (gameArea) {
-        gameArea.style.setProperty("--after-background", "red");
+        gameArea.style.setProperty(
+          "--after-background",
+          absorbedByBuffer ? "#62f6c6" : "red"
+        );
         setTimeout(() => {
           gameArea.style.removeProperty("--after-background");
         }, 500);
@@ -57260,8 +57308,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       if (autoSpawnEnabled) {
         const allElementsInvisible = elements.every((el) => !el.isVisible);
         if (allElementsInvisible) {
-          const newElement = getRandomElement();
-          setElements((prevElements) => [...prevElements, newElement]);
+          setElements((prevElements) => [
+            ...prevElements,
+            getRandomElement(prevElements)
+          ]);
         }
       }
     }, [elements, autoSpawnEnabled]);
@@ -57285,6 +57335,16 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
               } else {
                 setTypedChars(typedChars + 1);
               }
+            } else if (targetChar) {
+              setMistypedWordIndex(activeWordIndex);
+              if (mistypeTimeoutRef.current) {
+                clearTimeout(mistypeTimeoutRef.current);
+              }
+              mistypeTimeoutRef.current = setTimeout(
+                () => setMistypedWordIndex(null),
+                MISTYPE_FEEDBACK_DURATION
+              );
+              if (isFxSoundOn) mistypeSound(fxVolume);
             }
           }
         } else {
@@ -57315,12 +57375,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       return () => {
         window.removeEventListener("keydown", handleKeyPress);
       };
-    }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn]);
+    }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health]);
     (0, import_react11.useEffect)(() => {
       let interval;
       if (!isPaused && !isFrozen) {
         interval = setInterval(() => {
-          setElements((prev2) => [...prev2, getRandomElement()]);
+          setElements((prev2) => [...prev2, getRandomElement(prev2)]);
         }, spawnInterval * (isOverdrive ? 1.5 : 1));
       }
       return () => clearInterval(interval);
@@ -57345,8 +57405,23 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
                   (currentIndex) => currentIndex === index ? null : currentIndex
                 );
                 setCombo(0);
-                triggerShieldCollisionEffect();
-                setHealth((prevHealth) => Math.max(prevHealth - 5, 0));
+                const absorbedDamage = Math.min(
+                  shieldBufferRef.current,
+                  COLLISION_DAMAGE
+                );
+                if (absorbedDamage > 0) {
+                  const nextBuffer = shieldBufferRef.current - absorbedDamage;
+                  shieldBufferRef.current = nextBuffer;
+                  setShieldBuffer(nextBuffer);
+                  setPowerUpMessage("SHIELD BUFFER \xB7 IMPACT ABSORBED");
+                }
+                triggerShieldCollisionEffect(absorbedDamage > 0);
+                const remainingDamage = COLLISION_DAMAGE - absorbedDamage;
+                if (remainingDamage > 0) {
+                  setHealth(
+                    (prevHealth) => Math.max(prevHealth - remainingDamage, 0)
+                  );
+                }
                 triggerFizzleEffect(index);
               }
             }
@@ -57418,7 +57493,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             powerUp: element.powerUp,
             typedChars,
             isVisible: element.isVisible,
-            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""}`
+            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""}${index === mistypedWordIndex ? " mistyped" : ""}`
           },
           index
         ) : null
@@ -57437,6 +57512,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     powerUpMessage,
     reactorCharge,
     score,
+    shieldBuffer,
     time,
     totalTime
   }) => {
@@ -57451,6 +57527,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("strong", { children: [
           health,
           "%"
+        ] }),
+        shieldBuffer > 0 && /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("span", { className: "shieldBufferReadout", children: [
+          "+",
+          shieldBuffer,
+          " buffer"
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(
           "div",
@@ -57617,7 +57698,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     isOverdrive: false,
     longestStreak: 0,
     powerUpMessage: "",
-    reactorCharge: 0
+    reactorCharge: 0,
+    shieldBuffer: 0
   };
   var GameUI = ({
     isPaused,
@@ -57772,6 +57854,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           isOverdrive: arcadeState.isOverdrive,
           powerUpMessage: arcadeState.powerUpMessage,
           reactorCharge: arcadeState.reactorCharge,
+          shieldBuffer: arcadeState.shieldBuffer,
           score: levelScore,
           time: timer,
           totalTime: LEVEL_TIME
@@ -57783,6 +57866,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         /* @__PURE__ */ (0, import_jsx_runtime69.jsx)(
           GameArea_default,
           {
+            health,
             isPaused: isPaused || !isLevelRunning,
             setHealth,
             setLevelScore,

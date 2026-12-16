@@ -5,6 +5,7 @@ import {
   dingSound,
   fizzleSound,
   freezeSound,
+  mistypeSound,
   pulseSound,
   thawSound,
 } from "sounds/index";
@@ -43,6 +44,7 @@ export interface ArcadeState {
   longestStreak: number;
   powerUpMessage: string;
   reactorCharge: number;
+  shieldBuffer: number;
 }
 
 const FREEZE_DURATION = 4000;
@@ -54,8 +56,14 @@ const PULSE_WAVE_DURATION = 650;
 const POWER_UP_INTERVAL = 5;
 const POWER_UPS: PowerUp[] = ["shield", "freeze", "pulse"];
 const SHIELD_BOOST_AMOUNT = 10;
+const SHIELD_BUFFER_MAX = 30;
+const COLLISION_DAMAGE = 5;
+const MISTYPE_FEEDBACK_DURATION = 260;
+const TARGET_LANES = [10, 21, 32, 43, 54, 65, 76, 87];
+const RECENT_LANES_TO_AVOID = 6;
 
 interface GameAreaProps {
+  health: number;
   isPaused: boolean;
   setHealth: React.Dispatch<React.SetStateAction<number>>;
   setLevelScore: React.Dispatch<React.SetStateAction<number>>;
@@ -66,6 +74,7 @@ interface GameAreaProps {
 }
 
 const GameArea: React.FC<GameAreaProps> = ({
+  health,
   isPaused,
   setHealth,
   setLevelScore,
@@ -93,6 +102,8 @@ const GameArea: React.FC<GameAreaProps> = ({
   const [powerUpMessage, setPowerUpMessage] = useState("");
   const [pulseWave, setPulseWave] = useState<PulseWave | null>(null);
   const [reactorCharge, setReactorCharge] = useState(0);
+  const [shieldBuffer, setShieldBuffer] = useState(0);
+  const [mistypedWordIndex, setMistypedWordIndex] = useState<number | null>(null);
 
   const level = levels[selectedLevel];
   const words = level.words[difficulty as Difficulty];
@@ -100,10 +111,20 @@ const GameArea: React.FC<GameAreaProps> = ({
 
   const elementsRef = useRef<GameElement[]>([]);
   const wordIndexRef = useRef(0);
+  const shieldBufferRef = useRef(0);
+  const mistypeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     elementsRef.current = elements;
   }, [elements]);
+
+  useEffect(() => {
+    shieldBufferRef.current = shieldBuffer;
+  }, [shieldBuffer]);
+
+  useEffect(() => () => {
+    if (mistypeTimeoutRef.current) clearTimeout(mistypeTimeoutRef.current);
+  }, []);
 
   useEffect(() => {
     wordIndexRef.current = 0;
@@ -120,8 +141,9 @@ const GameArea: React.FC<GameAreaProps> = ({
       longestStreak,
       powerUpMessage,
       reactorCharge,
+      shieldBuffer,
     });
-  }, [combo, isOverdrive, longestStreak, powerUpMessage, reactorCharge]);
+  }, [combo, isOverdrive, longestStreak, powerUpMessage, reactorCharge, shieldBuffer]);
 
   useEffect(() => {
     if (!isOverdrive) return;
@@ -169,7 +191,24 @@ const GameArea: React.FC<GameAreaProps> = ({
     return () => clearTimeout(timeout);
   }, [powerUpMessage]);
 
-  const getRandomElement = () => {
+  const getTargetTop = (currentElements: GameElement[]) => {
+    const blockedLanes = new Set(
+      currentElements
+        .filter((element) => element.isVisible && !element.hasCollided)
+        .slice(-RECENT_LANES_TO_AVOID)
+        .map((element) => element.top)
+    );
+    const startingLane = Math.floor(Math.random() * TARGET_LANES.length);
+
+    for (let offset = 0; offset < TARGET_LANES.length; offset += 1) {
+      const lane = TARGET_LANES[(startingLane + offset) % TARGET_LANES.length];
+      if (!blockedLanes.has(lane)) return lane;
+    }
+
+    return TARGET_LANES[startingLane];
+  };
+
+  const getRandomElement = (currentElements: GameElement[] = elementsRef.current) => {
     const isWord = Math.random() > 0.5 && wordIndexRef.current < words.length;
     let char: string;
     let powerUp: PowerUp | undefined;
@@ -188,8 +227,7 @@ const GameArea: React.FC<GameAreaProps> = ({
     if (difficulty === "easy") {
       char = char.toLowerCase();
     }
-    // Random top position as a percentage of the GameArea height
-    const top = Math.random() * 100;
+    const top = getTargetTop(currentElements);
 
     return {
       char,
@@ -326,8 +364,27 @@ const GameArea: React.FC<GameAreaProps> = ({
     });
 
     if (element.powerUp === "shield") {
-      setHealth((current) => Math.min(current + SHIELD_BOOST_AMOUNT, 100));
-      setPowerUpMessage("SHIELD · FIELD +10");
+      const restoredHealth = Math.min(SHIELD_BOOST_AMOUNT, 100 - health);
+      const bufferBoost = SHIELD_BOOST_AMOUNT - restoredHealth;
+
+      if (restoredHealth > 0) {
+        setHealth((current) => Math.min(current + restoredHealth, 100));
+      }
+      if (bufferBoost > 0) {
+        const nextBuffer = Math.min(
+          shieldBufferRef.current + bufferBoost,
+          SHIELD_BUFFER_MAX
+        );
+        shieldBufferRef.current = nextBuffer;
+        setShieldBuffer(nextBuffer);
+      }
+      setPowerUpMessage(
+        bufferBoost > 0
+          ? restoredHealth > 0
+            ? `SHIELD · FIELD +${restoredHealth} · BUFFER +${bufferBoost}`
+            : `SHIELD · BUFFER +${bufferBoost}`
+          : "SHIELD · FIELD +10"
+      );
       triggerPopEffect(elementIndex);
     } else if (element.powerUp === "freeze") {
       setIsFrozen(true);
@@ -343,10 +400,13 @@ const GameArea: React.FC<GameAreaProps> = ({
     }
   };
 
-  const triggerShieldCollisionEffect = () => {
+  const triggerShieldCollisionEffect = (absorbedByBuffer = false) => {
     const gameArea = document.querySelector(".gameArea") as HTMLElement | null;
     if (gameArea) {
-      gameArea.style.setProperty("--after-background", "red");
+      gameArea.style.setProperty(
+        "--after-background",
+        absorbedByBuffer ? "#62f6c6" : "red"
+      );
       setTimeout(() => {
         gameArea.style.removeProperty("--after-background");
       }, 500);
@@ -358,8 +418,10 @@ const GameArea: React.FC<GameAreaProps> = ({
       const allElementsInvisible = elements.every((el) => !el.isVisible);
 
       if (allElementsInvisible) {
-        const newElement = getRandomElement();
-        setElements((prevElements) => [...prevElements, newElement]);
+        setElements((prevElements) => [
+          ...prevElements,
+          getRandomElement(prevElements),
+        ]);
       }
     }
   }, [elements, autoSpawnEnabled]);
@@ -392,6 +454,16 @@ const GameArea: React.FC<GameAreaProps> = ({
               // Continue typing the word
               setTypedChars(typedChars + 1);
             }
+          } else if (targetChar) {
+            setMistypedWordIndex(activeWordIndex);
+            if (mistypeTimeoutRef.current) {
+              clearTimeout(mistypeTimeoutRef.current);
+            }
+            mistypeTimeoutRef.current = setTimeout(
+              () => setMistypedWordIndex(null),
+              MISTYPE_FEEDBACK_DURATION
+            );
+            if (isFxSoundOn) mistypeSound(fxVolume);
           }
         }
       } else {
@@ -433,14 +505,14 @@ const GameArea: React.FC<GameAreaProps> = ({
     return () => {
       window.removeEventListener("keydown", handleKeyPress);
     };
-  }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn]);
+  }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health]);
 
   useEffect(() => {
     let interval: any;
 
     if (!isPaused && !isFrozen) {
       interval = setInterval(() => {
-        setElements((prev) => [...prev, getRandomElement()]);
+        setElements((prev) => [...prev, getRandomElement(prev)]);
       }, spawnInterval * (isOverdrive ? 1.5 : 1));
     }
 
@@ -478,9 +550,23 @@ const GameArea: React.FC<GameAreaProps> = ({
 
               // Handle the collision:
               setCombo(0);
-              triggerShieldCollisionEffect();
-              // Deduct health
-              setHealth((prevHealth) => Math.max(prevHealth - 5, 0));
+              const absorbedDamage = Math.min(
+                shieldBufferRef.current,
+                COLLISION_DAMAGE
+              );
+              if (absorbedDamage > 0) {
+                const nextBuffer = shieldBufferRef.current - absorbedDamage;
+                shieldBufferRef.current = nextBuffer;
+                setShieldBuffer(nextBuffer);
+                setPowerUpMessage("SHIELD BUFFER · IMPACT ABSORBED");
+              }
+              triggerShieldCollisionEffect(absorbedDamage > 0);
+              const remainingDamage = COLLISION_DAMAGE - absorbedDamage;
+              if (remainingDamage > 0) {
+                setHealth((prevHealth) =>
+                  Math.max(prevHealth - remainingDamage, 0)
+                );
+              }
               // Fizzle the word
               triggerFizzleEffect(index);
             }
@@ -588,7 +674,7 @@ const GameArea: React.FC<GameAreaProps> = ({
               isVisible={element.isVisible}
               className={`scroll-speed-${scrollSpeed}${
                 element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""
-              }`}
+              }${index === mistypedWordIndex ? " mistyped" : ""}`}
             />
           )
         ) : null

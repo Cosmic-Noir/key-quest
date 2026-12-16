@@ -26,6 +26,7 @@ const INITIAL_ARCADE_STATE: ArcadeState = {
   longestStreak: 0,
   powerUpMessage: "",
   reactorCharge: 0,
+  shieldBuffer: 0,
 };
 
 const GameUI: React.FC<GameUIProps> = ({
@@ -236,6 +237,7 @@ const GameUI: React.FC<GameUIProps> = ({
             isOverdrive={arcadeState.isOverdrive}
             powerUpMessage={arcadeState.powerUpMessage}
             reactorCharge={arcadeState.reactorCharge}
+            shieldBuffer={arcadeState.shieldBuffer}
             score={levelScore}
             time={timer}
             totalTime={LEVEL_TIME}
@@ -248,6 +250,7 @@ const GameUI: React.FC<GameUIProps> = ({
             )}
             <Person />
             <GameArea
+              health={health}
               isPaused={isPaused || !isLevelRunning}
               setHealth={setHealth}
               setLevelScore={setLevelScore}

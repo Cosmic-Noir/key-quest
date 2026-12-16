@@ -43,7 +43,7 @@ const Word = forwardRef<HTMLDivElement, WordProps>(
             className="word__power-up"
             aria-label={
               powerUp === "shield"
-                ? "Shield power-up restores 10 force field points"
+                ? "Shield power-up restores 10 force field or buffer points"
                 : powerUp === "freeze"
                 ? "Freeze power-up stops threats for 4 seconds"
                 : "Pulse power-up clears nearby threats"

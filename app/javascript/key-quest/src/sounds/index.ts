@@ -3,6 +3,8 @@ import fizzleSoundAudio from 'assets/fizzle.wav';
 
 type AudioContextConstructor = typeof AudioContext;
 const POWER_EFFECT_GAIN = 0.3;
+const PULSE_EFFECT_GAIN = 0.45;
+const MISTYPE_EFFECT_GAIN = 0.16;
 
 let sharedAudioContext: AudioContext | null = null;
 
@@ -22,7 +24,8 @@ const playSweep = (
   startFrequency: number,
   endFrequency: number,
   duration: number,
-  type: OscillatorType
+  type: OscillatorType,
+  gainMultiplier = POWER_EFFECT_GAIN
 ) => {
   const context = getAudioContext();
   if (!context) return;
@@ -35,7 +38,7 @@ const playSweep = (
   oscillator.type = type;
   oscillator.frequency.setValueAtTime(startFrequency, now);
   oscillator.frequency.exponentialRampToValueAtTime(endFrequency, now + duration);
-  gain.gain.setValueAtTime(Math.max(volume * POWER_EFFECT_GAIN, 0.0001), now);
+  gain.gain.setValueAtTime(Math.max(volume * gainMultiplier, 0.0001), now);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
   oscillator.connect(gain);
   gain.connect(context.destination);
@@ -56,10 +59,13 @@ export const fizzleSound = (volume: GLfloat) => {
 };
 
 export const pulseSound = (volume: GLfloat) =>
-  playSweep(volume, 280, 65, 0.65, 'sine');
+  playSweep(volume, 280, 65, 0.65, 'sine', PULSE_EFFECT_GAIN);
 
 export const freezeSound = (volume: GLfloat) =>
   playSweep(volume, 440, 1320, 0.45, 'triangle');
 
 export const thawSound = (volume: GLfloat) =>
   playSweep(volume, 880, 180, 0.7, 'sine');
+
+export const mistypeSound = (volume: GLfloat) =>
+  playSweep(volume, 180, 110, 0.12, 'square', MISTYPE_EFFECT_GAIN);

@@ -8,6 +8,7 @@ interface HealthAndScoreProps {
   powerUpMessage: string;
   reactorCharge: number;
   score: number;
+  shieldBuffer: number;
   time: number;
   totalTime: number;
 }
@@ -19,6 +20,7 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
   powerUpMessage,
   reactorCharge,
   score,
+  shieldBuffer,
   time,
   totalTime,
 }) => {
@@ -33,6 +35,9 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
       <section className="hudMetric lifeSupport">
         <span className="hudLabel">Force field</span>
         <strong>{health}%</strong>
+        {shieldBuffer > 0 && (
+          <span className="shieldBufferReadout">+{shieldBuffer} buffer</span>
+        )}
         <div
           className="healthBarTrack"
           role="progressbar"
