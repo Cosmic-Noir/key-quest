@@ -38,8 +38,8 @@
     "test": "jest --config jest.config.js",
     "test:browser": "playwright test",
     "typecheck": "tsc --noEmit",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build"
+    "predeploy": "KEY_QUEST_BASE_PATH=/key-quest npm run build",
+    "deploy": "gh-pages -d public"
   },
   "eslintConfig": {
     "extends": [

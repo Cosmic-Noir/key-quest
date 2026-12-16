@@ -1,15 +1,16 @@
 const esbuild = require('esbuild');
 const sassPlugin = require('esbuild-sass-plugin').sassPlugin;
 const isServe = process.argv.includes('--serve');
+const basePath = process.env.KEY_QUEST_BASE_PATH || '';
 
 const options = {
   entryPoints: ['app/javascript/key-quest/src/index.tsx'],
   bundle: true,
   outfile: 'public/assets/application.js',
-  publicPath: '/assets',
+  publicPath: `${basePath}/assets`,
   plugins: [sassPlugin()],
   define: {
-    'process.env.PUBLIC_URL': JSON.stringify('/'),
+    'process.env.PUBLIC_URL': JSON.stringify(basePath || '/'),
     'process.env.NODE_ENV': JSON.stringify(isServe ? 'development' : 'production')
   },
   loader: {
