@@ -212,9 +212,20 @@
   box-shadow: 0 0 24px rgba(97, 216, 255, 0.18);
 }
 .level-container input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.level-container label {
+.level-container input:focus-visible + .level-image {
+  outline: 3px solid #61d8ff;
+  outline-offset: 5px;
+}
+.level-container__name {
   min-height: 2.5em;
   font-size: 0.86rem;
   font-weight: 800;
@@ -228,9 +239,19 @@
   text-transform: uppercase;
 }
 .locked {
-  opacity: 0.48;
+  border-color: rgba(255, 211, 106, 0.28);
+  background: rgba(2, 22, 41, 0.72);
   cursor: not-allowed;
-  filter: grayscale(0.5);
+}
+.locked .level-image {
+  opacity: 0.3;
+  filter: grayscale(1) drop-shadow(0 0 8px rgba(97, 216, 255, 0.08));
+}
+.locked .level-container__status {
+  color: #ffd36a;
+}
+.locked .level-container__name {
+  opacity: 0.58;
 }
 @media (max-width: 680px) {
   .level-image {

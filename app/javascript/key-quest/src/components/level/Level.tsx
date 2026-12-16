@@ -23,42 +23,41 @@ const Level: React.FC<LevelProps> = ({
   handleLevelChange,
   locked,
 }) => {
+  const isSelected = selectedLevel === index;
+
   return (
-    <div
-      key={index}
+    <label
+      htmlFor={`level-${index}`}
       className={classNames("level-container", {
-        active: selectedLevel === index,
-        locked: locked,
+        active: isSelected,
+        locked,
       })}
-      onClick={() => (locked ? "" : handleLevelChange(index))}
     >
-      <img
-        src={level.img}
-        alt={level.name}
-        className={classNames("level-image", {
-          bob: selectedLevel === index,
-        })}
-      />
-      <span className="level-container__status">
-        {locked
-          ? "Locked sector"
-          : selectedLevel === index
-            ? "Destination selected"
-            : `Sector ${index + 1}`}
-      </span>
-      <label htmlFor={`level-${index}`}>
-        {level.name}
-      </label>
       <input
         type="radio"
         id={`level-${index}`}
         name="level"
         value={index}
+        checked={isSelected}
         disabled={locked}
         onChange={() => handleLevelChange(index)}
-        className={classNames({ active: selectedLevel === index })}
       />
-    </div>
+      <img
+        src={level.img}
+        alt={level.name}
+        className={classNames("level-image", {
+          bob: isSelected,
+        })}
+      />
+      <span className="level-container__status">
+        {locked
+          ? "Locked · Clear prior sector"
+          : isSelected
+            ? "Destination selected"
+            : `Sector ${index + 1}`}
+      </span>
+      <span className="level-container__name">{level.name}</span>
+    </label>
   );
 };
 

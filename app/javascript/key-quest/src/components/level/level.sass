@@ -29,8 +29,20 @@
     box-shadow: 0 0 24px rgba(97, 216, 255, .18)
 
   input
-    display: none
-  label
+    position: absolute
+    width: 1px
+    height: 1px
+    margin: -1px
+    overflow: hidden
+    clip: rect(0 0 0 0)
+    clip-path: inset(50%)
+    white-space: nowrap
+
+    &:focus-visible + .level-image
+      outline: 3px solid #61d8ff
+      outline-offset: 5px
+
+  &__name
     min-height: 2.5em
     font-size: .86rem
     font-weight: 800
@@ -44,9 +56,19 @@
   text-transform: uppercase
 
 .locked
-  opacity: .48
+  border-color: rgba(255, 211, 106, .28)
+  background: rgba(2, 22, 41, .72)
   cursor: not-allowed
-  filter: grayscale(.5)
+
+  .level-image
+    opacity: .3
+    filter: grayscale(1) drop-shadow(0 0 8px rgba(97, 216, 255, .08))
+
+  .level-container__status
+    color: #ffd36a
+
+  .level-container__name
+    opacity: .58
 
 @media (max-width: 680px)
   .level-image

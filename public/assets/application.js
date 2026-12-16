@@ -55393,27 +55393,16 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     handleLevelChange,
     locked
   }) => {
+    const isSelected = selectedLevel === index;
     return /* @__PURE__ */ (0, import_jsx_runtime57.jsxs)(
-      "div",
+      "label",
       {
+        htmlFor: `level-${index}`,
         className: (0, import_classnames2.default)("level-container", {
-          active: selectedLevel === index,
+          active: isSelected,
           locked
         }),
-        onClick: () => locked ? "" : handleLevelChange(index),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(
-            "img",
-            {
-              src: level.img,
-              alt: level.name,
-              className: (0, import_classnames2.default)("level-image", {
-                bob: selectedLevel === index
-              })
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime57.jsx)("span", { className: "level-container__status", children: locked ? "Locked sector" : selectedLevel === index ? "Destination selected" : `Sector ${index + 1}` }),
-          /* @__PURE__ */ (0, import_jsx_runtime57.jsx)("label", { htmlFor: `level-${index}`, children: level.name }),
           /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(
             "input",
             {
@@ -55421,14 +55410,25 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
               id: `level-${index}`,
               name: "level",
               value: index,
+              checked: isSelected,
               disabled: locked,
-              onChange: () => handleLevelChange(index),
-              className: (0, import_classnames2.default)({ active: selectedLevel === index })
+              onChange: () => handleLevelChange(index)
             }
-          )
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime57.jsx)(
+            "img",
+            {
+              src: level.img,
+              alt: level.name,
+              className: (0, import_classnames2.default)("level-image", {
+                bob: isSelected
+              })
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime57.jsx)("span", { className: "level-container__status", children: locked ? "Locked \xB7 Clear prior sector" : isSelected ? "Destination selected" : `Sector ${index + 1}` }),
+          /* @__PURE__ */ (0, import_jsx_runtime57.jsx)("span", { className: "level-container__name", children: level.name })
         ]
-      },
-      index
+      }
     );
   };
   var Level_default = Level;
