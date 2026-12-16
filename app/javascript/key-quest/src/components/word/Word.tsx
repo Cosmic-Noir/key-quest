@@ -8,6 +8,7 @@ interface WordProps {
   isActive: boolean;
   isPaused: boolean;
   isVisible?: boolean;
+  powerUp?: "shield" | "freeze" | "pulse";
   style: React.CSSProperties;
   typedChars: number;
   word: string;
@@ -15,7 +16,16 @@ interface WordProps {
 
 const Word = forwardRef<HTMLDivElement, WordProps>(
   (
-    { className, isActive, isPaused, isVisible, typedChars, style, word },
+    {
+      className,
+      isActive,
+      isPaused,
+      isVisible,
+      powerUp,
+      typedChars,
+      style,
+      word,
+    },
     ref
   ) => {
     return (
@@ -24,9 +34,24 @@ const Word = forwardRef<HTMLDivElement, WordProps>(
         className={classNames(`word ${className}`, {
           active: isActive,
           paused: isPaused,
+          [`power-up--${powerUp}`]: powerUp,
         })}
         style={style}
       >
+        {powerUp && (
+          <span
+            className="word__power-up"
+            aria-label={
+              powerUp === "shield"
+                ? "Shield power-up restores 10 force field points"
+                : powerUp === "freeze"
+                ? "Freeze power-up stops threats for 4 seconds"
+                : "Pulse power-up clears visible threats"
+            }
+          >
+            {powerUp === "shield" ? "SHIELD +10" : powerUp.toUpperCase()}
+          </span>
+        )}
         {word.split("").map((char, index) => (
           <Letter
             key={index}

@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { GameArea } from "components/gameArea";
+import type { ArcadeState } from "components/gameArea/GameArea";
 import { HealthAndScore } from "components/healthAndScore";
 import { Person } from "components/person";
 import { ScoreCard } from "components/scoreCard";
 import { useScoreTracking } from "hooks/useScoreTracking";
 import { useGameSettings } from "hooks/useGameSettings";
 import levels from "levels";
+import { calculateMissionGrade, MissionGrade } from "missionGrade";
 
 import "./gameUI.sass";
 
@@ -18,6 +20,13 @@ interface GameUIProps {
 
 const LEVEL_TIME = 60;
 const START_DELAY = 3000;
+const INITIAL_ARCADE_STATE: ArcadeState = {
+  combo: 0,
+  isOverdrive: false,
+  longestStreak: 0,
+  powerUpMessage: "",
+  reactorCharge: 0,
+};
 
 const GameUI: React.FC<GameUIProps> = ({
   isPaused,
@@ -45,6 +54,8 @@ const GameUI: React.FC<GameUIProps> = ({
   const [correctKeystrokes, setCorrectKeystrokes] = useState(0);
   const [accuracy, setAccuracy] = useState(0);
   const [wpm, setWpm] = useState(0);
+  const [arcadeState, setArcadeState] = useState(INITIAL_ARCADE_STATE);
+  const [missionGrade, setMissionGrade] = useState<MissionGrade>("D");
 
   // Start delay before the level begins
   // Todo - Show cute countdown before level starts
@@ -66,8 +77,13 @@ const GameUI: React.FC<GameUIProps> = ({
     );
     setWpm(wordsPerMinute);
 
-    const accuracy = Math.round((correctKeystrokes / totalKeystrokes) * 100);
+    const accuracy = totalKeystrokes
+      ? Math.round((correctKeystrokes / totalKeystrokes) * 100)
+      : 0;
     setAccuracy(accuracy);
+    setMissionGrade(
+      calculateMissionGrade(accuracy, arcadeState.longestStreak, levelWon)
+    );
 
     let newScores = { ...gameScores };
 
@@ -89,9 +105,6 @@ const GameUI: React.FC<GameUIProps> = ({
       if ((previousLevelScore?.topScore ?? 0) < currentLevelScore) {
         // For the level
         setNewHighScore(true);
-        const accuracy = Math.round(
-          (correctKeystrokes / totalKeystrokes) * 100
-        );
 
         newScores.levels![selectedLevel] = {
           topScore: currentLevelScore,
@@ -207,6 +220,8 @@ const GameUI: React.FC<GameUIProps> = ({
             levelName={levels[selectedLevel].name}
             levelScore={totalLevelScore}
             levelWon={levelWon}
+            longestStreak={arcadeState.longestStreak}
+            missionGrade={missionGrade}
             newHighScore={newHighScore}
             newAllTimeBest={newAllTimeBestScore}
             totalScore={totalGameScore ?? 0}
@@ -217,6 +232,10 @@ const GameUI: React.FC<GameUIProps> = ({
         <>
           <HealthAndScore
             health={health}
+            combo={arcadeState.combo}
+            isOverdrive={arcadeState.isOverdrive}
+            powerUpMessage={arcadeState.powerUpMessage}
+            reactorCharge={arcadeState.reactorCharge}
             score={levelScore}
             time={timer}
             totalTime={LEVEL_TIME}
@@ -234,6 +253,7 @@ const GameUI: React.FC<GameUIProps> = ({
               setLevelScore={setLevelScore}
               onTotalKeystrokesChange={setTotalKeystrokes}
               onCorrectKeystrokesChange={setCorrectKeystrokes}
+              onArcadeStateChange={setArcadeState}
               selectedLevel={selectedLevel}
             />
           </div>

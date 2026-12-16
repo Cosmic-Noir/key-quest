@@ -2,7 +2,11 @@ import React from "react";
 import "./healthAndScore.sass";
 
 interface HealthAndScoreProps {
+  combo: number;
   health: number;
+  isOverdrive: boolean;
+  powerUpMessage: string;
+  reactorCharge: number;
   score: number;
   time: number;
   totalTime: number;
@@ -10,6 +14,10 @@ interface HealthAndScoreProps {
 
 const HealthAndScore: React.FC<HealthAndScoreProps> = ({
   health,
+  combo,
+  isOverdrive,
+  powerUpMessage,
+  reactorCharge,
   score,
   time,
   totalTime,
@@ -23,12 +31,12 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
   return (
     <div className="healthAndScore fade-in">
       <section className="hudMetric lifeSupport">
-        <span className="hudLabel">Life support</span>
+        <span className="hudLabel">Force field</span>
         <strong>{health}%</strong>
         <div
           className="healthBarTrack"
           role="progressbar"
-          aria-label="Life"
+          aria-label="Force field"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={health}
@@ -39,6 +47,25 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
       <section className="hudMetric scoreMetric">
         <span className="hudLabel">Score</span>
         <strong>{score}</strong>
+        <span className={`comboReadout${combo >= 5 ? " comboReadout--hot" : ""}`}>
+          {combo > 1 ? `${combo}× combo` : "Build your combo"}
+        </span>
+        <div
+          className={`reactorTrack${isOverdrive ? " reactorTrack--overdrive" : ""}`}
+          role="progressbar"
+          aria-label="Combo reactor"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={isOverdrive ? 100 : reactorCharge}
+        >
+          <div
+            className="reactorCharge"
+            style={{ width: `${isOverdrive ? 100 : reactorCharge}%` }}
+          />
+        </div>
+        <span className="reactorLabel">
+          {isOverdrive ? "Overdrive · 2× score" : "Combo reactor"}
+        </span>
       </section>
       <section className="hudMetric timeMetric">
         <div className="timeRing">
@@ -57,6 +84,11 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
         </div>
         <span className="hudLabel">Time left</span>
       </section>
+      {powerUpMessage && (
+        <div className="powerUpMessage" role="status">
+          {powerUpMessage}
+        </div>
+      )}
     </div>
   );
 };

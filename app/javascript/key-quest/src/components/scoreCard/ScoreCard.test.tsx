@@ -8,6 +8,8 @@ const defaultProps = {
   levelImage: "level.png",
   levelName: "Galactic Core",
   levelScore: 2272,
+  longestStreak: 14,
+  missionGrade: "S" as const,
   newAllTimeBest: false,
   newHighScore: false,
   totalScore: 6248,
@@ -20,6 +22,8 @@ test("shows a themed success summary and returns to level selection", () => {
   expect(screen.getByText("Mission complete")).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Sector secured" })).toBeInTheDocument();
   expect(screen.getByText("Galactic Core")).toBeInTheDocument();
+  expect(screen.getByText("Mission grade")).toBeInTheDocument();
+  expect(screen.getByText("14×")).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: /select another level/i }));
   expect(defaultProps.handleLevelSelection).toHaveBeenCalledTimes(1);

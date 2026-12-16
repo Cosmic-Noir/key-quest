@@ -1,6 +1,7 @@
 import React from "react";
 
 import "./scoreCard.sass";
+import type { MissionGrade } from "missionGrade";
 
 // Define the types for the props
 interface ScoreCardProps {
@@ -10,6 +11,8 @@ interface ScoreCardProps {
   levelName: string;
   levelScore: number;
   levelWon: boolean;
+  longestStreak: number;
+  missionGrade: MissionGrade;
   newAllTimeBest: boolean;
   newHighScore: boolean;
   totalScore: number;
@@ -23,6 +26,8 @@ const ScoreCard: React.FC<ScoreCardProps> = ({
   levelName,
   levelScore,
   levelWon,
+  longestStreak,
+  missionGrade,
   newAllTimeBest,
   newHighScore,
   totalScore,
@@ -43,6 +48,10 @@ const ScoreCard: React.FC<ScoreCardProps> = ({
         </p>
         <h1>{levelWon ? "Sector secured" : "Force field collapsed"}</h1>
         <p className="score-card__level">{levelName}</p>
+        <div className={`score-card__grade score-card__grade--${missionGrade}`}>
+          <span>Mission grade</span>
+          <strong>{missionGrade}</strong>
+        </div>
 
         {(newAllTimeBest || newHighScore) && (
           <div className="score-card__awards" aria-label="New records">
@@ -67,6 +76,10 @@ const ScoreCard: React.FC<ScoreCardProps> = ({
           <div>
             <span>Speed</span>
             <strong>{wpm} <small>WPM</small></strong>
+          </div>
+          <div>
+            <span>Longest combo</span>
+            <strong>{longestStreak}×</strong>
           </div>
         </div>
 

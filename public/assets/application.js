@@ -24475,10 +24475,10 @@
             }
           }
           var jsx27 = jsxWithValidationDynamic;
-          var jsxs15 = jsxWithValidationStatic;
+          var jsxs16 = jsxWithValidationStatic;
           exports.Fragment = REACT_FRAGMENT_TYPE;
           exports.jsx = jsx27;
-          exports.jsxs = jsxs15;
+          exports.jsxs = jsxs16;
         })();
       }
     }
@@ -56547,28 +56547,48 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var import_classnames4 = __toESM(require_classnames());
   var import_jsx_runtime64 = __toESM(require_jsx_runtime());
   var Word = (0, import_react10.forwardRef)(
-    ({ className, isActive, isPaused, isVisible, typedChars, style: style4, word }, ref) => {
-      return /* @__PURE__ */ (0, import_jsx_runtime64.jsx)(
+    ({
+      className,
+      isActive,
+      isPaused,
+      isVisible,
+      powerUp,
+      typedChars,
+      style: style4,
+      word
+    }, ref) => {
+      return /* @__PURE__ */ (0, import_jsx_runtime64.jsxs)(
         "div",
         {
           ref,
           className: (0, import_classnames4.default)(`word ${className}`, {
             active: isActive,
-            paused: isPaused
+            paused: isPaused,
+            [`power-up--${powerUp}`]: powerUp
           }),
           style: style4,
-          children: word.split("").map((char2, index) => /* @__PURE__ */ (0, import_jsx_runtime64.jsx)(
-            Letter_default,
-            {
-              letter: char2,
-              isInWord: true,
-              isHighlighted: isActive && index === typedChars,
-              isPaused,
-              isVisible,
-              isTypedInWord: isActive && index < typedChars
-            },
-            index
-          ))
+          children: [
+            powerUp && /* @__PURE__ */ (0, import_jsx_runtime64.jsx)(
+              "span",
+              {
+                className: "word__power-up",
+                "aria-label": powerUp === "shield" ? "Shield power-up restores 10 force field points" : powerUp === "freeze" ? "Freeze power-up stops threats for 4 seconds" : "Pulse power-up clears visible threats",
+                children: powerUp === "shield" ? "SHIELD +10" : powerUp.toUpperCase()
+              }
+            ),
+            word.split("").map((char2, index) => /* @__PURE__ */ (0, import_jsx_runtime64.jsx)(
+              Letter_default,
+              {
+                letter: char2,
+                isInWord: true,
+                isHighlighted: isActive && index === typedChars,
+                isPaused,
+                isVisible,
+                isTypedInWord: isActive && index < typedChars
+              },
+              index
+            ))
+          ]
         }
       );
     }
@@ -56577,12 +56597,18 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
 
   // app/javascript/key-quest/src/components/gameArea/GameArea.tsx
   var import_jsx_runtime65 = __toESM(require_jsx_runtime());
+  var FREEZE_DURATION = 4e3;
+  var OVERDRIVE_DURATION = 6e3;
+  var POWER_UP_INTERVAL = 5;
+  var POWER_UPS = ["shield", "freeze", "pulse"];
+  var SHIELD_BOOST_AMOUNT = 10;
   var GameArea = ({
     isPaused,
     setHealth,
     setLevelScore,
     onTotalKeystrokesChange,
     onCorrectKeystrokesChange,
+    onArcadeStateChange,
     selectedLevel
   }) => {
     const { gameSettings } = useGameSettings();
@@ -56593,6 +56619,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const [activeWordIndex, setActiveWordIndex] = (0, import_react11.useState)(null);
     const [typedChars, setTypedChars] = (0, import_react11.useState)(0);
     const [currentChar, setCurrentChar] = (0, import_react11.useState)("");
+    const [combo, setCombo] = (0, import_react11.useState)(0);
+    const [isFrozen, setIsFrozen] = (0, import_react11.useState)(false);
+    const [isOverdrive, setIsOverdrive] = (0, import_react11.useState)(false);
+    const [longestStreak, setLongestStreak] = (0, import_react11.useState)(0);
+    const [powerUpMessage, setPowerUpMessage] = (0, import_react11.useState)("");
+    const [reactorCharge, setReactorCharge] = (0, import_react11.useState)(0);
     const level = levels_default[selectedLevel];
     const words = level.words[difficulty];
     const letters = level.letters;
@@ -56607,10 +56639,40 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     (0, import_react11.useEffect)(() => {
       if (activeWordIndex === null) setTypedChars(0);
     }, [activeWordIndex]);
+    (0, import_react11.useEffect)(() => {
+      onArcadeStateChange({
+        combo,
+        isOverdrive,
+        longestStreak,
+        powerUpMessage,
+        reactorCharge
+      });
+    }, [combo, isOverdrive, longestStreak, powerUpMessage, reactorCharge]);
+    (0, import_react11.useEffect)(() => {
+      if (!isOverdrive) return;
+      const timeout2 = setTimeout(() => setIsOverdrive(false), OVERDRIVE_DURATION);
+      return () => clearTimeout(timeout2);
+    }, [isOverdrive]);
+    (0, import_react11.useEffect)(() => {
+      if (reactorCharge < 100 || isOverdrive) return;
+      setReactorCharge(0);
+      setIsOverdrive(true);
+      setPowerUpMessage("OVERDRIVE \xB7 2\xD7 SCORE");
+    }, [reactorCharge, isOverdrive]);
+    (0, import_react11.useEffect)(() => {
+      if (!powerUpMessage) return;
+      const timeout2 = setTimeout(() => setPowerUpMessage(""), 2400);
+      return () => clearTimeout(timeout2);
+    }, [powerUpMessage]);
     const getRandomElement = () => {
       const isWord = Math.random() > 0.5 && wordIndexRef.current < words.length;
       let char2;
+      let powerUp;
       if (isWord) {
+        if ((wordIndexRef.current + 1) % POWER_UP_INTERVAL === 0) {
+          const rewardIndex = (wordIndexRef.current + 1) / POWER_UP_INTERVAL - 1;
+          powerUp = POWER_UPS[rewardIndex % POWER_UPS.length];
+        }
         char2 = words[wordIndexRef.current];
         wordIndexRef.current += 1;
       } else {
@@ -56622,6 +56684,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       const top2 = Math.random() * 100;
       return {
         char: char2,
+        powerUp,
         top: top2,
         typed: false,
         isPaused: false,
@@ -56642,27 +56705,74 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             (el, index) => index === elementIndex ? { ...el, isVisible: false, isPopping: false, typed: false } : el
           )
         );
+        setActiveWordIndex(
+          (currentIndex) => currentIndex === elementIndex ? null : currentIndex
+        );
       }, popDuration);
+    };
+    const triggerPulseEffect = () => {
+      setActiveWordIndex(null);
+      setElements(
+        (prevElements) => prevElements.map(
+          (element) => element.isVisible && !element.hasCollided ? { ...element, isPopping: true } : element
+        )
+      );
+      setTimeout(() => {
+        setElements(
+          (prevElements) => prevElements.map(
+            (element) => element.isPopping ? { ...element, isVisible: false, isPopping: false, typed: false } : element
+          )
+        );
+        setActiveWordIndex(null);
+      }, 500);
     };
     const triggerFizzleEffect = (elementIndex) => {
       const fizzleDuration = 500;
-      const elementToFizz = document.querySelector(
-        `[data-index="${elementIndex}"]`
+      if (isFxSoundOn) fizzleSound(fxVolume);
+      setElements(
+        (prevElements) => prevElements.map(
+          (element, index) => index === elementIndex ? { ...element, isFizzing: true } : element
+        )
       );
-      if (elementToFizz) {
-        elementToFizz.classList.add("fizzle");
-        if (isFxSoundOn) fizzleSound(fxVolume);
-        setTimeout(() => {
-          elementToFizz.classList.remove("fizzle");
-          setElements(
-            (prevElements) => prevElements.map(
-              (el, index) => index === elementIndex ? { ...el, isVisible: false, typed: false } : el
-            )
-          );
-          setActiveWordIndex(
-            (currentIndex) => currentIndex === elementIndex ? null : currentIndex
-          );
-        }, fizzleDuration);
+      setTimeout(() => {
+        setElements(
+          (prevElements) => prevElements.map(
+            (element, index) => index === elementIndex ? { ...element, isVisible: false, isFizzing: false, typed: false } : element
+          )
+        );
+        setActiveWordIndex(
+          (currentIndex) => currentIndex === elementIndex ? null : currentIndex
+        );
+      }, fizzleDuration);
+    };
+    const completeTarget = (element, elementIndex, basePoints) => {
+      const nextCombo = combo + 1;
+      const comboMultiplier = 1 + Math.min(Math.floor(nextCombo / 5), 3) * 0.25;
+      const overdriveMultiplier = isOverdrive ? 2 : 1;
+      const scoreMultiplier = difficulties_default[difficulty].scoreMultiplier;
+      const points = Math.round(basePoints * scoreMultiplier * comboMultiplier * overdriveMultiplier);
+      setCombo(nextCombo);
+      setLongestStreak((current) => Math.max(current, nextCombo));
+      setLevelScore((current) => current + points);
+      setReactorCharge((current) => {
+        if (isOverdrive) return current;
+        return Math.min(100, current + Math.min(30, 8 + element.char.length * 2));
+      });
+      if (element.powerUp === "shield") {
+        setHealth((current) => Math.min(current + SHIELD_BOOST_AMOUNT, 100));
+        setPowerUpMessage("SHIELD \xB7 FIELD +10");
+        triggerPopEffect(elementIndex);
+      } else if (element.powerUp === "freeze") {
+        setIsFrozen(true);
+        setPowerUpMessage("FREEZE \xB7 THREATS FROZEN");
+        setTimeout(() => setIsFrozen(false), FREEZE_DURATION);
+        triggerPopEffect(elementIndex);
+      } else if (element.powerUp === "pulse") {
+        setPowerUpMessage("PULSE \xB7 SECTOR CLEARED");
+        if (isFxSoundOn) dingSound(fxVolume);
+        triggerPulseEffect();
+      } else {
+        triggerPopEffect(elementIndex);
       }
     };
     const triggerShieldCollisionEffect = () => {
@@ -56685,24 +56795,21 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }, [elements, autoSpawnEnabled]);
     (0, import_react11.useEffect)(() => {
       const handleKeyPress = (event) => {
-        if (isPaused) return;
-        if (event.key !== "Shift") {
-          onTotalKeystrokesChange((prev2) => prev2 + 1);
-        }
+        if (isPaused || isFrozen || event.key.length !== 1) return;
+        onTotalKeystrokesChange((prev2) => prev2 + 1);
         let updatedElements = [...elementsRef.current];
-        const scoreMultiplier = difficulties_default[difficulty].scoreMultiplier;
+        let matched = false;
         if (activeWordIndex !== null) {
           const activeElement = updatedElements[activeWordIndex];
           if (activeElement && typeof activeElement.char === "string") {
             const targetChar = activeElement.char[typedChars];
             if (targetChar && event.key === targetChar) {
+              matched = true;
               onCorrectKeystrokesChange((prev2) => prev2 + 1);
               if (typedChars === activeElement.char.length - 1) {
                 setActiveWordIndex(null);
                 setTypedChars(0);
-                triggerPopEffect(activeWordIndex);
-                const points = 5 * scoreMultiplier;
-                setLevelScore((prevScore) => prevScore + points);
+                completeTarget(activeElement, activeWordIndex, 5);
               } else {
                 setTypedChars(typedChars + 1);
               }
@@ -56715,11 +56822,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
               const targetChar = el.char[0];
               if (el.isPopping) continue;
               if (el.isVisible && targetChar && event.key === targetChar) {
+                matched = true;
                 onCorrectKeystrokesChange((prev2) => prev2 + 1);
                 if (el.char.length === 1) {
-                  triggerPopEffect(index);
-                  const points = 1 * scoreMultiplier;
-                  setLevelScore((prevScore) => prevScore + points);
+                  completeTarget(el, index, 1);
                 } else {
                   setActiveWordIndex(index);
                   setTypedChars(1);
@@ -56729,6 +56835,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             }
           }
         }
+        if (!matched) setCombo(0);
       };
       if (!isPaused) {
         window.addEventListener("keydown", handleKeyPress);
@@ -56736,23 +56843,23 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       return () => {
         window.removeEventListener("keydown", handleKeyPress);
       };
-    }, [activeWordIndex, typedChars, isPaused, fxVolume, isFxSoundOn]);
+    }, [activeWordIndex, combo, typedChars, isFrozen, isOverdrive, isPaused, fxVolume, isFxSoundOn]);
     (0, import_react11.useEffect)(() => {
       let interval;
-      if (!isPaused) {
+      if (!isPaused && !isFrozen) {
         interval = setInterval(() => {
           setElements((prev2) => [...prev2, getRandomElement()]);
-        }, spawnInterval);
+        }, spawnInterval * (isOverdrive ? 1.5 : 1));
       }
       return () => clearInterval(interval);
-    }, [isPaused, difficulty]);
+    }, [isPaused, isFrozen, isOverdrive, difficulty]);
     (0, import_react11.useEffect)(() => {
       const checkCollision = () => {
         const gameArea = document.querySelector(".gameArea");
         if (gameArea) {
           const gameAreaRect = gameArea.getBoundingClientRect();
           elements.forEach((el, index) => {
-            if (el.hasCollided || el.isPopping || !el.isVisible) return;
+            if (isFrozen || el.hasCollided || el.isPopping || !el.isVisible) return;
             const elementRef = document.querySelector(`[data-index="${index}"]`);
             if (elementRef) {
               const elementRect = elementRef.getBoundingClientRect();
@@ -56765,6 +56872,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
                 setActiveWordIndex(
                   (currentIndex) => currentIndex === index ? null : currentIndex
                 );
+                setCombo(0);
                 triggerShieldCollisionEffect();
                 setHealth((prevHealth) => Math.max(prevHealth - 5, 0));
                 triggerFizzleEffect(index);
@@ -56775,7 +56883,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       };
       const interval = setInterval(checkCollision, 100);
       return () => clearInterval(interval);
-    }, [elements, setHealth, isFxSoundOn, fxVolume]);
+    }, [elements, isFrozen, setHealth, isFxSoundOn, fxVolume]);
     (0, import_react11.useEffect)(() => {
       const determineNextChar = () => {
         if (activeWordIndex !== null) {
@@ -56789,7 +56897,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           }
         }
         for (const element of elements) {
-          if (element.isVisible && typeof element.char === "string" && !element.typed) {
+          if (element.isVisible && !element.hasCollided && !element.isPopping && typeof element.char === "string" && !element.typed) {
             setCurrentChar(element.char[0]);
             return;
           }
@@ -56799,7 +56907,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       determineNextChar();
     }, [elements, activeWordIndex, typedChars]);
     const levelImages = level.levelImages ?? [];
-    return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: "gameArea", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}`, children: [
       /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(ImageGallery_default, { srcs: levelImages }),
       elements.map(
         (element, index) => element.isVisible ? element.char.length === 1 ? /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(
@@ -56808,9 +56916,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             ref: (ref) => ref && ref.setAttribute("data-index", index.toString()),
             letter: element.char,
             style: { top: `${element.top}%` },
-            isPaused,
+            isPaused: isPaused || isFrozen,
             isVisible: element.isVisible,
-            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : ""}`
+            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""}`
           },
           index
         ) : /* @__PURE__ */ (0, import_jsx_runtime65.jsx)(
@@ -56819,11 +56927,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             ref: (ref) => ref && ref.setAttribute("data-index", index.toString()),
             word: element.char,
             style: { top: `${element.top}%` },
-            isPaused,
+            isPaused: isPaused || isFrozen,
             isActive: index === activeWordIndex,
+            powerUp: element.powerUp,
             typedChars,
             isVisible: element.isVisible,
-            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : ""}`
+            className: `scroll-speed-${scrollSpeed}${element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""}`
           },
           index
         ) : null
@@ -56837,6 +56946,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   var import_jsx_runtime66 = __toESM(require_jsx_runtime());
   var HealthAndScore = ({
     health,
+    combo,
+    isOverdrive,
+    powerUpMessage,
+    reactorCharge,
     score,
     time,
     totalTime
@@ -56848,7 +56961,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     ).padStart(2, "0")}`;
     return /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("div", { className: "healthAndScore fade-in", children: [
       /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("section", { className: "hudMetric lifeSupport", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "hudLabel", children: "Life support" }),
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "hudLabel", children: "Force field" }),
         /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("strong", { children: [
           health,
           "%"
@@ -56858,7 +56971,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           {
             className: "healthBarTrack",
             role: "progressbar",
-            "aria-label": "Life",
+            "aria-label": "Force field",
             "aria-valuemin": 0,
             "aria-valuemax": 100,
             "aria-valuenow": health,
@@ -56868,7 +56981,27 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("section", { className: "hudMetric scoreMetric", children: [
         /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "hudLabel", children: "Score" }),
-        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("strong", { children: score })
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("strong", { children: score }),
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: `comboReadout${combo >= 5 ? " comboReadout--hot" : ""}`, children: combo > 1 ? `${combo}\xD7 combo` : "Build your combo" }),
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(
+          "div",
+          {
+            className: `reactorTrack${isOverdrive ? " reactorTrack--overdrive" : ""}`,
+            role: "progressbar",
+            "aria-label": "Combo reactor",
+            "aria-valuemin": 0,
+            "aria-valuemax": 100,
+            "aria-valuenow": isOverdrive ? 100 : reactorCharge,
+            children: /* @__PURE__ */ (0, import_jsx_runtime66.jsx)(
+              "div",
+              {
+                className: "reactorCharge",
+                style: { width: `${isOverdrive ? 100 : reactorCharge}%` }
+              }
+            )
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "reactorLabel", children: isOverdrive ? "Overdrive \xB7 2\xD7 score" : "Combo reactor" })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("section", { className: "hudMetric timeMetric", children: [
         /* @__PURE__ */ (0, import_jsx_runtime66.jsxs)("div", { className: "timeRing", children: [
@@ -56889,7 +57022,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("strong", { children: formattedTime })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("span", { className: "hudLabel", children: "Time left" })
-      ] })
+      ] }),
+      powerUpMessage && /* @__PURE__ */ (0, import_jsx_runtime66.jsx)("div", { className: "powerUpMessage", role: "status", children: powerUpMessage })
     ] });
   };
   var HealthAndScore_default = HealthAndScore;
@@ -56913,6 +57047,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     levelName,
     levelScore,
     levelWon,
+    longestStreak,
+    missionGrade,
     newAllTimeBest,
     newHighScore,
     totalScore,
@@ -56928,6 +57064,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("p", { className: "score-card__eyebrow", children: levelWon ? "Mission complete" : "Mission interrupted" }),
         /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("h1", { children: levelWon ? "Sector secured" : "Force field collapsed" }),
         /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("p", { className: "score-card__level", children: levelName }),
+        /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { className: `score-card__grade score-card__grade--${missionGrade}`, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("span", { children: "Mission grade" }),
+          /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("strong", { children: missionGrade })
+        ] }),
         (newAllTimeBest || newHighScore) && /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { className: "score-card__awards", "aria-label": "New records", children: [
           newAllTimeBest && /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("span", { children: "\u2605 All-time best" }),
           newHighScore && /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("span", { children: "\u2726 New level record" })
@@ -56955,6 +57095,13 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
               " ",
               /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("small", { children: "WPM" })
             ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime68.jsx)("span", { children: "Longest combo" }),
+            /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("strong", { children: [
+              longestStreak,
+              "\xD7"
+            ] })
           ] })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime68.jsxs)("button", { className: "score-card__action", onClick: handleLevelSelection, children: [
@@ -56966,10 +57113,26 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
   };
   var ScoreCard_default = ScoreCard;
 
+  // app/javascript/key-quest/src/missionGrade.ts
+  var calculateMissionGrade = (accuracy, longestStreak, levelWon) => {
+    if (levelWon && accuracy >= 98 && longestStreak >= 12) return "S";
+    if (levelWon && accuracy >= 94 && longestStreak >= 8) return "A";
+    if (accuracy >= 88) return "B";
+    if (accuracy >= 75) return "C";
+    return "D";
+  };
+
   // app/javascript/key-quest/src/components/gameUI/GameUI.tsx
   var import_jsx_runtime69 = __toESM(require_jsx_runtime());
   var LEVEL_TIME = 60;
   var START_DELAY = 3e3;
+  var INITIAL_ARCADE_STATE = {
+    combo: 0,
+    isOverdrive: false,
+    longestStreak: 0,
+    powerUpMessage: "",
+    reactorCharge: 0
+  };
   var GameUI = ({
     isPaused,
     handlePause,
@@ -56994,6 +57157,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const [correctKeystrokes, setCorrectKeystrokes] = (0, import_react12.useState)(0);
     const [accuracy, setAccuracy] = (0, import_react12.useState)(0);
     const [wpm, setWpm] = (0, import_react12.useState)(0);
+    const [arcadeState, setArcadeState] = (0, import_react12.useState)(INITIAL_ARCADE_STATE);
+    const [missionGrade, setMissionGrade] = (0, import_react12.useState)("D");
     (0, import_react12.useEffect)(() => {
       const startDelay = setTimeout(() => {
         setIsLevelRunning(true);
@@ -57006,8 +57171,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         correctKeystrokes / 5 * (60 / timeElapsed)
       );
       setWpm(wordsPerMinute);
-      const accuracy2 = Math.round(correctKeystrokes / totalKeystrokes * 100);
+      const accuracy2 = totalKeystrokes ? Math.round(correctKeystrokes / totalKeystrokes * 100) : 0;
       setAccuracy(accuracy2);
+      setMissionGrade(
+        calculateMissionGrade(accuracy2, arcadeState.longestStreak, levelWon)
+      );
       let newScores = { ...gameScores };
       const currentLevelScore = calculateTotalLevelScore(
         wordsPerMinute,
@@ -57022,12 +57190,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         const previousLevelScore = gameScores?.levels[selectedLevel];
         if ((previousLevelScore?.topScore ?? 0) < currentLevelScore) {
           setNewHighScore(true);
-          const accuracy3 = Math.round(
-            correctKeystrokes / totalKeystrokes * 100
-          );
           newScores.levels[selectedLevel] = {
             topScore: currentLevelScore,
-            accuracy: accuracy3,
+            accuracy: accuracy2,
             wpm: wordsPerMinute,
             difficulty: gameSettings.difficulty
           };
@@ -57105,6 +57270,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         levelName: levels_default[selectedLevel].name,
         levelScore: totalLevelScore,
         levelWon,
+        longestStreak: arcadeState.longestStreak,
+        missionGrade,
         newHighScore,
         newAllTimeBest: newAllTimeBestScore,
         totalScore: totalGameScore ?? 0,
@@ -57115,6 +57282,10 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         HealthAndScore_default,
         {
           health,
+          combo: arcadeState.combo,
+          isOverdrive: arcadeState.isOverdrive,
+          powerUpMessage: arcadeState.powerUpMessage,
+          reactorCharge: arcadeState.reactorCharge,
           score: levelScore,
           time: timer,
           totalTime: LEVEL_TIME
@@ -57131,6 +57302,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
             setLevelScore,
             onTotalKeystrokesChange: setTotalKeystrokes,
             onCorrectKeystrokesChange: setCorrectKeystrokes,
+            onArcadeStateChange: setArcadeState,
             selectedLevel
           }
         )
@@ -87414,8 +87586,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         children: [
           currentPhase === 3 /* GameUI */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(import_Menu4.default, { onClick: handlePause, id: "menu-icon" }),
           isGameStarted && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(Audio_default, {}),
-          isPaused && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("div", { className: "show-pause-menu" }),
-          isPaused && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(PauseMenu_default, { handlePause }),
+          isPaused && /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("div", { className: "show-pause-menu", children: /* @__PURE__ */ (0, import_jsx_runtime253.jsx)(PauseMenu_default, { handlePause }) }),
           currentPhase === 0 /* StartScreen */ && /* @__PURE__ */ (0, import_jsx_runtime253.jsxs)("main", { className: "start-screen fade-in", children: [
             /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("p", { className: "screen-eyebrow", children: "Deep-space typing adventure" }),
             /* @__PURE__ */ (0, import_jsx_runtime253.jsx)("img", { src: logo_default, className: "logo bob", alt: "Key Quest" }),

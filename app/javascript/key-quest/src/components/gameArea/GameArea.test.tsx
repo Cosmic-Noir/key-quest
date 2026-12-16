@@ -45,6 +45,7 @@ test("releases an active word when it collides so another word can be selected",
       setLevelScore={jest.fn()}
       onTotalKeystrokesChange={jest.fn()}
       onCorrectKeystrokesChange={jest.fn()}
+      onArcadeStateChange={jest.fn()}
       selectedLevel={0}
     />
   );
@@ -65,4 +66,125 @@ test("releases an active word when it collides so another word can be selected",
   expect(document.querySelector(".word")).toHaveTextContent("Report");
   fireEvent.keyDown(window, { key: "R" });
   expect(document.querySelector(".word")).toHaveClass("active");
+});
+
+test("marks the fifth story word as SHIELD and restores capped force field health", () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const left = this.classList.contains("gameArea") ? 0 : 100;
+    return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
+  });
+  const setHealth = jest.fn();
+
+  render(
+    <GameArea
+      isPaused={false}
+      setHealth={setHealth}
+      setLevelScore={jest.fn()}
+      onTotalKeystrokesChange={jest.fn()}
+      onCorrectKeystrokesChange={jest.fn()}
+      onArcadeStateChange={jest.fn()}
+      selectedLevel={0}
+    />
+  );
+
+  act(() => jest.advanceTimersByTime(5000));
+  const words = document.querySelectorAll(".word");
+  expect(words).toHaveLength(5);
+  expect(words[4]).toHaveClass("power-up--shield");
+  expect(words[4].querySelector(".word__power-up")).toHaveTextContent("SHIELD +10");
+
+  "Gloves".split("").forEach((key) => fireEvent.keyDown(window, { key }));
+
+  expect(setHealth).toHaveBeenCalledTimes(1);
+  const restoreHealth = setHealth.mock.calls[0][0];
+  expect(restoreHealth(80)).toBe(90);
+  expect(restoreHealth(95)).toBe(100);
+});
+
+test("cycles FREEZE and PULSE power-ups and safely clears an active target", () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const left = this.classList.contains("gameArea") ? 0 : 100;
+    return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
+  });
+  const onArcadeStateChange = jest.fn();
+
+  render(
+    <GameArea
+      isPaused={false}
+      setHealth={jest.fn()}
+      setLevelScore={jest.fn()}
+      onTotalKeystrokesChange={jest.fn()}
+      onCorrectKeystrokesChange={jest.fn()}
+      onArcadeStateChange={onArcadeStateChange}
+      selectedLevel={0}
+    />
+  );
+
+  act(() => jest.advanceTimersByTime(15000));
+  const words = document.querySelectorAll(".word");
+  expect(words[9]).toHaveClass("power-up--freeze");
+  expect(words[9].querySelector(".word__power-up")).toHaveTextContent("FREEZE");
+  expect(words[14]).toHaveClass("power-up--pulse");
+  expect(words[14].querySelector(".word__power-up")).toHaveTextContent("PULSE");
+
+  [
+    "Cadet", "Report", "Locker", "Helmet", "Gloves",
+    "Console", "Systems", "Online", "Radar", "Calibrate",
+  ].forEach((word) => word.split("").forEach((key) => fireEvent.keyDown(window, { key })));
+
+  expect(document.querySelector(".gameArea")).toHaveClass("frozen");
+  act(() => jest.advanceTimersByTime(4000));
+
+  ["Keyboard", "Practice", "Targets", "Approach"].forEach((word) =>
+    word.split("").forEach((key) => fireEvent.keyDown(window, { key }))
+  );
+  fireEvent.keyDown(window, { key: "E" });
+  expect(words[14]).toHaveClass("active");
+  "ngines".split("").forEach((key) => fireEvent.keyDown(window, { key }));
+
+  expect(document.querySelectorAll(".word.pop").length).toBeGreaterThan(0);
+  expect(document.querySelector(".word.active")).not.toBeInTheDocument();
+  expect(onArcadeStateChange).toHaveBeenCalledWith(
+    expect.objectContaining({ combo: 15, longestStreak: 15 })
+  );
+  expect(onArcadeStateChange).toHaveBeenCalledWith(
+    expect.objectContaining({ isOverdrive: true })
+  );
+});
+
+test("breaks the combo on an incorrect printable key", () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const left = this.classList.contains("gameArea") ? 0 : 100;
+    return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
+  });
+  const onArcadeStateChange = jest.fn();
+
+  render(
+    <GameArea
+      isPaused={false}
+      setHealth={jest.fn()}
+      setLevelScore={jest.fn()}
+      onTotalKeystrokesChange={jest.fn()}
+      onCorrectKeystrokesChange={jest.fn()}
+      onArcadeStateChange={onArcadeStateChange}
+      selectedLevel={0}
+    />
+  );
+
+  act(() => jest.advanceTimersByTime(1000));
+  "Cadet".split("").forEach((key) => fireEvent.keyDown(window, { key }));
+  expect(onArcadeStateChange).toHaveBeenCalledWith(
+    expect.objectContaining({ combo: 1, longestStreak: 1 })
+  );
+
+  fireEvent.keyDown(window, { key: "x" });
+  expect(onArcadeStateChange).toHaveBeenCalledWith(
+    expect.objectContaining({ combo: 0, longestStreak: 1 })
+  );
 });

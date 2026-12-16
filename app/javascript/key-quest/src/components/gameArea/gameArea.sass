@@ -18,5 +18,16 @@
   filter: blur(10px)
   background: var(--after-background, blue)
 
+.gameArea.overdrive::before
+  background: #ffe36e
+  box-shadow: 0 0 24px #ffe36e
+
+.gameArea.overdrive .word, .gameArea.overdrive > .letter
+  animation-duration: 14s
+
+.gameArea.frozen::before
+  background: #80dfff
+  box-shadow: 0 0 26px #80dfff
+
 .collision.gameArea::before
   background: red !important

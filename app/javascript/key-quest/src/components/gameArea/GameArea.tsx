@@ -13,13 +13,31 @@ import DIFFICULTIES from "difficulties";
 
 interface GameElement {
   char: string;
+  powerUp?: PowerUp;
   top: number;
   typed: boolean; //Indicating if the element has been typed
   isPaused: boolean;
   isVisible: boolean;
   isPopping?: boolean;
+  isFizzing?: boolean;
   hasCollided?: boolean;
 }
+
+type PowerUp = "shield" | "freeze" | "pulse";
+
+export interface ArcadeState {
+  combo: number;
+  isOverdrive: boolean;
+  longestStreak: number;
+  powerUpMessage: string;
+  reactorCharge: number;
+}
+
+const FREEZE_DURATION = 4000;
+const OVERDRIVE_DURATION = 6000;
+const POWER_UP_INTERVAL = 5;
+const POWER_UPS: PowerUp[] = ["shield", "freeze", "pulse"];
+const SHIELD_BOOST_AMOUNT = 10;
 
 interface GameAreaProps {
   isPaused: boolean;
@@ -27,6 +45,7 @@ interface GameAreaProps {
   setLevelScore: React.Dispatch<React.SetStateAction<number>>;
   onTotalKeystrokesChange: React.Dispatch<React.SetStateAction<number>>;
   onCorrectKeystrokesChange: React.Dispatch<React.SetStateAction<number>>;
+  onArcadeStateChange: (state: ArcadeState) => void;
   selectedLevel: number;
 }
 
@@ -36,6 +55,7 @@ const GameArea: React.FC<GameAreaProps> = ({
   setLevelScore,
   onTotalKeystrokesChange,
   onCorrectKeystrokesChange,
+  onArcadeStateChange,
   selectedLevel,
 }) => {
   const { gameSettings } = useGameSettings();
@@ -49,6 +69,12 @@ const GameArea: React.FC<GameAreaProps> = ({
   const [activeWordIndex, setActiveWordIndex] = useState<number | null>(null);
   const [typedChars, setTypedChars] = useState<number>(0);
   const [currentChar, setCurrentChar] = useState<string>("");
+  const [combo, setCombo] = useState(0);
+  const [isFrozen, setIsFrozen] = useState(false);
+  const [isOverdrive, setIsOverdrive] = useState(false);
+  const [longestStreak, setLongestStreak] = useState(0);
+  const [powerUpMessage, setPowerUpMessage] = useState("");
+  const [reactorCharge, setReactorCharge] = useState(0);
 
   const level = levels[selectedLevel];
   const words = level.words[difficulty as Difficulty];
@@ -69,11 +95,45 @@ const GameArea: React.FC<GameAreaProps> = ({
     if (activeWordIndex === null) setTypedChars(0);
   }, [activeWordIndex]);
 
+  useEffect(() => {
+    onArcadeStateChange({
+      combo,
+      isOverdrive,
+      longestStreak,
+      powerUpMessage,
+      reactorCharge,
+    });
+  }, [combo, isOverdrive, longestStreak, powerUpMessage, reactorCharge]);
+
+  useEffect(() => {
+    if (!isOverdrive) return;
+    const timeout = setTimeout(() => setIsOverdrive(false), OVERDRIVE_DURATION);
+    return () => clearTimeout(timeout);
+  }, [isOverdrive]);
+
+  useEffect(() => {
+    if (reactorCharge < 100 || isOverdrive) return;
+    setReactorCharge(0);
+    setIsOverdrive(true);
+    setPowerUpMessage("OVERDRIVE · 2× SCORE");
+  }, [reactorCharge, isOverdrive]);
+
+  useEffect(() => {
+    if (!powerUpMessage) return;
+    const timeout = setTimeout(() => setPowerUpMessage(""), 2400);
+    return () => clearTimeout(timeout);
+  }, [powerUpMessage]);
+
   const getRandomElement = () => {
     const isWord = Math.random() > 0.5 && wordIndexRef.current < words.length;
     let char: string;
+    let powerUp: PowerUp | undefined;
 
     if (isWord) {
+      if ((wordIndexRef.current + 1) % POWER_UP_INTERVAL === 0) {
+        const rewardIndex = (wordIndexRef.current + 1) / POWER_UP_INTERVAL - 1;
+        powerUp = POWER_UPS[rewardIndex % POWER_UPS.length];
+      }
       char = words[wordIndexRef.current];
       wordIndexRef.current += 1;
     } else {
@@ -88,6 +148,7 @@ const GameArea: React.FC<GameAreaProps> = ({
 
     return {
       char,
+      powerUp,
       top,
       typed: false,
       isPaused: false,
@@ -112,40 +173,89 @@ const GameArea: React.FC<GameAreaProps> = ({
           index === elementIndex
             ? { ...el, isVisible: false, isPopping: false, typed: false }
             : el
-        )
+          )
+      );
+      setActiveWordIndex((currentIndex) =>
+        currentIndex === elementIndex ? null : currentIndex
       );
     }, popDuration);
+  };
+
+  const triggerPulseEffect = () => {
+    setActiveWordIndex(null);
+    setElements((prevElements) =>
+      prevElements.map((element) =>
+        element.isVisible && !element.hasCollided
+          ? { ...element, isPopping: true }
+          : element
+      )
+    );
+    setTimeout(() => {
+      setElements((prevElements) =>
+        prevElements.map((element) =>
+          element.isPopping
+            ? { ...element, isVisible: false, isPopping: false, typed: false }
+            : element
+        )
+      );
+      setActiveWordIndex(null);
+    }, 500);
   };
 
   // Function to handle Fizzle effect and removal
   const triggerFizzleEffect = (elementIndex: number) => {
     const fizzleDuration = 500;
 
-    // Get the element to apply the effect
-    const elementToFizz = document.querySelector(
-      `[data-index="${elementIndex}"]`
+    if (isFxSoundOn) fizzleSound(fxVolume);
+    setElements((prevElements) =>
+      prevElements.map((element, index) =>
+        index === elementIndex ? { ...element, isFizzing: true } : element
+      )
     );
+    setTimeout(() => {
+      setElements((prevElements) =>
+        prevElements.map((element, index) =>
+          index === elementIndex
+            ? { ...element, isVisible: false, isFizzing: false, typed: false }
+            : element
+        )
+      );
+      setActiveWordIndex((currentIndex) =>
+        currentIndex === elementIndex ? null : currentIndex
+      );
+    }, fizzleDuration);
+  };
 
-    if (elementToFizz) {
-      elementToFizz.classList.add("fizzle");
+  const completeTarget = (element: GameElement, elementIndex: number, basePoints: number) => {
+    const nextCombo = combo + 1;
+    const comboMultiplier = 1 + Math.min(Math.floor(nextCombo / 5), 3) * 0.25;
+    const overdriveMultiplier = isOverdrive ? 2 : 1;
+    const scoreMultiplier = DIFFICULTIES[difficulty].scoreMultiplier;
+    const points = Math.round(basePoints * scoreMultiplier * comboMultiplier * overdriveMultiplier);
 
-      if (isFxSoundOn) fizzleSound(fxVolume);
+    setCombo(nextCombo);
+    setLongestStreak((current) => Math.max(current, nextCombo));
+    setLevelScore((current) => current + points);
+    setReactorCharge((current) => {
+      if (isOverdrive) return current;
+      return Math.min(100, current + Math.min(30, 8 + element.char.length * 2));
+    });
 
-      // Remove the class and hide the element after the effect duration
-      setTimeout(() => {
-        elementToFizz.classList.remove("fizzle");
-        // Update state to hide the element
-        setElements((prevElements) =>
-          prevElements.map((el, index) =>
-            index === elementIndex
-              ? { ...el, isVisible: false, typed: false }
-              : el
-          )
-        );
-        setActiveWordIndex((currentIndex) =>
-          currentIndex === elementIndex ? null : currentIndex
-        );
-      }, fizzleDuration);
+    if (element.powerUp === "shield") {
+      setHealth((current) => Math.min(current + SHIELD_BOOST_AMOUNT, 100));
+      setPowerUpMessage("SHIELD · FIELD +10");
+      triggerPopEffect(elementIndex);
+    } else if (element.powerUp === "freeze") {
+      setIsFrozen(true);
+      setPowerUpMessage("FREEZE · THREATS FROZEN");
+      setTimeout(() => setIsFrozen(false), FREEZE_DURATION);
+      triggerPopEffect(elementIndex);
+    } else if (element.powerUp === "pulse") {
+      setPowerUpMessage("PULSE · SECTOR CLEARED");
+      if (isFxSoundOn) dingSound(fxVolume);
+      triggerPulseEffect();
+    } else {
+      triggerPopEffect(elementIndex);
     }
   };
 
@@ -172,14 +282,12 @@ const GameArea: React.FC<GameAreaProps> = ({
 
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
-      if (isPaused) return;
+      if (isPaused || isFrozen || event.key.length !== 1) return;
 
-      if (event.key !== "Shift") {
-        onTotalKeystrokesChange((prev) => prev + 1);
-      }
+      onTotalKeystrokesChange((prev) => prev + 1);
 
       let updatedElements = [...elementsRef.current];
-      const scoreMultiplier = DIFFICULTIES[difficulty].scoreMultiplier;
+      let matched = false;
 
       // If there is currently an active word being typed:
       if (activeWordIndex !== null) {
@@ -189,14 +297,13 @@ const GameArea: React.FC<GameAreaProps> = ({
           const targetChar = activeElement.char[typedChars];
 
           if (targetChar && event.key === targetChar) {
+            matched = true;
             onCorrectKeystrokesChange((prev) => prev + 1);
             if (typedChars === activeElement.char.length - 1) {
               // Word completed
               setActiveWordIndex(null);
               setTypedChars(0);
-              triggerPopEffect(activeWordIndex);
-              const points = 5 * scoreMultiplier;
-              setLevelScore((prevScore) => prevScore + points);
+              completeTarget(activeElement, activeWordIndex, 5);
             } else {
               // Continue typing the word
               setTypedChars(typedChars + 1);
@@ -214,12 +321,11 @@ const GameArea: React.FC<GameAreaProps> = ({
             if (el.isPopping) continue;
 
             if (el.isVisible && targetChar && event.key === targetChar) {
+              matched = true;
               onCorrectKeystrokesChange((prev) => prev + 1);
               if (el.char.length === 1) {
                 // Single letter, pop effect and increase score
-                triggerPopEffect(index);
-                const points = 1 * scoreMultiplier;
-                setLevelScore((prevScore) => prevScore + points);
+                completeTarget(el, index, 1);
               } else {
                 // Start typing a word
                 setActiveWordIndex(index);
@@ -232,6 +338,8 @@ const GameArea: React.FC<GameAreaProps> = ({
         }
       }
 
+      if (!matched) setCombo(0);
+
     };
 
     if (!isPaused) {
@@ -241,19 +349,19 @@ const GameArea: React.FC<GameAreaProps> = ({
     return () => {
       window.removeEventListener("keydown", handleKeyPress);
     };
-  }, [activeWordIndex, typedChars, isPaused, fxVolume, isFxSoundOn]);
+  }, [activeWordIndex, combo, typedChars, isFrozen, isOverdrive, isPaused, fxVolume, isFxSoundOn]);
 
   useEffect(() => {
     let interval: any;
 
-    if (!isPaused) {
+    if (!isPaused && !isFrozen) {
       interval = setInterval(() => {
         setElements((prev) => [...prev, getRandomElement()]);
-      }, spawnInterval);
+      }, spawnInterval * (isOverdrive ? 1.5 : 1));
     }
 
     return () => clearInterval(interval);
-  }, [isPaused, difficulty]);
+  }, [isPaused, isFrozen, isOverdrive, difficulty]);
 
   useEffect(() => {
     const checkCollision = () => {
@@ -263,7 +371,7 @@ const GameArea: React.FC<GameAreaProps> = ({
         const gameAreaRect = gameArea.getBoundingClientRect();
         // Iterate over each game element to check for collision
         elements.forEach((el, index) => {
-          if (el.hasCollided || el.isPopping || !el.isVisible) return;
+          if (isFrozen || el.hasCollided || el.isPopping || !el.isVisible) return;
 
           const elementRef = document.querySelector(`[data-index="${index}"]`);
 
@@ -285,6 +393,7 @@ const GameArea: React.FC<GameAreaProps> = ({
               );
 
               // Handle the collision:
+              setCombo(0);
               triggerShieldCollisionEffect();
               // Deduct health
               setHealth((prevHealth) => Math.max(prevHealth - 5, 0));
@@ -299,7 +408,7 @@ const GameArea: React.FC<GameAreaProps> = ({
     // Set an interval to repeatedly check for collisions
     const interval = setInterval(checkCollision, 100);
     return () => clearInterval(interval);
-  }, [elements, setHealth, isFxSoundOn, fxVolume]);
+  }, [elements, isFrozen, setHealth, isFxSoundOn, fxVolume]);
 
   useEffect(() => {
     const determineNextChar = () => {
@@ -321,6 +430,8 @@ const GameArea: React.FC<GameAreaProps> = ({
       for (const element of elements) {
         if (
           element.isVisible &&
+          !element.hasCollided &&
+          !element.isPopping &&
           typeof element.char === "string" &&
           !element.typed
         ) {
@@ -339,7 +450,7 @@ const GameArea: React.FC<GameAreaProps> = ({
   const levelImages = level.levelImages ?? [];
 
   return (
-    <div className="gameArea">
+    <div className={`gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}`}>
       {<ImageGallery srcs={levelImages} />}
       {elements.map((element, index) =>
         element.isVisible ? (
@@ -351,10 +462,10 @@ const GameArea: React.FC<GameAreaProps> = ({
               }
               letter={element.char}
               style={{ top: `${element.top}%` }}
-              isPaused={isPaused}
+              isPaused={isPaused || isFrozen}
               isVisible={element.isVisible}
               className={`scroll-speed-${scrollSpeed}${
-                element.isPopping ? " pop" : ""
+                element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""
               }`}
             />
           ) : (
@@ -365,12 +476,13 @@ const GameArea: React.FC<GameAreaProps> = ({
               }
               word={element.char}
               style={{ top: `${element.top}%` }}
-              isPaused={isPaused}
+              isPaused={isPaused || isFrozen}
               isActive={index === activeWordIndex}
+              powerUp={element.powerUp}
               typedChars={typedChars}
               isVisible={element.isVisible}
               className={`scroll-speed-${scrollSpeed}${
-                element.isPopping ? " pop" : ""
+                element.isPopping ? " pop" : element.isFizzing ? " fizzle" : ""
               }`}
             />
           )

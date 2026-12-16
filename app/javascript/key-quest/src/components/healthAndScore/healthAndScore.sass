@@ -48,6 +48,80 @@
     font-size: clamp(1.75rem, 3.2vw, 2.75rem)
     line-height: 1
 
+.comboReadout
+  min-height: .8rem
+  color: #8ed8f1
+  font-size: .55rem
+  font-weight: 800
+  letter-spacing: .12em
+  text-transform: uppercase
+
+.comboReadout--hot
+  color: #ffe36e
+  text-shadow: 0 0 10px rgba(255, 227, 110, .72)
+
+.reactorTrack
+  width: clamp(100px, 15vw, 180px)
+  height: 5px
+  overflow: hidden
+  border: 1px solid rgba(97, 216, 255, .35)
+  border-radius: 999px
+  background: rgba(3, 25, 48, .82)
+
+.reactorCharge
+  height: 100%
+  border-radius: inherit
+  background: linear-gradient(90deg, #61d8ff, #a785ff, #ff77f4)
+  box-shadow: 0 0 12px rgba(167, 133, 255, .7)
+  transition: width .2s ease
+
+.reactorTrack--overdrive
+  border-color: #ffe36e
+  .reactorCharge
+    background: linear-gradient(90deg, #ff9e52, #ffe36e, #fff8ce)
+    box-shadow: 0 0 16px #ffe36e
+    animation: reactor-pulse .7s ease-in-out infinite alternate
+
+.reactorLabel
+  color: #6fb6cf
+  font-size: .45rem
+  font-weight: 700
+  letter-spacing: .13em
+  text-transform: uppercase
+
+.powerUpMessage
+  position: absolute
+  top: 76px
+  left: 50%
+  transform: translateX(-50%)
+  padding: 7px 12px
+  border: 1px solid rgba(167, 133, 255, .58)
+  border-radius: 999px
+  color: #fff
+  background: rgba(11, 24, 58, .88)
+  box-shadow: 0 0 20px rgba(167, 133, 255, .34)
+  font-size: .58rem
+  font-weight: 800
+  letter-spacing: .14em
+  text-transform: uppercase
+  white-space: nowrap
+  animation: power-up-arrive 2.4s ease both
+
+@keyframes reactor-pulse
+  to
+    filter: brightness(1.35)
+
+@keyframes power-up-arrive
+  0%
+    opacity: 0
+    transform: translate(-50%, -8px) scale(.9)
+  12%, 82%
+    opacity: 1
+    transform: translate(-50%, 0) scale(1)
+  100%
+    opacity: 0
+    transform: translate(-50%, -5px) scale(.96)
+
 .timeMetric
   justify-self: end
   align-items: center
@@ -84,6 +158,9 @@
   .healthAndScore
     top: 6px
     height: 62px
+
+  .powerUpMessage
+    top: 64px
 
   .timeRing
     width: 48px

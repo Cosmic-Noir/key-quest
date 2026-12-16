@@ -1,6 +1,72 @@
 .word
   display: flex
 
+.word__power-up
+  position: absolute
+  left: 0
+  bottom: calc(100% + .45rem)
+  padding: .24rem .42rem
+  border: 1px solid rgba(98, 246, 198, .8)
+  border-radius: 999px
+  color: #b9ffe9
+  background: rgba(3, 54, 57, .9)
+  box-shadow: 0 0 14px rgba(98, 246, 198, .45)
+  font-size: .55rem
+  line-height: 1
+  letter-spacing: .12em
+  text-shadow: none
+  white-space: nowrap
+
+.word.power-up--shield
+  .isInWord
+    color: #e7fff7
+    text-shadow: 0 0 5px #29cfa0, 0 0 12px rgba(98, 246, 198, .75), 0 0 22px rgba(98, 246, 198, .45)
+
+  &.active
+    border-color: #62f6c6
+    box-shadow: 0 0 0 3px rgba(98, 246, 198, .14), 0 0 18px rgba(98, 246, 198, .48)
+
+    .isInWord
+      color: #e7fff7
+      text-shadow: 0 0 6px rgba(98, 246, 198, .8)
+
+  &.pop
+    .isInWord
+      text-shadow: 0 0 5px #29cfa0, 0 0 12px #62f6c6, 0 0 24px #b9ffe9
+
+    .word__power-up
+      opacity: 0
+
+.word.power-up--freeze
+  .isInWord
+    color: #e6f7ff
+    text-shadow: 0 0 5px #80dfff, 0 0 14px rgba(128, 223, 255, .8), 0 0 24px rgba(128, 223, 255, .5)
+
+  .word__power-up
+    border-color: rgba(128, 223, 255, .85)
+    color: #e6f7ff
+    background: rgba(3, 47, 76, .92)
+    box-shadow: 0 0 14px rgba(128, 223, 255, .5)
+
+  &.active
+    border-color: #80dfff
+    box-shadow: 0 0 0 3px rgba(128, 223, 255, .14), 0 0 18px rgba(128, 223, 255, .5)
+
+.word.power-up--pulse
+  .isInWord
+    color: #fff1ff
+    text-shadow: 0 0 5px #ff77f4, 0 0 14px rgba(255, 119, 244, .82), 0 0 24px rgba(255, 119, 244, .5)
+
+  .word__power-up
+    border-color: rgba(255, 119, 244, .85)
+    color: #fff1ff
+    background: rgba(68, 8, 73, .92)
+    box-shadow: 0 0 14px rgba(255, 119, 244, .5)
+
+  &.active
+    border-color: #ff77f4
+    box-shadow: 0 0 0 3px rgba(255, 119, 244, .14), 0 0 18px rgba(255, 119, 244, .5)
+
 .word.active
   padding: .12em .28em
   border: 1px solid rgba(97, 216, 255, .9)
