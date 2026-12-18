@@ -189,6 +189,65 @@ test("training word carrier keeps its size and image when typing begins", async 
   expect(after.background).toBe("rgba(0, 0, 0, 0)");
 });
 
+for (const levelName of [
+  "Interstellar Symbol Decryption",
+  "Galactic Core",
+]) {
+  test(`${levelName} long word carrier starts wide and stays stable when activated`, async ({ page }) => {
+    await seedPlayer(page, {
+      highestLevelUnlocked: 4,
+      difficulty: "hard",
+      spawnInterval: 100_000,
+    });
+    await page.addInitScript(() => {
+      Math.random = () => 0.99;
+    });
+    await page.goto("/");
+
+    await page.getByRole("button", { name: /begin mission/i }).click();
+    await page.getByRole("button", { name: /next/i }).click();
+    await page.getByText(levelName, { exact: true }).click();
+    await page.getByRole("button", { name: /start level/i }).click();
+
+    const target = page.locator(".word").first();
+    await target.waitFor({ state: "attached", timeout: 10_000 });
+    await page.waitForFunction(() => {
+      const target = document.querySelector(".word");
+      const area = document.querySelector(".gameArea");
+      if (!target || !area) return false;
+      const targetBox = target.getBoundingClientRect();
+      const areaBox = area.getBoundingClientRect();
+      return targetBox.left >= areaBox.left && targetBox.right <= areaBox.right;
+    });
+    await page.addStyleTag({
+      content: ".word, .letter { animation-play-state: paused !important; }",
+    });
+
+    const measure = () =>
+      target.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          bodyWidth: Number.parseFloat(
+            getComputedStyle(element, "::after").width
+          ),
+          paddingLeft: Number.parseFloat(style.paddingLeft),
+          width: box.width,
+        };
+      });
+    const before = await measure();
+    const firstLetter = await target.locator(".isInWord").first().textContent();
+    await page.keyboard.press(firstLetter!);
+    await expect(target).toHaveClass(/active/);
+    const after = await measure();
+
+    expect(before.paddingLeft).toBeGreaterThanOrEqual(50);
+    expect(before.bodyWidth).toBeCloseTo(before.width, 1);
+    expect(after.width).toBeCloseTo(before.width, 5);
+    expect(after.bodyWidth).toBeCloseTo(before.bodyWidth, 1);
+  });
+}
+
 for (const level of [
   { name: "Training Station", theme: "training", asset: "trainingTarget" },
   { name: "Nebula of Numbers", theme: "nebula", asset: "nebulaTarget" },

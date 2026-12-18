@@ -2505,10 +2505,14 @@ li.hg-candidate-box-list-item:active {
   place-items: center;
   padding: 0.35em;
 }
-.mission-theme--training .word:not(.pop),
-.mission-theme--nebula .word:not(.pop),
-.mission-theme--cipher .word:not(.pop),
-.mission-theme--core .word:not(.pop) {
+.mission-theme--training .word:not(.active):not(.pop),
+.mission-theme--training .word.active:not(.pop),
+.mission-theme--nebula .word:not(.active):not(.pop),
+.mission-theme--nebula .word.active:not(.pop),
+.mission-theme--cipher .word:not(.active):not(.pop),
+.mission-theme--cipher .word.active:not(.pop),
+.mission-theme--core .word:not(.active):not(.pop),
+.mission-theme--core .word.active:not(.pop) {
   min-width: 7em;
   min-height: 2.35em;
   align-items: center;
