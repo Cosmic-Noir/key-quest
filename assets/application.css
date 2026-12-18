@@ -1,3 +1,5 @@
+@charset "UTF-8";
+
 /* app/javascript/key-quest/src/components/advancedSettings/advancedSettings.sass */
 .advanced-settings {
   text-align: left;
@@ -310,15 +312,23 @@
 .image-gallery-container {
   position: absolute;
   inset: 0;
+  z-index: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 .image-gallery-image {
   position: absolute;
+  height: auto;
+  max-width: 24%;
+  max-height: 38%;
+  object-fit: contain;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 18px rgb(var(--level-accent, 97 216 255)/0.24));
 }
 .image-0 {
-  width: 125px;
-  top: -130px;
-  left: -140px;
+  width: clamp(56px, min(8vw, 18dvh), 125px);
+  top: clamp(28px, 6%, 48px);
+  left: clamp(14px, 3vw, 56px);
   --rotation-angle: 0;
   animation: rotated-bobbing 4.5s infinite;
   transform-origin: center;
@@ -336,9 +346,9 @@
   }
 }
 .image-1 {
-  height: 200px;
-  top: -100px;
-  right: -10px;
+  width: clamp(86px, min(12vw, 24dvh), 200px);
+  top: clamp(24px, 5%, 44px);
+  right: clamp(14px, 3vw, 56px);
   --rotation-angle: 0;
   animation: rotated-bobbing 4.5s infinite;
   transform-origin: center;
@@ -356,8 +366,9 @@
   }
 }
 .image-2 {
-  height: 100px;
-  top: -150px;
+  width: clamp(52px, min(7vw, 16dvh), 110px);
+  top: 42%;
+  right: clamp(100px, 18vw, 360px);
   --rotation-angle: 50deg;
   animation: rotated-bobbing 4s infinite;
   transform-origin: center;
@@ -375,9 +386,9 @@
   }
 }
 .image-3 {
-  height: 300px;
-  bottom: -70%;
-  right: 0;
+  width: clamp(100px, min(16vw, 28dvh), 240px);
+  right: clamp(18px, 5vw, 96px);
+  bottom: clamp(24px, 6%, 56px);
   --rotation-angle: 2deg;
   animation: rotated-bobbing 3.5s infinite;
   transform-origin: center;
@@ -395,9 +406,9 @@
   }
 }
 .image-4 {
-  height: 300px;
-  bottom: -75%;
-  left: -250px;
+  width: clamp(80px, min(12vw, 22dvh), 180px);
+  bottom: clamp(28px, 8%, 70px);
+  left: clamp(90px, 16vw, 320px);
   --rotation-angle: 180deg;
   animation: rotated-bobbing 2s infinite;
   transform-origin: center;
@@ -415,9 +426,27 @@
   }
 }
 .image-5 {
-  height: 300px;
-  top: -150px;
-  right: -140px;
+  width: clamp(86px, min(14vw, 24dvh), 210px);
+  top: 32%;
+  right: clamp(18px, 8vw, 150px);
+}
+@media (max-width: 680px) {
+  .image-gallery-image {
+    max-width: 28%;
+    max-height: 30%;
+    opacity: 0.58;
+  }
+  .image-2 {
+    right: 28%;
+  }
+  .image-4 {
+    left: 20%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .image-gallery-image {
+    animation: none;
+  }
 }
 
 /* node_modules/react-simple-keyboard/build/css/index.css */
@@ -598,7 +627,8 @@ li.hg-candidate-box-list-item:active {
   width: 90%;
   left: 5%;
   bottom: 20px;
-  background-color: #10a0df;
+  background-color: rgb(var(--level-keyboard, 16 160 223)/0.9);
+  box-shadow: 0 0 34px rgb(var(--level-accent, 97 216 255)/0.2);
   opacity: 0.9;
 }
 .react-simple-keyboard .highlight {
@@ -629,9 +659,11 @@ li.hg-candidate-box-list-item:active {
 @keyframes scrollHorizontal {
   from {
     right: 0;
+    translate: 100% 0;
   }
   to {
     right: 100%;
+    translate: 100% 0;
   }
 }
 .scroll-speed-12 {
@@ -901,9 +933,11 @@ li.hg-candidate-box-list-item:active {
 @keyframes scrollHorizontal {
   from {
     right: 0;
+    translate: 100% 0;
   }
   to {
     right: 100%;
+    translate: 100% 0;
   }
 }
 .word {
@@ -1023,7 +1057,16 @@ li.hg-candidate-box-list-item:active {
   height: 100%;
   z-index: -1;
   filter: blur(10px);
-  background: var(--after-background, blue);
+  background: var(--force-field-color, blue);
+  box-shadow: 0 0 20px var(--force-field-glow, rgba(65, 177, 223, 0.48));
+}
+.gameArea.collision-damage {
+  --force-field-color: #ff3f52;
+  --force-field-glow: rgba(255, 63, 82, .95);
+}
+.gameArea.collision-absorbed {
+  --force-field-color: #62f6c6;
+  --force-field-glow: rgba(98, 246, 198, .9);
 }
 .gameArea.overdrive::before {
   background: #ffe36e;
@@ -1151,6 +1194,34 @@ li.hg-candidate-box-list-item:active {
     opacity: 0.25;
   }
 }
+.pulse-laser {
+  position: absolute;
+  z-index: 5;
+  width: 110px;
+  height: 5px;
+  border-radius: 999px;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      #fff,
+      #80dfff 45%,
+      #ff77f4);
+  box-shadow: 0 0 8px #80dfff, 0 0 18px rgba(255, 119, 244, 0.9);
+  transform: translate(220px, -50%) scaleX(0.18);
+  transform-origin: left center;
+  animation: pulse-laser-fire 0.32s ease-out forwards;
+}
+@keyframes pulse-laser-fire {
+  55% {
+    opacity: 1;
+    transform: translate(0, -50%) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -50%) scaleX(0.3);
+  }
+}
 .pulse-wave {
   position: absolute;
   z-index: 4;
@@ -1198,9 +1269,6 @@ li.hg-candidate-box-list-item:active {
     opacity: 0;
     transform: translate(-50%, -50%) scale(1);
   }
-}
-.collision.gameArea::before {
-  background: red !important;
 }
 .tutorial-backdrop {
   position: fixed;
@@ -1302,6 +1370,10 @@ li.hg-candidate-box-list-item:active {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .pulse-laser {
+    animation: none;
+    opacity: 0;
+  }
   .tutorial-active .tutorial-focus {
     filter: none;
   }
@@ -1374,6 +1446,71 @@ li.hg-candidate-box-list-item:active {
   line-height: 1;
   text-shadow: 0 0 10px rgba(98, 246, 198, 0.7);
   text-transform: uppercase;
+}
+.pulseInventory {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 157, 247, 0.68);
+  border-radius: 999px;
+  color: #ff9df7;
+  background: rgba(39, 16, 61, 0.88);
+  box-shadow: 0 0 14px rgba(255, 119, 244, 0.34);
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(255, 119, 244, 0.7);
+}
+.pulseInventory kbd {
+  padding: 2px 5px;
+  border: 1px solid rgba(255, 157, 247, 0.7);
+  border-radius: 4px;
+  color: #f7ddff;
+  background: rgba(39, 16, 61, 0.76);
+  font: inherit;
+  font-size: 0.48rem;
+  text-transform: uppercase;
+}
+.pulseInventory__label {
+  text-transform: uppercase;
+}
+.pulseInventory__icon {
+  position: relative;
+  width: 22px;
+  height: 6px;
+  display: inline-block;
+  border: 1px solid #ff9df7;
+  border-radius: 5px 1px 1px 5px;
+  background:
+    linear-gradient(
+      90deg,
+      #a785ff,
+      #fff 72%,
+      #ff77f4);
+  box-shadow: 0 0 8px rgba(255, 119, 244, 0.85);
+}
+.pulseInventory__icon::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: -8px;
+  width: 8px;
+  height: 2px;
+  background: #80dfff;
+  box-shadow: 0 0 7px #80dfff;
+}
+.pulseInventory__icon::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  bottom: -5px;
+  width: 6px;
+  height: 5px;
+  border-radius: 0 0 2px 2px;
+  background: #a785ff;
 }
 .scoreMetric {
   align-items: center;
@@ -1785,8 +1922,12 @@ li.hg-candidate-box-list-item:active {
   font-size: 0.55em;
   letter-spacing: 0.08em;
 }
+.score-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .score-card__action {
-  align-self: flex-start;
   padding: 13px 18px;
   border: 1px solid var(--result-accent);
   border-radius: 10px;
@@ -1811,6 +1952,10 @@ li.hg-candidate-box-list-item:active {
 .score-card__action:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
+}
+.score-card__action--secondary {
+  color: var(--result-accent);
+  background: rgba(3, 28, 53, 0.72);
 }
 @keyframes result-float {
   0%, 100% {
@@ -1887,12 +2032,902 @@ li.hg-candidate-box-list-item:active {
     background-color: #10a0df;
   }
 }
-.countdown {
+.mission-theme {
+  --level-accent: 97 216 255;
+  --level-secondary: 167 227 255;
+  --level-target: 235 251 255;
+  --level-keyboard: 16 160 223;
+  --level-panel: 3 35 63;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      circle at 50% 48%,
+      rgb(var(--level-accent)/0.08),
+      transparent 52%),
+    #00091c;
+}
+.mission-theme > .gameContainer {
+  z-index: 1;
+}
+.mission-theme--training {
+  --level-accent: 97 216 255;
+  --level-secondary: 179 238 255;
+  --level-target: 231 250 255;
+  --level-keyboard: 16 160 223;
+  --level-panel: 3 35 63;
+}
+.mission-theme--asteroid {
+  --level-accent: 255 174 77;
+  --level-secondary: 255 222 150;
+  --level-target: 255 242 211;
+  --level-keyboard: 133 72 31;
+  --level-panel: 48 25 16;
+}
+.mission-theme--nebula {
+  --level-accent: 180 116 255;
+  --level-secondary: 107 226 255;
+  --level-target: 245 231 255;
+  --level-keyboard: 88 51 143;
+  --level-panel: 35 17 72;
+}
+.mission-theme--cipher {
+  --level-accent: 89 246 188;
+  --level-secondary: 124 255 229;
+  --level-target: 221 255 242;
+  --level-keyboard: 15 111 91;
+  --level-panel: 4 49 45;
+}
+.mission-theme--core {
+  --level-accent: 255 102 92;
+  --level-secondary: 255 214 108;
+  --level-target: 255 238 218;
+  --level-keyboard: 139 45 48;
+  --level-panel: 57 16 32;
+}
+.level-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.level-atmosphere::before,
+.level-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+}
+.mission-theme--training .level-atmosphere {
+  background:
+    radial-gradient(
+      circle at 78% 20%,
+      rgba(65, 177, 223, 0.14),
+      transparent 30%),
+    linear-gradient(rgba(5, 31, 58, 0.78), rgba(0, 9, 28, 0.94));
+}
+.mission-theme--training .level-atmosphere::before {
+  background-image:
+    linear-gradient(rgba(97, 216, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      rgba(97, 216, 255, 0.06) 1px,
+      transparent 1px);
+  background-size: 54px 54px;
+  transform: perspective(420px) rotateX(58deg) translateY(18%);
+  transform-origin: center bottom;
+}
+.mission-theme--training .level-atmosphere::after {
+  inset: 44% auto auto 50%;
+  width: min(94vw, 1200px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(179, 238, 255, 0.24);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      transparent 0 17%,
+      rgba(97, 216, 255, 0.12) 17.3% 17.8%,
+      transparent 18.1% 34%,
+      rgba(97, 216, 255, 0.1) 34.3% 34.7%,
+      transparent 35% 49%,
+      rgba(97, 216, 255, 0.08) 49.3% 49.7%,
+      transparent 50% 66%,
+      rgba(179, 238, 255, 0.07) 66.2% 66.5%,
+      transparent 66.8% 82%,
+      rgba(97, 216, 255, 0.06) 82.2% 82.5%,
+      transparent 82.8%),
+    conic-gradient(
+      from 0deg,
+      transparent 0 72%,
+      rgba(179, 238, 255, 0.18) 82%,
+      transparent 91%);
+  box-shadow: inset 0 0 110px rgba(65, 177, 223, 0.08), 0 0 72px rgba(65, 177, 223, 0.1);
+  opacity: 0.62;
+  transform: translate(-50%, -50%);
+  animation: station-radar 16s linear infinite;
+}
+.mission-theme--asteroid .level-atmosphere {
+  background:
+    radial-gradient(
+      circle at 20% 28%,
+      rgba(153, 72, 34, 0.24),
+      transparent 34%),
+    linear-gradient(
+      145deg,
+      #180d14,
+      #080915 58%,
+      #120b0d);
+}
+.mission-theme--asteroid .level-atmosphere::before {
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(255, 210, 146, 0.38) 0 1px,
+      transparent 1.8px),
+    radial-gradient(
+      circle,
+      rgba(255, 148, 63, 0.2) 0 1.5px,
+      transparent 2px);
+  background-size: 83px 67px, 137px 109px;
+  animation: asteroid-drift 18s linear infinite;
+}
+.mission-theme--asteroid .level-atmosphere::after {
+  background:
+    repeating-linear-gradient(
+      112deg,
+      transparent 0 12%,
+      rgba(255, 174, 77, 0.025) 12.2% 12.5%,
+      transparent 12.7% 26%);
+  transform: translateX(8%);
+}
+.mission-theme--nebula .level-atmosphere {
+  background: #090822;
+}
+.mission-theme--nebula .level-atmosphere::before {
+  inset: -30%;
+  background:
+    radial-gradient(
+      ellipse at 25% 45%,
+      rgba(89, 215, 255, 0.24),
+      transparent 28%),
+    radial-gradient(
+      ellipse at 70% 36%,
+      rgba(191, 86, 255, 0.3),
+      transparent 30%),
+    radial-gradient(
+      ellipse at 55% 76%,
+      rgba(255, 89, 191, 0.16),
+      transparent 26%);
+  filter: blur(24px);
+  animation: nebula-breathe 9s ease-in-out infinite alternate;
+}
+.mission-theme--nebula .level-atmosphere::after {
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.7) 0 1px,
+      transparent 1.5px),
+    radial-gradient(
+      circle,
+      rgba(107, 226, 255, 0.52) 0 1px,
+      transparent 1.5px);
+  background-size: 123px 101px, 187px 149px;
+  opacity: 0.55;
+}
+.mission-theme--cipher .level-atmosphere {
+  background:
+    radial-gradient(
+      circle at 65% 48%,
+      rgba(28, 170, 134, 0.14),
+      transparent 37%),
+    linear-gradient(
+      135deg,
+      #021719,
+      #030b18 68%,
+      #071b21);
+}
+.mission-theme--cipher .level-atmosphere::before {
+  background-image:
+    linear-gradient(rgba(89, 246, 188, 0.05) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      rgba(89, 246, 188, 0.05) 1px,
+      transparent 1px);
+  background-size: 38px 38px;
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      #000 18%,
+      #000 82%,
+      transparent);
+  animation: cipher-scan 8s linear infinite;
+}
+.mission-theme--cipher .level-atmosphere::after {
+  content: "\2301  01  \2234   10  \25c7   11  \232c   00  \25b3   01  \27e1   10";
+  inset: 12% -8% auto;
+  color: rgba(89, 246, 188, 0.1);
+  font-family: monospace;
+  font-size: clamp(1.2rem, 3.2vw, 3.4rem);
+  letter-spacing: 0.55em;
+  white-space: nowrap;
+  animation: cipher-stream 14s linear infinite;
+}
+.mission-theme--core .level-atmosphere {
+  background:
+    radial-gradient(
+      circle at 52% 48%,
+      rgba(255, 215, 99, 0.16),
+      transparent 13%),
+    radial-gradient(
+      circle at 52% 48%,
+      rgba(255, 70, 112, 0.2),
+      transparent 34%),
+    linear-gradient(
+      145deg,
+      #22091e,
+      #080817 62%,
+      #160915);
+}
+.mission-theme--core .level-atmosphere::before {
+  inset: 8% 20%;
+  border: 1px solid rgba(255, 205, 92, 0.1);
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(
+      circle,
+      transparent 0 9%,
+      rgba(255, 102, 92, 0.045) 9.4% 9.8%,
+      transparent 10.2% 16%);
+  animation: core-rotation 18s linear infinite;
+}
+.mission-theme--core .level-atmosphere::after {
+  background:
+    conic-gradient(
+      from 40deg at 52% 48%,
+      transparent,
+      rgba(255, 196, 91, 0.08),
+      transparent 20%,
+      rgba(255, 77, 122, 0.08),
+      transparent 50%);
+  animation: core-rotation 28s linear infinite reverse;
+}
+.mission-theme--overdrive .level-atmosphere {
+  filter: brightness(1.18) saturate(1.16);
+}
+.mission-theme--surge-active .level-atmosphere {
+  animation: atmosphere-surge 1.4s ease-in-out infinite alternate;
+}
+.mission-entry {
   position: absolute;
   top: 50%;
   left: 50%;
-  font-size: 5rem;
-  animation: pulse-blue 1s infinite;
+  z-index: 8;
+  min-width: min(520px, 100vw - 48px);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 22px 32px;
+  border-block: 1px solid rgb(var(--level-accent)/0.42);
+  color: white;
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgb(var(--level-panel)/0.88) 18% 82%,
+      transparent);
+  text-align: center;
+  text-shadow: 0 0 18px rgb(var(--level-accent)/0.46);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.mission-entry strong {
+  font-size: clamp(1.35rem, 3.4vw, 2.6rem);
+  letter-spacing: 0.06em;
+}
+.mission-entry__eyebrow {
+  color: rgb(var(--level-accent));
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.mission-entry__countdown {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border: 1px solid rgb(var(--level-accent)/0.6);
+  border-radius: 50%;
+  color: rgb(var(--level-secondary));
+  font-size: 1.1rem;
+  font-weight: 900;
+  box-shadow: 0 0 18px rgb(var(--level-accent)/0.24);
+}
+.mission-theme .hudLabel,
+.mission-theme .comboReadout,
+.mission-theme .reactorLabel {
+  color: rgb(var(--level-accent));
+}
+.mission-theme .timeProgress {
+  stroke: rgb(var(--level-accent));
+}
+.mission-theme .reactorTrack {
+  border-color: rgb(var(--level-accent)/0.38);
+  background: rgb(var(--level-panel)/0.84);
+}
+.mission-theme .reactorCharge {
+  background:
+    linear-gradient(
+      90deg,
+      rgb(var(--level-accent)),
+      rgb(var(--level-secondary)));
+  box-shadow: 0 0 12px rgb(var(--level-accent)/0.65);
+}
+.mission-theme .gameArea::before {
+  background: var(--force-field-color, rgb(var(--level-accent)));
+  box-shadow: 0 0 20px var(--force-field-glow, rgb(var(--level-accent)/0.48));
+}
+.mission-theme .word,
+.mission-theme .letter {
+  color: rgb(var(--level-target));
+  text-shadow:
+    0 0 5px rgb(var(--level-accent)),
+    0 0 16px rgb(var(--level-accent)/0.78),
+    0 0 28px rgb(var(--level-accent)/0.36);
+}
+.mission-theme .word:not(.active):not(.pop),
+.mission-theme .letter:not(.pop) {
+  padding: 0.08em 0.22em;
+  border: 1px solid rgb(var(--level-accent)/0.24);
+  border-radius: 0.32em;
+  background: rgb(var(--level-panel)/0.55);
+}
+.mission-theme .word.active {
+  border-color: rgb(var(--level-accent)/0.9);
+  background: rgb(var(--level-panel)/0.88);
+  box-shadow: 0 0 0 3px rgb(var(--level-accent)/0.14), 0 0 18px rgb(var(--level-accent)/0.5);
+}
+.mission-theme .word.active .isInWord {
+  color: rgb(var(--level-target));
+  text-shadow: 0 0 7px rgb(var(--level-accent)/0.8);
+}
+.mission-theme .word.active .isInWord.typedInWord {
+  color: #10283d;
+  opacity: 0.82;
+  -webkit-text-stroke: 0.35px rgba(255, 255, 255, 0.8);
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.72);
+}
+.mission-theme .word.active .isInWord.highlighted {
+  color: #08223a;
+  opacity: 1;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.mission-theme--training .word:not(.active):not(.pop),
+.mission-theme--training .word.active:not(.pop),
+.mission-theme--training .letter:not(.pop),
+.mission-theme--nebula .word:not(.active):not(.pop),
+.mission-theme--nebula .word.active:not(.pop),
+.mission-theme--nebula .letter:not(.pop),
+.mission-theme--cipher .word:not(.active):not(.pop),
+.mission-theme--cipher .word.active:not(.pop),
+.mission-theme--cipher .letter:not(.pop),
+.mission-theme--core .word:not(.active):not(.pop),
+.mission-theme--core .word.active:not(.pop),
+.mission-theme--core .letter:not(.pop) {
+  isolation: isolate;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.mission-theme--training .word:not(.active):not(.pop)::before,
+.mission-theme--training .word:not(.active):not(.pop)::after,
+.mission-theme--training .word.active:not(.pop)::before,
+.mission-theme--training .word.active:not(.pop)::after,
+.mission-theme--training .letter:not(.pop)::before,
+.mission-theme--training .letter:not(.pop)::after,
+.mission-theme--nebula .word:not(.active):not(.pop)::before,
+.mission-theme--nebula .word:not(.active):not(.pop)::after,
+.mission-theme--nebula .word.active:not(.pop)::before,
+.mission-theme--nebula .word.active:not(.pop)::after,
+.mission-theme--nebula .letter:not(.pop)::before,
+.mission-theme--nebula .letter:not(.pop)::after,
+.mission-theme--cipher .word:not(.active):not(.pop)::before,
+.mission-theme--cipher .word:not(.active):not(.pop)::after,
+.mission-theme--cipher .word.active:not(.pop)::before,
+.mission-theme--cipher .word.active:not(.pop)::after,
+.mission-theme--cipher .letter:not(.pop)::before,
+.mission-theme--cipher .letter:not(.pop)::after,
+.mission-theme--core .word:not(.active):not(.pop)::before,
+.mission-theme--core .word:not(.active):not(.pop)::after,
+.mission-theme--core .word.active:not(.pop)::before,
+.mission-theme--core .word.active:not(.pop)::after,
+.mission-theme--core .letter:not(.pop)::before,
+.mission-theme--core .letter:not(.pop)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+}
+.mission-theme--training .word:not(.active):not(.pop)::before,
+.mission-theme--training .word.active:not(.pop)::before,
+.mission-theme--training .letter:not(.pop)::before,
+.mission-theme--nebula .word:not(.active):not(.pop)::before,
+.mission-theme--nebula .word.active:not(.pop)::before,
+.mission-theme--nebula .letter:not(.pop)::before,
+.mission-theme--cipher .word:not(.active):not(.pop)::before,
+.mission-theme--cipher .word.active:not(.pop)::before,
+.mission-theme--cipher .letter:not(.pop)::before,
+.mission-theme--core .word:not(.active):not(.pop)::before,
+.mission-theme--core .word.active:not(.pop)::before,
+.mission-theme--core .letter:not(.pop)::before {
+  z-index: -2;
+  left: 72%;
+  width: clamp(100px, 20vw, 300px);
+  height: 1.8em;
+  opacity: 0.72;
+  transform: translateY(-50%);
+  transform-origin: left center;
+}
+.mission-theme--training .word:not(.active):not(.pop)::after,
+.mission-theme--training .word.active:not(.pop)::after,
+.mission-theme--training .letter:not(.pop)::after,
+.mission-theme--nebula .word:not(.active):not(.pop)::after,
+.mission-theme--nebula .word.active:not(.pop)::after,
+.mission-theme--nebula .letter:not(.pop)::after,
+.mission-theme--cipher .word:not(.active):not(.pop)::after,
+.mission-theme--cipher .word.active:not(.pop)::after,
+.mission-theme--cipher .letter:not(.pop)::after,
+.mission-theme--core .word:not(.active):not(.pop)::after,
+.mission-theme--core .word.active:not(.pop)::after,
+.mission-theme--core .letter:not(.pop)::after {
+  z-index: -1;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 0 10px rgb(var(--level-accent)/0.42));
+  transform: none;
+}
+.mission-theme--training .letter:not(.pop),
+.mission-theme--nebula .letter:not(.pop),
+.mission-theme--cipher .letter:not(.pop),
+.mission-theme--core .letter:not(.pop) {
+  display: grid;
+  width: 2.35em;
+  height: 2.35em;
+  place-items: center;
+  padding: 0.35em;
+}
+.mission-theme--training .word:not(.active):not(.pop),
+.mission-theme--training .word.active:not(.pop),
+.mission-theme--nebula .word:not(.active):not(.pop),
+.mission-theme--nebula .word.active:not(.pop),
+.mission-theme--cipher .word:not(.active):not(.pop),
+.mission-theme--cipher .word.active:not(.pop),
+.mission-theme--core .word:not(.active):not(.pop),
+.mission-theme--core .word.active:not(.pop) {
+  min-width: 7em;
+  min-height: 2.35em;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35em 1.8em;
+}
+.mission-theme--training .word.active:not(.pop),
+.mission-theme--nebula .word.active:not(.pop),
+.mission-theme--cipher .word.active:not(.pop),
+.mission-theme--core .word.active:not(.pop) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.mission-theme--training .word.active:not(.pop)::after,
+.mission-theme--nebula .word.active:not(.pop)::after,
+.mission-theme--cipher .word.active:not(.pop)::after,
+.mission-theme--core .word.active:not(.pop)::after {
+  filter: drop-shadow(0 0 14px rgb(var(--level-accent)/0.72));
+}
+.mission-theme--training .word.paused::before,
+.mission-theme--training .letter.paused::before,
+.mission-theme--nebula .word.paused::before,
+.mission-theme--nebula .letter.paused::before,
+.mission-theme--cipher .word.paused::before,
+.mission-theme--cipher .letter.paused::before,
+.mission-theme--core .word.paused::before,
+.mission-theme--core .letter.paused::before {
+  animation-play-state: paused;
+}
+.mission-theme--training .word,
+.mission-theme--training .letter,
+.mission-theme--nebula .word,
+.mission-theme--nebula .letter,
+.mission-theme--cipher .word,
+.mission-theme--cipher .letter,
+.mission-theme--core .word,
+.mission-theme--core .letter {
+  animation-name: scrollCarrierHorizontal;
+}
+.mission-theme--training .scroll-speed-12,
+.mission-theme--nebula .scroll-speed-12,
+.mission-theme--cipher .scroll-speed-12,
+.mission-theme--core .scroll-speed-12 {
+  animation-duration: 14.88s;
+}
+.mission-theme--training .scroll-speed-11,
+.mission-theme--nebula .scroll-speed-11,
+.mission-theme--cipher .scroll-speed-11,
+.mission-theme--core .scroll-speed-11 {
+  animation-duration: 13.64s;
+}
+.mission-theme--training .scroll-speed-10,
+.mission-theme--nebula .scroll-speed-10,
+.mission-theme--cipher .scroll-speed-10,
+.mission-theme--core .scroll-speed-10 {
+  animation-duration: 12.4s;
+}
+.mission-theme--training .scroll-speed-9,
+.mission-theme--nebula .scroll-speed-9,
+.mission-theme--cipher .scroll-speed-9,
+.mission-theme--core .scroll-speed-9 {
+  animation-duration: 11.16s;
+}
+.mission-theme--training .scroll-speed-8,
+.mission-theme--nebula .scroll-speed-8,
+.mission-theme--cipher .scroll-speed-8,
+.mission-theme--core .scroll-speed-8 {
+  animation-duration: 9.92s;
+}
+.mission-theme--training .scroll-speed-7,
+.mission-theme--nebula .scroll-speed-7,
+.mission-theme--cipher .scroll-speed-7,
+.mission-theme--core .scroll-speed-7 {
+  animation-duration: 8.68s;
+}
+.mission-theme--training .scroll-speed-6,
+.mission-theme--nebula .scroll-speed-6,
+.mission-theme--cipher .scroll-speed-6,
+.mission-theme--core .scroll-speed-6 {
+  animation-duration: 7.44s;
+}
+.mission-theme--training .scroll-speed-5,
+.mission-theme--nebula .scroll-speed-5,
+.mission-theme--cipher .scroll-speed-5,
+.mission-theme--core .scroll-speed-5 {
+  animation-duration: 6.2s;
+}
+.mission-theme--training .scroll-speed-4,
+.mission-theme--nebula .scroll-speed-4,
+.mission-theme--cipher .scroll-speed-4,
+.mission-theme--core .scroll-speed-4 {
+  animation-duration: 4.96s;
+}
+.mission-theme--training .scroll-speed-3,
+.mission-theme--nebula .scroll-speed-3,
+.mission-theme--cipher .scroll-speed-3,
+.mission-theme--core .scroll-speed-3 {
+  animation-duration: 3.72s;
+}
+.mission-theme--training .word:not(.pop),
+.mission-theme--training .letter:not(.pop),
+.mission-theme--training .word.active:not(.pop) .isInWord {
+  color: #ffe98a;
+  -webkit-text-stroke: 0.65px #001329;
+  text-shadow:
+    0 2px 1px #001329,
+    0 0 5px #001329,
+    0 0 12px rgba(255, 214, 90, 0.72);
+}
+.mission-theme--training .word.active:not(.pop) .typedInWord {
+  color: #ffc857;
+  opacity: 0.6;
+}
+.mission-theme--training .word.active:not(.pop) .highlighted {
+  color: #08223a;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.mission-theme--training .letter:not(.pop)::after {
+  background-image: url("/key-quest/assets/trainingTargetLetter-GD2KRS54.png");
+}
+.mission-theme--training .word:not(.pop)::after {
+  background-image: url("/key-quest/assets/trainingTargetWord-3VZMJK4J.png");
+}
+.mission-theme--training .word:not(.pop)::before,
+.mission-theme--training .letter:not(.pop)::before {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(97, 216, 255, 0.5),
+      rgba(97, 216, 255, 0.12) 48%,
+      transparent 88%) center/100% 2px no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      rgba(179, 238, 255, 0.46) 0 5px,
+      transparent 5px 22px) center/auto 8px no-repeat;
+  filter: drop-shadow(0 0 7px rgba(97, 216, 255, 0.5));
+  animation: telemetry-trail-flow 0.85s linear infinite;
+}
+.mission-theme--nebula .letter:not(.pop)::after {
+  background-image: url("/key-quest/assets/nebulaTargetLetter-UD6T3LCD.png");
+}
+.mission-theme--nebula .word:not(.pop)::after {
+  background-image: url("/key-quest/assets/nebulaTargetWord-4KZ3HIF5.png");
+}
+.mission-theme--nebula .word:not(.pop)::before,
+.mission-theme--nebula .letter:not(.pop)::before {
+  background:
+    radial-gradient(
+      circle,
+      rgba(245, 231, 255, 0.8) 0 1px,
+      transparent 2px) 0 35%/37px 19px repeat-x,
+    radial-gradient(
+      circle,
+      rgba(107, 226, 255, 0.72) 0 1.5px,
+      transparent 3px) 12px 68%/59px 27px repeat-x,
+    linear-gradient(
+      90deg,
+      rgba(180, 116, 255, 0.32),
+      rgba(107, 226, 255, 0.12) 55%,
+      transparent 92%) center/100% 42% no-repeat;
+  filter: blur(0.2px) drop-shadow(0 0 9px rgba(180, 116, 255, 0.55));
+  animation: stardust-trail-flow 1.35s linear infinite;
+}
+.mission-theme--cipher .word:not(.pop),
+.mission-theme--cipher .letter:not(.pop),
+.mission-theme--cipher .word.active:not(.pop) .isInWord {
+  color: #ffe8a3;
+  -webkit-text-stroke: 0.65px #001b1e;
+  text-shadow:
+    0 2px 1px #001b1e,
+    0 0 5px #001b1e,
+    0 0 12px rgba(255, 202, 88, 0.68);
+}
+.mission-theme--cipher .word.active:not(.pop) .typedInWord {
+  color: #ffc857;
+  opacity: 0.6;
+}
+.mission-theme--cipher .word.active:not(.pop) .highlighted {
+  color: #08223a;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.mission-theme--cipher .letter:not(.pop)::after {
+  background-image: url("/key-quest/assets/cipherTargetLetter-HJGLKVHK.png");
+}
+.mission-theme--cipher .word:not(.pop)::after {
+  background-image: url("/key-quest/assets/cipherTargetWord-LOM2DNLQ.png");
+}
+.mission-theme--cipher .word:not(.pop)::before,
+.mission-theme--cipher .letter:not(.pop)::before {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(89, 246, 188, 0.42),
+      rgba(89, 246, 188, 0.1) 56%,
+      transparent 92%) center/100% 30% no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      rgba(124, 255, 229, 0.55) 0 7px,
+      transparent 7px 18px) center/auto 2px no-repeat;
+  filter: drop-shadow(0 0 8px rgba(89, 246, 188, 0.48));
+  animation: cipher-trail-flow 0.68s steps(6) infinite;
+}
+.mission-theme--core .letter:not(.pop)::after {
+  background-image: url("/key-quest/assets/coreTargetLetter-TWI5WJDW.png");
+}
+.mission-theme--core .word:not(.pop)::after {
+  background-image: url("/key-quest/assets/coreTargetWord-H5LB3FEI.png");
+}
+.mission-theme--core .word:not(.pop)::before,
+.mission-theme--core .letter:not(.pop)::before {
+  background:
+    radial-gradient(
+      circle,
+      rgba(255, 238, 218, 0.9) 0 1px,
+      rgba(255, 214, 108, 0.55) 2px,
+      transparent 4px) 0 32%/47px 29px repeat-x,
+    linear-gradient(
+      90deg,
+      rgba(255, 214, 108, 0.62),
+      rgba(255, 102, 92, 0.28) 46%,
+      transparent 90%) center/100% 3px no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 102, 92, 0.48) 0 11px,
+      transparent 17px 38px) center/auto 9px no-repeat;
+  filter: drop-shadow(0 0 9px rgba(255, 102, 92, 0.62));
+  animation: plasma-trail-flow 0.74s linear infinite;
+}
+.mission-theme--asteroid .word:not(.active):not(.pop),
+.mission-theme--asteroid .letter:not(.pop) {
+  border-radius: 0.12em;
+  transform: skewX(-2deg);
+}
+.mission-theme--asteroid .word:not(.pop),
+.mission-theme--asteroid .letter:not(.pop) {
+  isolation: isolate;
+}
+.mission-theme--asteroid .word:not(.pop)::before,
+.mission-theme--asteroid .word:not(.pop)::after,
+.mission-theme--asteroid .letter:not(.pop)::before,
+.mission-theme--asteroid .letter:not(.pop)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+}
+.mission-theme--asteroid .word:not(.pop)::before,
+.mission-theme--asteroid .letter:not(.pop)::before {
+  z-index: -2;
+  left: 50%;
+  width: clamp(80px, 18vw, 270px);
+  height: 1.7em;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 174, 77, 0.52),
+      rgba(83, 205, 255, 0.22) 42%,
+      transparent 88%) center/100% 38% no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 231, 183, 0.38) 0 8px,
+      transparent 14px 34px) center/auto 2px no-repeat;
+  filter: blur(0.35px) drop-shadow(0 0 8px rgba(255, 174, 77, 0.4));
+  opacity: 0.7;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  animation: comet-trail-flow 0.72s linear infinite;
+}
+.mission-theme--asteroid .word:not(.pop)::after,
+.mission-theme--asteroid .letter:not(.pop)::after {
+  z-index: -1;
+  left: 50%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: drop-shadow(0 0 10px rgba(255, 157, 61, 0.42));
+  transform: translate(-50%, -50%);
+}
+.mission-theme--asteroid .letter:not(.pop)::after {
+  width: 2.7em;
+  aspect-ratio: 1;
+  background-image: url("/key-quest/assets/cometLetter-LC323YEQ.png");
+}
+.mission-theme--asteroid .word:not(.pop)::after {
+  width: calc(100% + 3.2em);
+  min-width: 155px;
+  aspect-ratio: 2.5;
+  background-image: url("/key-quest/assets/cometWord-K7YIWYGH.png");
+}
+.mission-theme--asteroid .word.paused::before,
+.mission-theme--asteroid .letter.paused::before {
+  animation-play-state: paused;
+}
+.mission-theme--asteroid .word,
+.mission-theme--asteroid .letter {
+  animation-name: scrollCometHorizontal;
+}
+.mission-theme--asteroid .scroll-speed-12 {
+  animation-duration: 14.88s;
+}
+.mission-theme--asteroid .scroll-speed-11 {
+  animation-duration: 13.64s;
+}
+.mission-theme--asteroid .scroll-speed-10 {
+  animation-duration: 12.4s;
+}
+.mission-theme--asteroid .scroll-speed-9 {
+  animation-duration: 11.16s;
+}
+.mission-theme--asteroid .scroll-speed-8 {
+  animation-duration: 9.92s;
+}
+.mission-theme--asteroid .scroll-speed-7 {
+  animation-duration: 8.68s;
+}
+.mission-theme--asteroid .scroll-speed-6 {
+  animation-duration: 7.44s;
+}
+.mission-theme--asteroid .scroll-speed-5 {
+  animation-duration: 6.2s;
+}
+.mission-theme--asteroid .scroll-speed-4 {
+  animation-duration: 4.96s;
+}
+.mission-theme--asteroid .scroll-speed-3 {
+  animation-duration: 3.72s;
+}
+@keyframes station-radar {
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+@keyframes asteroid-drift {
+  to {
+    background-position: -220px 90px, -360px 160px;
+  }
+}
+@keyframes comet-trail-flow {
+  to {
+    background-position: center, 34px center;
+  }
+}
+@keyframes telemetry-trail-flow {
+  to {
+    background-position: center, 44px center;
+  }
+}
+@keyframes stardust-trail-flow {
+  to {
+    background-position:
+      74px 35%,
+      118px 68%,
+      center;
+  }
+}
+@keyframes cipher-trail-flow {
+  to {
+    background-position: center, 54px center;
+  }
+}
+@keyframes plasma-trail-flow {
+  to {
+    background-position:
+      94px 32%,
+      center,
+      76px center;
+  }
+}
+@keyframes scrollCometHorizontal {
+  from {
+    right: -24%;
+    translate: 100% 0;
+  }
+  to {
+    right: 100%;
+    translate: 100% 0;
+  }
+}
+@keyframes scrollCarrierHorizontal {
+  from {
+    right: -24%;
+    translate: 100% 0;
+  }
+  to {
+    right: 100%;
+    translate: 100% 0;
+  }
+}
+@keyframes nebula-breathe {
+  to {
+    transform: translate3d(3%, -2%, 0) scale(1.08);
+  }
+}
+@keyframes cipher-scan {
+  to {
+    background-position: 0 76px, 76px 0;
+  }
+}
+@keyframes cipher-stream {
+  to {
+    transform: translateX(-24%);
+  }
+}
+@keyframes core-rotation {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes atmosphere-surge {
+  to {
+    filter: brightness(1.22) saturate(1.24);
+  }
 }
 .mission-summary {
   position: absolute;
@@ -1908,6 +2943,25 @@ li.hg-candidate-box-list-item:active {
       rgba(16, 160, 223, 0.11),
       rgba(0, 9, 28, 0.22) 55%,
       rgba(0, 9, 28, 0.54));
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-atmosphere,
+  .level-atmosphere::before,
+  .level-atmosphere::after {
+    animation: none !important;
+  }
+  .mission-theme--asteroid .word::before,
+  .mission-theme--asteroid .letter::before,
+  .mission-theme--training .word::before,
+  .mission-theme--training .letter::before,
+  .mission-theme--nebula .word::before,
+  .mission-theme--nebula .letter::before,
+  .mission-theme--cipher .word::before,
+  .mission-theme--cipher .letter::before,
+  .mission-theme--core .word::before,
+  .mission-theme--core .letter::before {
+    animation: none;
+  }
 }
 
 /* app/javascript/key-quest/src/components/soundSettings/soundSettings.sass */
@@ -2045,6 +3099,18 @@ li.hg-candidate-box-list-item:active {
 }
 .pause-menu__content > * {
   flex: 0 0 auto;
+}
+.pause-menu__mission-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+.pause-menu__mission-actions .MuiButton-root {
+  min-height: 44px;
+  padding-inline: 20px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 @media (max-width: 680px) {
   .show-pause-menu {
