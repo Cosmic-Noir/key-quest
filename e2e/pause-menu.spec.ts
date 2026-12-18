@@ -63,6 +63,28 @@ const renderedVisibility = async (locator: Locator) =>
     };
   });
 
+test("an active mission can be restarted or quit from pause", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /begin mission/i }).click();
+  await page.getByRole("button", { name: /next/i }).click();
+  await page.getByRole("button", { name: /start level/i }).click();
+
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: /restart level/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Quit", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /restart level/i }).click();
+
+  await expect(page.getByRole("heading", { name: /mission paused/i })).toBeHidden();
+  await expect(page.locator(".mission-entry")).toContainText("Training Station");
+  await expect(page.getByText("01:00", { exact: true })).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Quit", exact: true }).click();
+
+  await expect(page.getByRole("heading", { name: /select your destination/i })).toBeVisible();
+  await expect(page.locator(".mission-theme")).toHaveCount(0);
+});
+
 test("expanded advanced settings keep ranks visible and expose unclipped controls", async ({
   page,
 }) => {

@@ -58,6 +58,7 @@ const App: React.FC = () => {
   const [isGameStarted, setIsGameStarted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState<number>(0);
+  const [levelRunId, setLevelRunId] = useState(0);
 
   const goToDifficultySelection = () =>
     setCurrentPhase(GamePhase.DifficultySelection);
@@ -74,6 +75,16 @@ const App: React.FC = () => {
 
   const handlePause = () => {
     setIsPaused((paused) => !paused);
+  };
+
+  const restartLevel = () => {
+    setIsPaused(false);
+    setLevelRunId((runId) => runId + 1);
+  };
+
+  const quitLevel = () => {
+    setIsPaused(false);
+    goToLevelSelection();
   };
 
   return (
@@ -93,7 +104,11 @@ const App: React.FC = () => {
             {isGameStarted && <Audio />}
             {isPaused && (
               <div className="show-pause-menu">
-                <PauseMenu handlePause={handlePause} />
+                <PauseMenu
+                  handlePause={handlePause}
+                  handleQuit={quitLevel}
+                  handleRestart={restartLevel}
+                />
               </div>
             )}
             {currentPhase === GamePhase.StartScreen && (
@@ -128,10 +143,12 @@ const App: React.FC = () => {
             )}
             {currentPhase === GamePhase.GameUI && (
               <GameUI
+                key={`${selectedLevel}-${levelRunId}`}
                 isPaused={isPaused}
                 handlePause={handlePause}
                 selectedLevel={selectedLevel}
                 handleLevelSelection={goToLevelSelection}
+                handleReplayLevel={restartLevel}
               />
             )}
           </div>

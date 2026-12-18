@@ -53,7 +53,10 @@ test("guides Training Station through the first target and first power-up", () =
   jest.useFakeTimers();
   jest.spyOn(Math, "random").mockReturnValue(0.99);
   jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const left = this.classList.contains("gameArea") ? 0 : 100;
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    const left = 100;
     return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
   });
   const onTutorialPauseChange = jest.fn();
@@ -152,6 +155,12 @@ test("guides Training Station through the first target and first power-up", () =
 test("offers Skip tutorial only on the opening lesson", () => {
   jest.useFakeTimers();
   jest.spyOn(Math, "random").mockReturnValue(0.99);
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    return { left: 100, right: 120, top: 0, bottom: 20, width: 20, height: 20, x: 100, y: 0, toJSON: () => ({}) };
+  });
 
   render(
     <GameArea
@@ -174,13 +183,101 @@ test("offers Skip tutorial only on the opening lesson", () => {
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
+test("waits for the complete opening tutorial word before pausing", () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+  let targetLeft = 999;
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    return { left: targetLeft, right: targetLeft + 100, top: 0, bottom: 20, width: 100, height: 20, x: targetLeft, y: 0, toJSON: () => ({}) };
+  });
+
+  render(
+    <GameArea
+      health={100}
+      isPaused={false}
+      setHealth={jest.fn()}
+      setLevelScore={jest.fn()}
+      onTotalKeystrokesChange={jest.fn()}
+      onCorrectKeystrokesChange={jest.fn()}
+      onArcadeStateChange={jest.fn()}
+      selectedLevel={0}
+      surgePhase="standard"
+      tutorialEnabled
+    />
+  );
+
+  act(() => jest.advanceTimersByTime(1000));
+  expect(document.querySelector(".word")).toHaveTextContent("Cadet");
+  expect(screen.getByTestId("visual-keyboard")).toBeEmptyDOMElement();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+  targetLeft = 900;
+  act(() => jest.advanceTimersByTime(16));
+  expect(screen.getByRole("dialog")).toHaveTextContent("Follow the flight keyboard");
+  expect(screen.getByTestId("visual-keyboard")).toHaveTextContent("C");
+  expect(document.querySelector(".word")).toHaveClass("tutorial-focus", "paused");
+});
+
+test("unlocks a target only after its first edge enters the playfield", () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+  let targetLeft = 1000;
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    return { left: targetLeft, right: targetLeft + 100, top: 0, bottom: 20, width: 100, height: 20, x: targetLeft, y: 0, toJSON: () => ({}) };
+  });
+  const onTotalKeystrokesChange = jest.fn();
+  const onCorrectKeystrokesChange = jest.fn();
+
+  render(
+    <GameArea
+      health={100}
+      isPaused={false}
+      setHealth={jest.fn()}
+      setLevelScore={jest.fn()}
+      onTotalKeystrokesChange={onTotalKeystrokesChange}
+      onCorrectKeystrokesChange={onCorrectKeystrokesChange}
+      onArcadeStateChange={jest.fn()}
+      selectedLevel={0}
+      surgePhase="standard"
+    />
+  );
+
+  act(() => jest.advanceTimersByTime(1000));
+  const word = document.querySelector(".word");
+  expect(word).toHaveTextContent("Cadet");
+  expect(screen.getByTestId("visual-keyboard")).toBeEmptyDOMElement();
+
+  fireEvent.keyDown(window, { key: "C" });
+  expect(word).not.toHaveClass("active");
+  expect(onTotalKeystrokesChange).toHaveBeenCalledTimes(1);
+  expect(onCorrectKeystrokesChange).not.toHaveBeenCalled();
+
+  targetLeft = 999;
+  act(() => jest.advanceTimersByTime(16));
+  expect(screen.getByTestId("visual-keyboard")).toHaveTextContent("C");
+
+  fireEvent.keyDown(window, { key: "C" });
+  expect(word).toHaveClass("active");
+  expect(onTotalKeystrokesChange).toHaveBeenCalledTimes(2);
+  expect(onCorrectKeystrokesChange).toHaveBeenCalledTimes(1);
+});
+
 test("releases an active word when it collides so another word can be selected", () => {
   jest.useFakeTimers();
   jest.spyOn(Math, "random").mockReturnValue(0.99);
 
   let hasCollided = false;
   jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const left = this.classList.contains("gameArea") ? 0 : hasCollided ? 10 : 100;
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    const left = hasCollided ? 10 : 100;
     return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
   });
 
@@ -220,7 +317,10 @@ test("marks the fifth story word as SHIELD and restores capped force field healt
   jest.useFakeTimers();
   jest.spyOn(Math, "random").mockReturnValue(0.99);
   jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const left = this.classList.contains("gameArea") ? 0 : 100;
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    const left = 100;
     return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
   });
   const setHealth = jest.fn();
@@ -401,7 +501,10 @@ test("breaks the combo on an incorrect printable key", () => {
   jest.useFakeTimers();
   jest.spyOn(Math, "random").mockReturnValue(0.99);
   jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const left = this.classList.contains("gameArea") ? 0 : 100;
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    const left = 100;
     return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
   });
   const onArcadeStateChange = jest.fn();
@@ -436,7 +539,10 @@ test("shakes an active word and plays an error cue without losing progress", () 
   jest.useFakeTimers();
   jest.spyOn(Math, "random").mockReturnValue(0.99);
   jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const left = this.classList.contains("gameArea") ? 0 : 100;
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    const left = 100;
     return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
   });
 
@@ -474,7 +580,10 @@ test("keeps a collided letter in its scrolling position while it fades", () => {
   jest.spyOn(Math, "random").mockReturnValue(0);
   let hasCollided = false;
   jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const left = this.classList.contains("gameArea") ? 0 : hasCollided ? 10 : 100;
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    const left = hasCollided ? 10 : 100;
     return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
   });
 
@@ -510,7 +619,10 @@ test("Core Surge uses its authored finale bank, faster cadence, cue, and score b
   jest.useFakeTimers();
   jest.spyOn(Math, "random").mockReturnValue(0.99);
   jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const left = this.classList.contains("gameArea") ? 0 : 100;
+    if (this.classList.contains("gameArea")) {
+      return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
+    }
+    const left = 100;
     return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
   });
   const setLevelScore = jest.fn();

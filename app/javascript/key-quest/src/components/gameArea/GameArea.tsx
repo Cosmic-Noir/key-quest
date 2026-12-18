@@ -27,6 +27,8 @@ interface GameElement {
   typed: boolean; //Indicating if the element has been typed
   isPaused: boolean;
   isVisible: boolean;
+  isInputReady: boolean;
+  isFullyVisible: boolean;
   isPopping?: boolean;
   isFizzing?: boolean;
   hasCollided?: boolean;
@@ -204,25 +206,28 @@ const GameArea: React.FC<GameAreaProps> = ({
     setTutorialStage("match");
   }, [currentChar, tutorialEnabled, tutorialStage]);
 
+  const tutorialPowerUpCandidateIndex = elements.findIndex(
+    (element) =>
+      element.isVisible &&
+      element.isFullyVisible &&
+      !element.hasCollided &&
+      !element.isPopping &&
+      !element.isFizzing &&
+      element.powerUp &&
+      !seenPowerUps.includes(element.powerUp)
+  );
+
   useEffect(() => {
     if (
       !tutorialEnabled ||
       tutorialSkipped ||
       tutorialStage !== null ||
-      activeWordIndex !== null
+      activeWordIndex !== null ||
+      tutorialPowerUpCandidateIndex < 0
     ) return;
 
-    if (
-      elements.some(
-        (element) =>
-          element.isVisible &&
-          element.powerUp &&
-          !seenPowerUps.includes(element.powerUp)
-      )
-    ) {
-      setTutorialStage("powerUp");
-    }
-  }, [activeWordIndex, elements, seenPowerUps, tutorialEnabled, tutorialSkipped, tutorialStage]);
+    setTutorialStage("powerUp");
+  }, [activeWordIndex, tutorialEnabled, tutorialPowerUpCandidateIndex, tutorialSkipped, tutorialStage]);
 
   useEffect(() => {
     if (
@@ -238,6 +243,7 @@ const GameArea: React.FC<GameAreaProps> = ({
         const powerUp = elements.find(
           (element) =>
             element.isVisible &&
+            element.isInputReady &&
             element.powerUp &&
             !seenPowerUps.includes(element.powerUp)
         )?.powerUp;
@@ -386,6 +392,8 @@ const GameArea: React.FC<GameAreaProps> = ({
       typed: false,
       isPaused: false,
       isVisible: true,
+      isInputReady: false,
+      isFullyVisible: false,
     };
   };
 
@@ -589,6 +597,63 @@ const GameArea: React.FC<GameAreaProps> = ({
   }, [elements, autoSpawnEnabled, isGameplayPaused]);
 
   useEffect(() => {
+    if (isGameplayPaused) return;
+
+    const unlockEnteredTargets = () => {
+      const gameArea = document.querySelector<HTMLElement>(".gameArea");
+      if (!gameArea) return;
+
+      const gameAreaRight = gameArea.getBoundingClientRect().right;
+      const inputReadyIndexes = new Set<number>();
+      const fullyVisibleIndexes = new Set<number>();
+
+      elementsRef.current.forEach((element, index) => {
+        if (
+          !element.isVisible ||
+          element.hasCollided ||
+          element.isPopping ||
+          element.isFizzing
+        ) return;
+
+        const target = document.querySelector<HTMLElement>(
+          `[data-index="${index}"]`
+        );
+        if (!target) return;
+        const targetRect = target.getBoundingClientRect();
+        const isFullyVisible = targetRect.right <= gameAreaRight;
+        if (!element.isFullyVisible && isFullyVisible) {
+          fullyVisibleIndexes.add(index);
+        }
+        if (
+          !element.isInputReady &&
+          (tutorialEnabled && tutorialStage === "waiting"
+            ? isFullyVisible
+            : targetRect.left < gameAreaRight)
+        ) inputReadyIndexes.add(index);
+      });
+
+      if (inputReadyIndexes.size === 0 && fullyVisibleIndexes.size === 0) return;
+      setElements((currentElements) =>
+        currentElements.map((element, index) =>
+          inputReadyIndexes.has(index) || fullyVisibleIndexes.has(index)
+            ? {
+                ...element,
+                isInputReady:
+                  element.isInputReady || inputReadyIndexes.has(index),
+                isFullyVisible:
+                  element.isFullyVisible || fullyVisibleIndexes.has(index),
+              }
+            : element
+        )
+      );
+    };
+
+    unlockEnteredTargets();
+    const interval = setInterval(unlockEnteredTargets, 16);
+    return () => clearInterval(interval);
+  }, [elements, isGameplayPaused, tutorialEnabled, tutorialStage]);
+
+  useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
       if (event.key === "Enter") {
         if (isGameplayPaused || pulseCharges === 0 || pulseWave) return;
@@ -651,7 +716,14 @@ const GameArea: React.FC<GameAreaProps> = ({
             // Check if element is marked as popped
             if (el.isPopping) continue;
 
-            if (el.isVisible && targetChar && event.key === targetChar) {
+            if (
+              el.isVisible &&
+              el.isInputReady &&
+              !el.hasCollided &&
+              !el.isFizzing &&
+              targetChar &&
+              event.key === targetChar
+            ) {
               matched = true;
               onCorrectKeystrokesChange((prev) => prev + 1);
               if (el.char.length === 1) {
@@ -782,6 +854,7 @@ const GameArea: React.FC<GameAreaProps> = ({
       for (const element of elements) {
         if (
           element.isVisible &&
+          element.isInputReady &&
           !element.hasCollided &&
           !element.isPopping &&
           typeof element.char === "string" &&
@@ -807,12 +880,17 @@ const GameArea: React.FC<GameAreaProps> = ({
       ? elements.findIndex(
           (element) =>
             element.isVisible &&
+            element.isInputReady &&
             element.powerUp &&
             !seenPowerUps.includes(element.powerUp)
         )
       : tutorialStage === "match"
       ? elements.findIndex(
-          (element) => element.isVisible && !element.hasCollided && !element.isPopping
+          (element) =>
+            element.isVisible &&
+            element.isInputReady &&
+            !element.hasCollided &&
+            !element.isPopping
         )
       : null;
   const tutorialPowerUp =

@@ -8,9 +8,15 @@ import "./pauseMenu.sass";
 
 interface PauseMenuProps {
   handlePause: () => void;
+  handleQuit?: () => void;
+  handleRestart?: () => void;
 }
 
-const PauseMenu: React.FC<PauseMenuProps> = ({ handlePause }) => {
+const PauseMenu: React.FC<PauseMenuProps> = ({
+  handlePause,
+  handleQuit,
+  handleRestart,
+}) => {
   const [value, setValue] = useState(0);
 
   const handleChange = (event: React.ChangeEvent<{}>, newValue: number) => {
@@ -38,6 +44,16 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ handlePause }) => {
         >
           Resume mission&nbsp; →
         </Button>
+        {handleRestart && handleQuit && (
+          <div className="pause-menu__mission-actions">
+            <Button variant="outlined" onClick={handleRestart}>
+              Restart level
+            </Button>
+            <Button color="error" variant="text" onClick={handleQuit}>
+              Quit
+            </Button>
+          </div>
+        )}
       </Box>
     </section>
   );

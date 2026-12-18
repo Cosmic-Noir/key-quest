@@ -93,6 +93,46 @@ test("a new player chooses a rank and launches Training Station", async ({ page 
   await expect(page.getByText("01:00", { exact: true })).toBeVisible();
 });
 
+test("targets start beyond the right edge at the original scroll speed", async ({ page }) => {
+  await seedPlayer(page, { difficulty: "medium", spawnInterval: 1000 });
+  await page.goto("/");
+  await page.addStyleTag({
+    content: ".word, .letter { animation-play-state: paused !important; }",
+  });
+
+  await page.getByRole("button", { name: /begin mission/i }).click();
+  await page.getByRole("button", { name: /next/i }).click();
+  await page.getByRole("button", { name: /start level/i }).click();
+
+  const gameArea = page.locator(".gameArea");
+  const target = page.locator('[data-index="0"]');
+  await expect(target).toBeAttached({ timeout: 10_000 });
+
+  const [gameAreaBox, targetBox, motion] = await Promise.all([
+    gameArea.boundingBox(),
+    target.boundingBox(),
+    target.evaluate((element) => {
+      const effect = element.getAnimations()[0]?.effect as KeyframeEffect;
+      return {
+        duration: effect?.getTiming().duration,
+        frames: effect?.getKeyframes().map((frame) => ({
+          right: frame.right,
+          translate: frame.translate,
+        })),
+      };
+    }),
+  ]);
+
+  expect(gameAreaBox).not.toBeNull();
+  expect(targetBox).not.toBeNull();
+  expect(Math.abs(targetBox!.x - (gameAreaBox!.x + gameAreaBox!.width))).toBeLessThan(2);
+  expect(motion.duration).toBe(10_000);
+  expect(motion.frames).toEqual([
+    expect.objectContaining({ right: "0px", translate: "100%" }),
+    expect.objectContaining({ right: "100%", translate: "100%" }),
+  ]);
+});
+
 test("a returning player launches Galactic Core and can pause and resume", async ({ page }) => {
   await seedPlayer(page, { highestLevelUnlocked: 4, difficulty: "medium" });
   await page.goto("/");
@@ -140,4 +180,21 @@ test("completing a mission unlocks the next sector", async ({ page }) => {
       page.evaluate(() => JSON.parse(localStorage.getItem("gameScores")!).highestLevelUnlocked)
     )
     .toBe(1);
+});
+
+test("a completed mission can be replayed immediately", async ({ page }) => {
+  await page.clock.install();
+  await seedPlayer(page, { difficulty: "easy", spawnInterval: 100_000 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /begin mission/i }).click();
+  await page.getByRole("button", { name: /next/i }).click();
+  await page.getByRole("button", { name: /start level/i }).click();
+
+  await page.clock.runFor(64_000);
+  await expect(page.getByRole("heading", { name: /sector secured/i })).toBeVisible();
+  await page.getByRole("button", { name: /replay level/i }).click();
+
+  await expect(page.getByRole("heading", { name: /sector secured/i })).toBeHidden();
+  await expect(page.locator(".mission-entry")).toContainText("Training Station");
+  await expect(page.getByText("01:00", { exact: true })).toBeVisible();
 });

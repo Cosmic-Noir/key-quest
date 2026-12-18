@@ -5,6 +5,7 @@ import ScoreCard from "./ScoreCard";
 const defaultProps = {
   accuracy: 97,
   handleLevelSelection: jest.fn(),
+  handleReplayLevel: jest.fn(),
   levelImage: "level.png",
   levelName: "Galactic Core",
   levelScore: 2272,
@@ -24,6 +25,9 @@ test("shows a themed success summary and returns to level selection", () => {
   expect(screen.getByText("Galactic Core")).toBeInTheDocument();
   expect(screen.getByText("Mission grade")).toBeInTheDocument();
   expect(screen.getByText("14×")).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: /replay level/i }));
+  expect(defaultProps.handleReplayLevel).toHaveBeenCalledTimes(1);
 
   fireEvent.click(screen.getByRole("button", { name: /select another level/i }));
   expect(defaultProps.handleLevelSelection).toHaveBeenCalledTimes(1);

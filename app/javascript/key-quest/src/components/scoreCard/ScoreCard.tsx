@@ -7,6 +7,7 @@ import type { MissionGrade } from "missionGrade";
 interface ScoreCardProps {
   accuracy: number;
   handleLevelSelection: () => void;
+  handleReplayLevel: () => void;
   levelImage: string;
   levelName: string;
   levelScore: number;
@@ -22,6 +23,7 @@ interface ScoreCardProps {
 const ScoreCard: React.FC<ScoreCardProps> = ({
   accuracy,
   handleLevelSelection,
+  handleReplayLevel,
   levelImage,
   levelName,
   levelScore,
@@ -83,9 +85,17 @@ const ScoreCard: React.FC<ScoreCardProps> = ({
           </div>
         </div>
 
-        <button className="score-card__action" onClick={handleLevelSelection}>
-          Select another level <span aria-hidden="true">→</span>
-        </button>
+        <div className="score-card__actions">
+          <button className="score-card__action" onClick={handleReplayLevel}>
+            Replay level <span aria-hidden="true">↻</span>
+          </button>
+          <button
+            className="score-card__action score-card__action--secondary"
+            onClick={handleLevelSelection}
+          >
+            Select another level <span aria-hidden="true">→</span>
+          </button>
+        </div>
       </div>
     </section>
   );

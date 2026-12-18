@@ -16,6 +16,7 @@ interface GameUIProps {
   handlePause: () => void;
   selectedLevel: number;
   handleLevelSelection: () => void;
+  handleReplayLevel: () => void;
 }
 
 const START_DELAY = 3000;
@@ -34,6 +35,7 @@ const GameUI: React.FC<GameUIProps> = ({
   handlePause,
   selectedLevel,
   handleLevelSelection,
+  handleReplayLevel,
 }) => {
   const { gameSettings } = useGameSettings();
   const { gameScores, updateGameScores } = useScoreTracking();
@@ -229,6 +231,7 @@ const GameUI: React.FC<GameUIProps> = ({
           <ScoreCard
             accuracy={accuracy}
             handleLevelSelection={handleLevelSelection}
+            handleReplayLevel={handleReplayLevel}
             levelImage={level.img}
             levelName={level.name}
             levelScore={totalLevelScore}
