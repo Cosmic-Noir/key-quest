@@ -1,7 +1,7 @@
 FROM node:22-bullseye AS node
 
-# Use Ruby 3.1.3 as the base image
-FROM ruby:3.1.3
+# Use Ruby 3.1.7 as the base image
+FROM ruby:3.1.7
 
 # Label with the version number
 LABEL version="0.1.0"
