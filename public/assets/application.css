@@ -1,3 +1,5 @@
+@charset "UTF-8";
+
 /* app/javascript/key-quest/src/components/advancedSettings/advancedSettings.sass */
 .advanced-settings {
   text-align: left;
@@ -321,7 +323,7 @@
   max-height: 38%;
   object-fit: contain;
   opacity: 0.72;
-  filter: drop-shadow(0 0 18px rgba(97, 216, 255, 0.16));
+  filter: drop-shadow(0 0 18px rgb(var(--level-accent, 97 216 255)/0.24));
 }
 .image-0 {
   width: clamp(56px, min(8vw, 18dvh), 125px);
@@ -625,7 +627,8 @@ li.hg-candidate-box-list-item:active {
   width: 90%;
   left: 5%;
   bottom: 20px;
-  background-color: #10a0df;
+  background-color: rgb(var(--level-keyboard, 16 160 223)/0.9);
+  box-shadow: 0 0 34px rgb(var(--level-accent, 97 216 255)/0.2);
   opacity: 0.9;
 }
 .react-simple-keyboard .highlight {
@@ -2011,12 +2014,416 @@ li.hg-candidate-box-list-item:active {
     background-color: #10a0df;
   }
 }
-.countdown {
+.mission-theme {
+  --level-accent: 97 216 255;
+  --level-secondary: 167 227 255;
+  --level-target: 235 251 255;
+  --level-keyboard: 16 160 223;
+  --level-panel: 3 35 63;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      circle at 50% 48%,
+      rgb(var(--level-accent)/0.08),
+      transparent 52%),
+    #00091c;
+}
+.mission-theme > .gameContainer {
+  z-index: 1;
+}
+.mission-theme--training {
+  --level-accent: 97 216 255;
+  --level-secondary: 179 238 255;
+  --level-target: 231 250 255;
+  --level-keyboard: 16 160 223;
+  --level-panel: 3 35 63;
+}
+.mission-theme--asteroid {
+  --level-accent: 255 174 77;
+  --level-secondary: 255 222 150;
+  --level-target: 255 242 211;
+  --level-keyboard: 133 72 31;
+  --level-panel: 48 25 16;
+}
+.mission-theme--nebula {
+  --level-accent: 180 116 255;
+  --level-secondary: 107 226 255;
+  --level-target: 245 231 255;
+  --level-keyboard: 88 51 143;
+  --level-panel: 35 17 72;
+}
+.mission-theme--cipher {
+  --level-accent: 89 246 188;
+  --level-secondary: 124 255 229;
+  --level-target: 221 255 242;
+  --level-keyboard: 15 111 91;
+  --level-panel: 4 49 45;
+}
+.mission-theme--core {
+  --level-accent: 255 102 92;
+  --level-secondary: 255 214 108;
+  --level-target: 255 238 218;
+  --level-keyboard: 139 45 48;
+  --level-panel: 57 16 32;
+}
+.level-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.level-atmosphere::before,
+.level-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+}
+.mission-theme--training .level-atmosphere {
+  background:
+    radial-gradient(
+      circle at 78% 20%,
+      rgba(65, 177, 223, 0.14),
+      transparent 30%),
+    linear-gradient(rgba(5, 31, 58, 0.78), rgba(0, 9, 28, 0.94));
+}
+.mission-theme--training .level-atmosphere::before {
+  background-image:
+    linear-gradient(rgba(97, 216, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      rgba(97, 216, 255, 0.06) 1px,
+      transparent 1px);
+  background-size: 54px 54px;
+  transform: perspective(420px) rotateX(58deg) translateY(18%);
+  transform-origin: center bottom;
+}
+.mission-theme--training .level-atmosphere::after {
+  inset: 18% 10% auto auto;
+  width: min(34vw, 430px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(97, 216, 255, 0.14);
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      from 0deg,
+      transparent 0 78%,
+      rgba(97, 216, 255, 0.18) 88%,
+      transparent 94%);
+  animation: station-radar 12s linear infinite;
+}
+.mission-theme--asteroid .level-atmosphere {
+  background:
+    radial-gradient(
+      circle at 20% 28%,
+      rgba(153, 72, 34, 0.24),
+      transparent 34%),
+    linear-gradient(
+      145deg,
+      #180d14,
+      #080915 58%,
+      #120b0d);
+}
+.mission-theme--asteroid .level-atmosphere::before {
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(255, 210, 146, 0.38) 0 1px,
+      transparent 1.8px),
+    radial-gradient(
+      circle,
+      rgba(255, 148, 63, 0.2) 0 1.5px,
+      transparent 2px);
+  background-size: 83px 67px, 137px 109px;
+  animation: asteroid-drift 18s linear infinite;
+}
+.mission-theme--asteroid .level-atmosphere::after {
+  background:
+    repeating-linear-gradient(
+      112deg,
+      transparent 0 12%,
+      rgba(255, 174, 77, 0.025) 12.2% 12.5%,
+      transparent 12.7% 26%);
+  transform: translateX(8%);
+}
+.mission-theme--nebula .level-atmosphere {
+  background: #090822;
+}
+.mission-theme--nebula .level-atmosphere::before {
+  inset: -30%;
+  background:
+    radial-gradient(
+      ellipse at 25% 45%,
+      rgba(89, 215, 255, 0.24),
+      transparent 28%),
+    radial-gradient(
+      ellipse at 70% 36%,
+      rgba(191, 86, 255, 0.3),
+      transparent 30%),
+    radial-gradient(
+      ellipse at 55% 76%,
+      rgba(255, 89, 191, 0.16),
+      transparent 26%);
+  filter: blur(24px);
+  animation: nebula-breathe 9s ease-in-out infinite alternate;
+}
+.mission-theme--nebula .level-atmosphere::after {
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.7) 0 1px,
+      transparent 1.5px),
+    radial-gradient(
+      circle,
+      rgba(107, 226, 255, 0.52) 0 1px,
+      transparent 1.5px);
+  background-size: 123px 101px, 187px 149px;
+  opacity: 0.55;
+}
+.mission-theme--cipher .level-atmosphere {
+  background:
+    radial-gradient(
+      circle at 65% 48%,
+      rgba(28, 170, 134, 0.14),
+      transparent 37%),
+    linear-gradient(
+      135deg,
+      #021719,
+      #030b18 68%,
+      #071b21);
+}
+.mission-theme--cipher .level-atmosphere::before {
+  background-image:
+    linear-gradient(rgba(89, 246, 188, 0.05) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      rgba(89, 246, 188, 0.05) 1px,
+      transparent 1px);
+  background-size: 38px 38px;
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      #000 18%,
+      #000 82%,
+      transparent);
+  animation: cipher-scan 8s linear infinite;
+}
+.mission-theme--cipher .level-atmosphere::after {
+  content: "\2301  01  \2234   10  \25c7   11  \232c   00  \25b3   01  \27e1   10";
+  inset: 12% -8% auto;
+  color: rgba(89, 246, 188, 0.1);
+  font-family: monospace;
+  font-size: clamp(1.2rem, 3.2vw, 3.4rem);
+  letter-spacing: 0.55em;
+  white-space: nowrap;
+  animation: cipher-stream 14s linear infinite;
+}
+.mission-theme--core .level-atmosphere {
+  background:
+    radial-gradient(
+      circle at 52% 48%,
+      rgba(255, 215, 99, 0.16),
+      transparent 13%),
+    radial-gradient(
+      circle at 52% 48%,
+      rgba(255, 70, 112, 0.2),
+      transparent 34%),
+    linear-gradient(
+      145deg,
+      #22091e,
+      #080817 62%,
+      #160915);
+}
+.mission-theme--core .level-atmosphere::before {
+  inset: 8% 20%;
+  border: 1px solid rgba(255, 205, 92, 0.1);
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(
+      circle,
+      transparent 0 9%,
+      rgba(255, 102, 92, 0.045) 9.4% 9.8%,
+      transparent 10.2% 16%);
+  animation: core-rotation 18s linear infinite;
+}
+.mission-theme--core .level-atmosphere::after {
+  background:
+    conic-gradient(
+      from 40deg at 52% 48%,
+      transparent,
+      rgba(255, 196, 91, 0.08),
+      transparent 20%,
+      rgba(255, 77, 122, 0.08),
+      transparent 50%);
+  animation: core-rotation 28s linear infinite reverse;
+}
+.mission-theme--overdrive .level-atmosphere {
+  filter: brightness(1.18) saturate(1.16);
+}
+.mission-theme--surge-active .level-atmosphere {
+  animation: atmosphere-surge 1.4s ease-in-out infinite alternate;
+}
+.mission-entry {
   position: absolute;
   top: 50%;
   left: 50%;
-  font-size: 5rem;
-  animation: pulse-blue 1s infinite;
+  z-index: 8;
+  min-width: min(520px, 100vw - 48px);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 22px 32px;
+  border-block: 1px solid rgb(var(--level-accent)/0.42);
+  color: white;
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgb(var(--level-panel)/0.88) 18% 82%,
+      transparent);
+  text-align: center;
+  text-shadow: 0 0 18px rgb(var(--level-accent)/0.46);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.mission-entry strong {
+  font-size: clamp(1.35rem, 3.4vw, 2.6rem);
+  letter-spacing: 0.06em;
+}
+.mission-entry__eyebrow {
+  color: rgb(var(--level-accent));
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.mission-entry__countdown {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border: 1px solid rgb(var(--level-accent)/0.6);
+  border-radius: 50%;
+  color: rgb(var(--level-secondary));
+  font-size: 1.1rem;
+  font-weight: 900;
+  box-shadow: 0 0 18px rgb(var(--level-accent)/0.24);
+}
+.mission-theme .hudLabel,
+.mission-theme .comboReadout,
+.mission-theme .reactorLabel {
+  color: rgb(var(--level-accent));
+}
+.mission-theme .timeProgress {
+  stroke: rgb(var(--level-accent));
+}
+.mission-theme .reactorTrack {
+  border-color: rgb(var(--level-accent)/0.38);
+  background: rgb(var(--level-panel)/0.84);
+}
+.mission-theme .reactorCharge {
+  background:
+    linear-gradient(
+      90deg,
+      rgb(var(--level-accent)),
+      rgb(var(--level-secondary)));
+  box-shadow: 0 0 12px rgb(var(--level-accent)/0.65);
+}
+.mission-theme .gameArea::before {
+  background: rgb(var(--level-accent));
+  box-shadow: 0 0 20px rgb(var(--level-accent)/0.48);
+}
+.mission-theme .word,
+.mission-theme .letter {
+  color: rgb(var(--level-target));
+  text-shadow:
+    0 0 5px rgb(var(--level-accent)),
+    0 0 16px rgb(var(--level-accent)/0.78),
+    0 0 28px rgb(var(--level-accent)/0.36);
+}
+.mission-theme .word:not(.active):not(.pop) {
+  padding: 0.08em 0.22em;
+  border: 1px solid rgb(var(--level-accent)/0.24);
+  border-radius: 0.32em;
+  background: rgb(var(--level-panel)/0.55);
+}
+.mission-theme .word.active {
+  border-color: rgb(var(--level-accent)/0.9);
+  background: rgb(var(--level-panel)/0.88);
+  box-shadow: 0 0 0 3px rgb(var(--level-accent)/0.14), 0 0 18px rgb(var(--level-accent)/0.5);
+}
+.mission-theme .word.active .isInWord {
+  color: rgb(var(--level-target));
+  text-shadow: 0 0 7px rgb(var(--level-accent)/0.8);
+}
+.mission-theme--asteroid .word:not(.active):not(.pop) {
+  border-radius: 0.12em;
+  transform: skewX(-2deg);
+}
+.mission-theme--nebula .word:not(.active):not(.pop) {
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(64, 28, 116, 0.72),
+      rgba(24, 78, 120, 0.5));
+}
+.mission-theme--cipher .word:not(.active):not(.pop) {
+  border-radius: 0;
+  border-inline-width: 3px 1px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(4, 74, 62, 0.72),
+      rgba(2, 28, 33, 0.52));
+}
+.mission-theme--core .word:not(.active):not(.pop) {
+  border-radius: 0.15em 0.65em 0.15em 0.65em;
+  background:
+    linear-gradient(
+      110deg,
+      rgba(82, 20, 39, 0.78),
+      rgba(45, 18, 55, 0.58));
+}
+@keyframes station-radar {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes asteroid-drift {
+  to {
+    background-position: -220px 90px, -360px 160px;
+  }
+}
+@keyframes nebula-breathe {
+  to {
+    transform: translate3d(3%, -2%, 0) scale(1.08);
+  }
+}
+@keyframes cipher-scan {
+  to {
+    background-position: 0 76px, 76px 0;
+  }
+}
+@keyframes cipher-stream {
+  to {
+    transform: translateX(-24%);
+  }
+}
+@keyframes core-rotation {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes atmosphere-surge {
+  to {
+    filter: brightness(1.22) saturate(1.24);
+  }
 }
 .mission-summary {
   position: absolute;
@@ -2032,6 +2439,13 @@ li.hg-candidate-box-list-item:active {
       rgba(16, 160, 223, 0.11),
       rgba(0, 9, 28, 0.22) 55%,
       rgba(0, 9, 28, 0.54));
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-atmosphere,
+  .level-atmosphere::before,
+  .level-atmosphere::after {
+    animation: none !important;
+  }
 }
 
 /* app/javascript/key-quest/src/components/soundSettings/soundSettings.sass */
