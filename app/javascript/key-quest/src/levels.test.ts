@@ -25,6 +25,16 @@ test("every level uses varied background decorations", () => {
   });
 });
 
+test("every level has a distinct atmosphere theme", () => {
+  expect(levels.map((level) => level.theme)).toEqual([
+    "training",
+    "asteroid",
+    "nebula",
+    "cipher",
+    "core",
+  ]);
+});
+
 test("mission durations grow after training and authored banks cover expected demand", () => {
   expect(levels.map((level) => level.durationSeconds)).toEqual([60, 70, 75, 80, 90]);
 

@@ -82,6 +82,13 @@ test("a new player chooses a rank and launches Training Station", async ({ page 
   await expect(page.locator("input[name=level]:disabled")).toHaveCount(4);
 
   await page.getByRole("button", { name: /start level/i }).click();
+  await expect(page.locator(".mission-theme")).toHaveAttribute(
+    "data-level-theme",
+    "training"
+  );
+  await expect(page.locator(".mission-entry")).toContainText(
+    /Sector 1 · Inbound\s*Training Station/
+  );
   await expect(page.getByRole("progressbar", { name: /force field/i })).toBeVisible();
   await expect(page.getByText("01:00", { exact: true })).toBeVisible();
 });
@@ -97,6 +104,13 @@ test("a returning player launches Galactic Core and can pause and resume", async
   await expect(page.locator("#level-4")).toBeChecked();
   await expect(page.getByText("Destination selected")).toBeVisible();
   await page.getByRole("button", { name: /start level/i }).click();
+  await expect(page.locator(".mission-theme")).toHaveAttribute(
+    "data-level-theme",
+    "core"
+  );
+  await expect(page.locator(".mission-entry")).toContainText(
+    /Sector 5 · Inbound\s*Galactic Core/
+  );
   await expect(page.getByText("01:30", { exact: true })).toBeVisible();
 
   await page.keyboard.press("Escape");

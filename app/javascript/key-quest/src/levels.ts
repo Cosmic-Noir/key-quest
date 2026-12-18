@@ -314,8 +314,11 @@ export interface SurgeConfig {
   words: LevelWords;
 }
 
+export type LevelTheme = 'training' | 'asteroid' | 'nebula' | 'cipher' | 'core';
+
 export interface Level {
   name: string;
+  theme: LevelTheme;
   durationSeconds: number;
   words: LevelWords; // Use Difficulty type here
   letters: string[]; 
@@ -339,6 +342,7 @@ export const getSurgePhase = (level: Level, timeRemaining: number): SurgePhase =
 const levels: Level[] = [
   {
     name: "Training Station",
+    theme: "training",
     durationSeconds: 60,
     words: LEVEL_ONE_WORDS,
     letters: ALL_LETTERS,
@@ -353,6 +357,7 @@ const levels: Level[] = [
   },
   {
     name: "Lexicon Asteroid Belt",
+    theme: "asteroid",
     durationSeconds: 70,
     words: LEVEL_TWO_WORDS,
     letters: ALL_LETTERS,
@@ -367,6 +372,7 @@ const levels: Level[] = [
   },
   {
     name: "Nebula of Numbers",
+    theme: "nebula",
     durationSeconds: 75,
     words: LEVEL_THREE_WORDS,
     letters: ALL_NUMBERS,
@@ -381,6 +387,7 @@ const levels: Level[] = [
   },
   {
     name: "Interstellar Symbol Decryption",
+    theme: "cipher",
     durationSeconds: 80,
     words: LEVEL_FOUR_WORDS,
     letters: ALL_SYMBOLS,
@@ -402,6 +409,7 @@ const levels: Level[] = [
   },
   {
     name: "Galactic Core",
+    theme: "core",
     durationSeconds: 90,
     words: LEVEL_FIVE_WORDS,
     letters: ALL_CHARACTERS,

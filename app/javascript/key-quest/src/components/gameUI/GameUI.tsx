@@ -62,6 +62,12 @@ const GameUI: React.FC<GameUIProps> = ({
   const [isTutorialPaused, setIsTutorialPaused] = useState(false);
   const [isTutorialSafetyFocused, setIsTutorialSafetyFocused] = useState(false);
   const surgePhase = getSurgePhase(level, timer);
+  const missionThemeClass = [
+    "mission-theme",
+    `mission-theme--${level.theme}`,
+    arcadeState.isOverdrive ? "mission-theme--overdrive" : "",
+    surgePhase !== "standard" ? `mission-theme--surge-${surgePhase}` : "",
+  ].filter(Boolean).join(" ");
 
   // Start delay before the level begins
   // Todo - Show cute countdown before level starts
@@ -216,7 +222,8 @@ const GameUI: React.FC<GameUIProps> = ({
   }, []);
 
   return (
-    <>
+    <div className={missionThemeClass} data-level-theme={level.theme}>
+      <div className="level-atmosphere" aria-hidden="true" />
       {showLevelComplete ? (
         <div className="mission-summary fade-in">
           <ScoreCard
@@ -252,9 +259,13 @@ const GameUI: React.FC<GameUIProps> = ({
           />
           <div className={`gameContainer fade-in${isTutorialSafetyFocused ? " tutorial-safety-focus" : ""}`}>
             {countdown > 0 && (
-              <div className="space-themed-header-text countdown fade-in pop">
-                {countdown}
-              </div>
+              <section className="mission-entry fade-in" aria-live="polite">
+                <span className="mission-entry__eyebrow">
+                  Sector {selectedLevel + 1} · Inbound
+                </span>
+                <strong>{level.name}</strong>
+                <span className="mission-entry__countdown">{countdown}</span>
+              </section>
             )}
             <Person />
             <GameArea
@@ -274,7 +285,7 @@ const GameUI: React.FC<GameUIProps> = ({
           </div>
         </>
       )}
-    </>
+    </div>
   );
 };
 
