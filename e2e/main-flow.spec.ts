@@ -93,7 +93,7 @@ test("a new player chooses a rank and launches Training Station", async ({ page 
   await expect(page.getByText("01:00", { exact: true })).toBeVisible();
 });
 
-test("targets start beyond the right edge at the original scroll speed", async ({ page }) => {
+test("themed targets start beyond their trail at the original scroll speed", async ({ page }) => {
   await seedPlayer(page, { difficulty: "medium", spawnInterval: 1000 });
   await page.goto("/");
   await page.addStyleTag({
@@ -104,34 +104,129 @@ test("targets start beyond the right edge at the original scroll speed", async (
   await page.getByRole("button", { name: /next/i }).click();
   await page.getByRole("button", { name: /start level/i }).click();
 
-  const gameArea = page.locator(".gameArea");
   const target = page.locator('[data-index="0"]');
   await expect(target).toBeAttached({ timeout: 10_000 });
 
-  const [gameAreaBox, targetBox, motion] = await Promise.all([
-    gameArea.boundingBox(),
-    target.boundingBox(),
-    target.evaluate((element) => {
-      const effect = element.getAnimations()[0]?.effect as KeyframeEffect;
-      return {
-        duration: effect?.getTiming().duration,
-        frames: effect?.getKeyframes().map((frame) => ({
-          right: frame.right,
-          translate: frame.translate,
-        })),
-      };
-    }),
-  ]);
+  const geometry = await target.evaluate((element) => {
+    const gameArea = document.querySelector(".gameArea")!.getBoundingClientRect();
+    const targetBox = element.getBoundingClientRect();
+    const effect = element.getAnimations()[0].effect as KeyframeEffect;
+    const duration = Number(effect.getTiming().duration);
 
-  expect(gameAreaBox).not.toBeNull();
-  expect(targetBox).not.toBeNull();
-  expect(Math.abs(targetBox!.x - (gameAreaBox!.x + gameAreaBox!.width))).toBeLessThan(2);
-  expect(motion.duration).toBe(10_000);
-  expect(motion.frames).toEqual([
-    expect.objectContaining({ right: "0px", translate: "100%" }),
+    return {
+      bodyImage: getComputedStyle(element, "::after").backgroundImage,
+      duration,
+      frames: effect.getKeyframes().map((frame) => ({
+        right: frame.right,
+        translate: frame.translate,
+      })),
+      offscreenBy: targetBox.left - gameArea.right,
+      originalSpeed: gameArea.width / 10_000,
+      themedSpeed: (gameArea.width * 1.24) / duration,
+      trailWidth: Number.parseFloat(getComputedStyle(element, "::before").width),
+    };
+  });
+
+  expect(geometry.bodyImage).toMatch(/trainingTarget(?:Letter|Word)-[A-Z0-9]+\.png/);
+  expect(geometry.offscreenBy).toBeGreaterThan(geometry.trailWidth);
+  expect(geometry.duration).toBe(12_400);
+  expect(geometry.themedSpeed).toBeCloseTo(geometry.originalSpeed, 5);
+  expect(geometry.frames).toEqual([
+    expect.objectContaining({ right: "-24%", translate: "100%" }),
     expect.objectContaining({ right: "100%", translate: "100%" }),
   ]);
 });
+
+test("training word carrier keeps its size and image when typing begins", async ({ page }) => {
+  await seedPlayer(page, { difficulty: "medium", spawnInterval: 100_000 });
+  await page.addInitScript(() => {
+    Math.random = () => 0.99;
+  });
+  await page.goto("/");
+
+  await page.getByRole("button", { name: /begin mission/i }).click();
+  await page.getByRole("button", { name: /next/i }).click();
+  await page.getByRole("button", { name: /start level/i }).click();
+
+  await expect(page.getByRole("heading", { name: /follow the flight keyboard/i })).toBeVisible({
+    timeout: 15_000,
+  });
+  const target = page.locator(".word").first();
+  const firstLetter = await target.locator(".isInWord").first().textContent();
+  const before = await target.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return {
+      background: style.backgroundColor,
+      bodyImage: getComputedStyle(element, "::after").backgroundImage,
+      border: style.borderTopWidth,
+      height: box.height,
+      width: box.width,
+    };
+  });
+
+  await page.keyboard.press(firstLetter!);
+  await expect(target).toHaveClass(/active/);
+  const after = await target.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return {
+      background: style.backgroundColor,
+      bodyImage: getComputedStyle(element, "::after").backgroundImage,
+      border: style.borderTopWidth,
+      height: box.height,
+      width: box.width,
+    };
+  });
+
+  expect(before.width).toBeGreaterThanOrEqual(224);
+  expect(after.width).toBeCloseTo(before.width, 5);
+  expect(after.height).toBeCloseTo(before.height, 5);
+  expect(after.bodyImage).toBe(before.bodyImage);
+  expect(before.border).toBe("0px");
+  expect(after.border).toBe("0px");
+  expect(before.background).toBe("rgba(0, 0, 0, 0)");
+  expect(after.background).toBe("rgba(0, 0, 0, 0)");
+});
+
+for (const level of [
+  { name: "Training Station", theme: "training", asset: "trainingTarget" },
+  { name: "Nebula of Numbers", theme: "nebula", asset: "nebulaTarget" },
+  { name: "Interstellar Symbol Decryption", theme: "cipher", asset: "cipherTarget" },
+  { name: "Galactic Core", theme: "core", asset: "coreTarget" },
+]) {
+  test(`${level.name} targets use their own body and animated trail`, async ({ page }) => {
+    await seedPlayer(page, {
+      highestLevelUnlocked: 4,
+      difficulty: "medium",
+      spawnInterval: 1000,
+    });
+    await page.goto("/");
+
+    await page.getByRole("button", { name: /begin mission/i }).click();
+    await page.getByRole("button", { name: /next/i }).click();
+    if (level.theme !== "training") {
+      await page.getByText(level.name, { exact: true }).click();
+    }
+    await page.getByRole("button", { name: /start level/i }).click();
+
+    const target = page.locator('[data-index="0"]');
+    await expect(target).toBeAttached({ timeout: 10_000 });
+
+    const targetStyle = await target.evaluate((element) => ({
+      bodyImage: getComputedStyle(element, "::after").backgroundImage,
+      trailAnimation: getComputedStyle(element, "::before").animationName,
+    }));
+    await page.waitForTimeout(100);
+    const settledBodyImage = await target.evaluate(
+      (element) => getComputedStyle(element, "::after").backgroundImage
+    );
+
+    expect(targetStyle.bodyImage).toContain(level.asset);
+    expect(settledBodyImage).toBe(targetStyle.bodyImage);
+    expect(targetStyle.trailAnimation).not.toBe("none");
+  });
+}
 
 test("comet targets start beyond their trail at the original scroll speed", async ({ page }) => {
   await seedPlayer(page, {
