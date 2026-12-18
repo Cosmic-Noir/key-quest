@@ -2114,8 +2114,8 @@ li.hg-candidate-box-list-item:active {
   transform-origin: center bottom;
 }
 .mission-theme--training .level-atmosphere::after {
-  inset: 14% auto auto 50%;
-  width: clamp(260px, min(38vw, 58dvh), 500px);
+  inset: 44% auto auto 50%;
+  width: min(94vw, 1200px);
   aspect-ratio: 1;
   border: 1px solid rgba(179, 238, 255, 0.24);
   border-radius: 50%;
@@ -2128,15 +2128,19 @@ li.hg-candidate-box-list-item:active {
       rgba(97, 216, 255, 0.1) 34.3% 34.7%,
       transparent 35% 49%,
       rgba(97, 216, 255, 0.08) 49.3% 49.7%,
-      transparent 50%),
+      transparent 50% 66%,
+      rgba(179, 238, 255, 0.07) 66.2% 66.5%,
+      transparent 66.8% 82%,
+      rgba(97, 216, 255, 0.06) 82.2% 82.5%,
+      transparent 82.8%),
     conic-gradient(
       from 0deg,
       transparent 0 72%,
-      rgba(179, 238, 255, 0.22) 82%,
+      rgba(179, 238, 255, 0.18) 82%,
       transparent 91%);
-  box-shadow: inset 0 0 60px rgba(65, 177, 223, 0.08), 0 0 48px rgba(65, 177, 223, 0.1);
-  opacity: 0.72;
-  transform: translateX(-50%);
+  box-shadow: inset 0 0 110px rgba(65, 177, 223, 0.08), 0 0 72px rgba(65, 177, 223, 0.1);
+  opacity: 0.62;
+  transform: translate(-50%, -50%);
   animation: station-radar 16s linear infinite;
 }
 .mission-theme--asteroid .level-atmosphere {
@@ -2416,7 +2420,7 @@ li.hg-candidate-box-list-item:active {
 }
 @keyframes station-radar {
   to {
-    transform: translateX(-50%) rotate(1turn);
+    transform: translate(-50%, -50%) rotate(1turn);
   }
 }
 @keyframes asteroid-drift {
