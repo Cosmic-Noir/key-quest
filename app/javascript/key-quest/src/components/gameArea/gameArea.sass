@@ -84,7 +84,16 @@
   height: 100%
   z-index: -1
   filter: blur(10px)
-  background: var(--after-background, blue)
+  background: var(--force-field-color, blue)
+  box-shadow: 0 0 20px var(--force-field-glow, rgba(65, 177, 223, .48))
+
+.gameArea.collision-damage
+  --force-field-color: #ff3f52
+  --force-field-glow: rgba(255, 63, 82, .95)
+
+.gameArea.collision-absorbed
+  --force-field-color: #62f6c6
+  --force-field-glow: rgba(98, 246, 198, .9)
 
 .gameArea.overdrive::before
   background: #ffe36e
@@ -237,9 +246,6 @@
   100%
     opacity: 0
     transform: translate(-50%, -50%) scale(1)
-
-.collision.gameArea::before
-  background: red !important
 
 .tutorial-backdrop
   position: fixed

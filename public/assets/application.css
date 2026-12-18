@@ -1057,7 +1057,16 @@ li.hg-candidate-box-list-item:active {
   height: 100%;
   z-index: -1;
   filter: blur(10px);
-  background: var(--after-background, blue);
+  background: var(--force-field-color, blue);
+  box-shadow: 0 0 20px var(--force-field-glow, rgba(65, 177, 223, 0.48));
+}
+.gameArea.collision-damage {
+  --force-field-color: #ff3f52;
+  --force-field-glow: rgba(255, 63, 82, .95);
+}
+.gameArea.collision-absorbed {
+  --force-field-color: #62f6c6;
+  --force-field-glow: rgba(98, 246, 198, .9);
 }
 .gameArea.overdrive::before {
   background: #ffe36e;
@@ -1260,9 +1269,6 @@ li.hg-candidate-box-list-item:active {
     opacity: 0;
     transform: translate(-50%, -50%) scale(1);
   }
-}
-.collision.gameArea::before {
-  background: red !important;
 }
 .tutorial-backdrop {
   position: fixed;
@@ -2363,8 +2369,8 @@ li.hg-candidate-box-list-item:active {
   box-shadow: 0 0 12px rgb(var(--level-accent)/0.65);
 }
 .mission-theme .gameArea::before {
-  background: rgb(var(--level-accent));
-  box-shadow: 0 0 20px rgb(var(--level-accent)/0.48);
+  background: var(--force-field-color, rgb(var(--level-accent)));
+  box-shadow: 0 0 20px var(--force-field-glow, rgb(var(--level-accent)/0.48));
 }
 .mission-theme .word,
 .mission-theme .letter {
@@ -2389,6 +2395,18 @@ li.hg-candidate-box-list-item:active {
 .mission-theme .word.active .isInWord {
   color: rgb(var(--level-target));
   text-shadow: 0 0 7px rgb(var(--level-accent)/0.8);
+}
+.mission-theme .word.active .isInWord.typedInWord {
+  color: #10283d;
+  opacity: 0.82;
+  -webkit-text-stroke: 0.35px rgba(255, 255, 255, 0.8);
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.72);
+}
+.mission-theme .word.active .isInWord.highlighted {
+  color: #08223a;
+  opacity: 1;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
 }
 .mission-theme--training .word:not(.active):not(.pop),
 .mission-theme--training .word.active:not(.pop),

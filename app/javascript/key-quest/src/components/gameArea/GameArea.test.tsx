@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import GameArea from "./GameArea";
 import {
+  fizzleSound,
   freezeSound,
   mistypeSound,
   pulseSound,
@@ -281,11 +282,12 @@ test("releases an active word when it collides so another word can be selected",
     return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
   });
 
+  const setHealth = jest.fn();
   render(
     <GameArea
       health={80}
       isPaused={false}
-      setHealth={jest.fn()}
+      setHealth={setHealth}
       setLevelScore={jest.fn()}
       onTotalKeystrokesChange={jest.fn()}
       onCorrectKeystrokesChange={jest.fn()}
@@ -303,8 +305,14 @@ test("releases an active word when it collides so another word can be selected",
   hasCollided = true;
   act(() => jest.advanceTimersByTime(100));
   expect(document.querySelector(".word")).not.toHaveClass("active");
+  expect(document.querySelector(".word")).toHaveClass("fizzle");
+  expect(document.querySelector(".gameArea")).toHaveClass("collision-damage");
+  expect(fizzleSound).toHaveBeenCalledWith(0.5);
+  expect(setHealth).toHaveBeenCalledTimes(1);
+  expect(setHealth.mock.calls[0][0](80)).toBe(75);
 
   act(() => jest.advanceTimersByTime(500));
+  expect(document.querySelector(".gameArea")).not.toHaveClass("collision-damage");
   hasCollided = false;
   act(() => jest.advanceTimersByTime(400));
 
@@ -396,6 +404,8 @@ test("stores a full-health SHIELD as buffer armor and spends it on collision", (
   shouldCollide = true;
   act(() => jest.advanceTimersByTime(100));
   expect(setHealth).not.toHaveBeenCalled();
+  expect(document.querySelector(".gameArea")).toHaveClass("collision-absorbed");
+  expect(fizzleSound).toHaveBeenCalledWith(0.5);
   expect(onArcadeStateChange).toHaveBeenCalledWith(
     expect.objectContaining({ shieldBuffer: 5 })
   );
@@ -587,11 +597,12 @@ test("keeps a collided letter in its scrolling position while it fades", () => {
     return { left, right: left + 20, top: 0, bottom: 20, width: 20, height: 20, x: left, y: 0, toJSON: () => ({}) };
   });
 
+  const setHealth = jest.fn();
   render(
     <GameArea
       health={100}
       isPaused={false}
-      setHealth={jest.fn()}
+      setHealth={setHealth}
       setLevelScore={jest.fn()}
       onTotalKeystrokesChange={jest.fn()}
       onCorrectKeystrokesChange={jest.fn()}
@@ -606,8 +617,11 @@ test("keeps a collided letter in its scrolling position while it fades", () => {
   expect(letter).toHaveClass("scroll-speed-8");
 
   hasCollided = true;
-  act(() => jest.advanceTimersByTime(100));
+  act(() => jest.advanceTimersByTime(16));
   expect(letter).toHaveClass("scroll-speed-8", "fizzle");
+  expect(document.querySelector(".gameArea")).toHaveClass("collision-damage");
+  expect(fizzleSound).toHaveBeenCalledWith(0.5);
+  expect(setHealth.mock.calls[0][0](100)).toBe(95);
 
   act(() => jest.advanceTimersByTime(499));
   expect(letter).toBeInTheDocument();

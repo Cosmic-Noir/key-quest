@@ -36,6 +36,7 @@ interface GameElement {
 
 type PowerUp = "shield" | "freeze" | "pulse";
 type FreezePhase = "freezing" | "frozen" | "thawing";
+type CollisionFeedback = "damage" | "absorbed" | null;
 
 interface PulseWave {
   radius: number;
@@ -123,6 +124,8 @@ const GameArea: React.FC<GameAreaProps> = ({
   const [reactorCharge, setReactorCharge] = useState(0);
   const [shieldBuffer, setShieldBuffer] = useState(0);
   const [mistypedWordIndex, setMistypedWordIndex] = useState<number | null>(null);
+  const [collisionFeedback, setCollisionFeedback] =
+    useState<CollisionFeedback>(null);
   const [tutorialStage, setTutorialStage] = useState<TutorialStage>(
     tutorialEnabled ? "waiting" : null
   );
@@ -141,6 +144,9 @@ const GameArea: React.FC<GameAreaProps> = ({
   const freezeRemainingRef = useRef(FREEZE_DURATION);
   const freezeStartedAtRef = useRef<number | null>(null);
   const mistypeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const collisionFeedbackTimeoutRef =
+    useRef<ReturnType<typeof setTimeout> | null>(null);
+  const collidedIndexesRef = useRef(new Set<number>());
 
   useEffect(() => {
     elementsRef.current = elements;
@@ -175,6 +181,9 @@ const GameArea: React.FC<GameAreaProps> = ({
 
   useEffect(() => () => {
     if (mistypeTimeoutRef.current) clearTimeout(mistypeTimeoutRef.current);
+    if (collisionFeedbackTimeoutRef.current) {
+      clearTimeout(collisionFeedbackTimeoutRef.current);
+    }
   }, []);
 
   useEffect(() => {
@@ -571,16 +580,14 @@ const GameArea: React.FC<GameAreaProps> = ({
   };
 
   const triggerShieldCollisionEffect = (absorbedByBuffer = false) => {
-    const gameArea = document.querySelector(".gameArea") as HTMLElement | null;
-    if (gameArea) {
-      gameArea.style.setProperty(
-        "--after-background",
-        absorbedByBuffer ? "#62f6c6" : "red"
-      );
-      setTimeout(() => {
-        gameArea.style.removeProperty("--after-background");
-      }, 500);
+    setCollisionFeedback(absorbedByBuffer ? "absorbed" : "damage");
+    if (collisionFeedbackTimeoutRef.current) {
+      clearTimeout(collisionFeedbackTimeoutRef.current);
     }
+    collisionFeedbackTimeoutRef.current = setTimeout(() => {
+      setCollisionFeedback(null);
+      collisionFeedbackTimeoutRef.current = null;
+    }, 500);
   };
 
   useEffect(() => {
@@ -781,7 +788,13 @@ const GameArea: React.FC<GameAreaProps> = ({
         const gameAreaRect = gameArea.getBoundingClientRect();
         // Iterate over each game element to check for collision
         elements.forEach((el, index) => {
-          if (isFrozen || el.hasCollided || el.isPopping || !el.isVisible) return;
+          if (
+            isFrozen ||
+            collidedIndexesRef.current.has(index) ||
+            el.hasCollided ||
+            el.isPopping ||
+            !el.isVisible
+          ) return;
 
           const elementRef = document.querySelector(`[data-index="${index}"]`);
 
@@ -790,6 +803,7 @@ const GameArea: React.FC<GameAreaProps> = ({
             // Check if the element has collided with the GameArea edge
             // Todo - Check if element has been marked as `pop` so we don't collide correct characters
             if (elementRect.left <= gameAreaRect.left + 20) {
+              collidedIndexesRef.current.add(index);
               // Mark element as collided:
               setElements((prevElements) =>
                 prevElements.map((elem, idx) =>
@@ -829,8 +843,8 @@ const GameArea: React.FC<GameAreaProps> = ({
       }
     };
 
-    // Set an interval to repeatedly check for collisions
-    const interval = setInterval(checkCollision, 100);
+    // Match the render cadence so fast targets cannot skip the narrow barrier edge.
+    const interval = setInterval(checkCollision, 16);
     return () => clearInterval(interval);
   }, [elements, isFrozen, isGameplayPaused, setHealth, isFxSoundOn, fxVolume]);
 
@@ -912,7 +926,7 @@ const GameArea: React.FC<GameAreaProps> = ({
   };
 
   return (
-    <div className={`gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}${isTutorialPaused ? " tutorial-active" : ""}`}>
+    <div className={`gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}${isTutorialPaused ? " tutorial-active" : ""}${collisionFeedback ? ` collision-${collisionFeedback}` : ""}`}>
       {isTutorialPaused && (
         <div className="tutorial-backdrop" aria-hidden="true" />
       )}

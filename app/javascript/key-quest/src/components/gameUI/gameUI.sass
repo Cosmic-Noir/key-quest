@@ -206,8 +206,8 @@
     box-shadow: 0 0 12px rgb(var(--level-accent) / .65)
 
   .gameArea::before
-    background: rgb(var(--level-accent))
-    box-shadow: 0 0 20px rgb(var(--level-accent) / .48)
+    background: var(--force-field-color, rgb(var(--level-accent)))
+    box-shadow: 0 0 20px var(--force-field-glow, rgb(var(--level-accent) / .48))
 
   .word, .letter
     color: rgb(var(--level-target))
@@ -228,6 +228,18 @@
     .isInWord
       color: rgb(var(--level-target))
       text-shadow: 0 0 7px rgb(var(--level-accent) / .8)
+
+    .isInWord.typedInWord
+      color: #10283d
+      opacity: .82
+      -webkit-text-stroke: .35px rgba(255, 255, 255, .8)
+      text-shadow: 0 0 3px rgba(255, 255, 255, .72)
+
+    .isInWord.highlighted
+      color: #08223a
+      opacity: 1
+      -webkit-text-stroke: 0
+      text-shadow: none
 
 .mission-theme--training,
 .mission-theme--nebula,

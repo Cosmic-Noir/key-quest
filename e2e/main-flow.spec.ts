@@ -228,6 +228,104 @@ for (const level of [
   });
 }
 
+test("active Nebula words keep typed and highlighted letters readable", async ({ page }) => {
+  await seedPlayer(page, {
+    highestLevelUnlocked: 4,
+    difficulty: "medium",
+    spawnInterval: 100_000,
+  });
+  await page.addInitScript(() => {
+    Math.random = () => 0.99;
+  });
+  await page.goto("/");
+
+  await page.getByRole("button", { name: /begin mission/i }).click();
+  await page.getByRole("button", { name: /next/i }).click();
+  await page.getByText("Nebula of Numbers", { exact: true }).click();
+  await page.getByRole("button", { name: /start level/i }).click();
+
+  const target = page.locator(".word").first();
+  await target.waitFor({ state: "attached", timeout: 10_000 });
+  await page.waitForFunction(() => {
+    const target = document.querySelector(".word");
+    const area = document.querySelector(".gameArea");
+    if (!target || !area) return false;
+    return target.getBoundingClientRect().left < area.getBoundingClientRect().right;
+  });
+  const firstLetter = await target.locator(".isInWord").first().textContent();
+  await page.keyboard.press(firstLetter!);
+  await expect(target).toHaveClass(/active/);
+
+  const contrast = await target.evaluate((element) => {
+    const typed = getComputedStyle(element.querySelector(".typedInWord")!);
+    const highlighted = getComputedStyle(element.querySelector(".highlighted")!);
+    return {
+      highlightedBackground: highlighted.backgroundColor,
+      highlightedColor: highlighted.color,
+      highlightedOpacity: highlighted.opacity,
+      typedColor: typed.color,
+      typedOpacity: typed.opacity,
+    };
+  });
+
+  expect(contrast).toEqual({
+    highlightedBackground: "rgb(255, 230, 109)",
+    highlightedColor: "rgb(8, 34, 58)",
+    highlightedOpacity: "1",
+    typedColor: "rgb(16, 40, 61)",
+    typedOpacity: "0.82",
+  });
+});
+
+test("a barrier impact damages health, flashes red, plays audio, and fizzles the target", async ({ page }) => {
+  await seedPlayer(page, {
+    highestLevelUnlocked: 4,
+    difficulty: "medium",
+    spawnInterval: 100_000,
+  });
+  await page.addInitScript(() => {
+    Math.random = () => 0.99;
+    const testWindow = window as Window & { __playedAudio: string[] };
+    testWindow.__playedAudio = [];
+    HTMLMediaElement.prototype.play = function () {
+      testWindow.__playedAudio.push(this.currentSrc || this.src);
+      return Promise.resolve();
+    };
+  });
+  await page.goto("/");
+  await page.addStyleTag({
+    content: ".word, .letter { animation-duration: 2s !important; }",
+  });
+
+  await page.getByRole("button", { name: /begin mission/i }).click();
+  await page.getByRole("button", { name: /next/i }).click();
+  await page.getByText("Nebula of Numbers", { exact: true }).click();
+  await page.getByRole("button", { name: /start level/i }).click();
+
+  const gameArea = page.locator(".gameArea");
+  const target = page.locator(".word").first();
+  await target.waitFor({ state: "attached", timeout: 10_000 });
+  await expect(gameArea).toHaveClass(/collision-damage/, { timeout: 10_000 });
+  await expect(target).toHaveClass(/fizzle/);
+  await expect(page.getByText("95%", { exact: true })).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as Window & { __playedAudio: string[] }).__playedAudio.some(
+          (source) => source.includes("fizzle")
+        )
+      )
+    )
+    .toBe(true);
+  await expect
+    .poll(() =>
+      gameArea.evaluate(
+        (element) => getComputedStyle(element, "::before").backgroundColor
+      )
+    )
+    .toBe("rgb(255, 63, 82)");
+});
+
 test("comet targets start beyond their trail at the original scroll speed", async ({ page }) => {
   await seedPlayer(page, {
     highestLevelUnlocked: 2,

@@ -57277,6 +57277,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const [reactorCharge, setReactorCharge] = (0, import_react11.useState)(0);
     const [shieldBuffer, setShieldBuffer] = (0, import_react11.useState)(0);
     const [mistypedWordIndex, setMistypedWordIndex] = (0, import_react11.useState)(null);
+    const [collisionFeedback, setCollisionFeedback] = (0, import_react11.useState)(null);
     const [tutorialStage, setTutorialStage] = (0, import_react11.useState)(
       tutorialEnabled ? "waiting" : null
     );
@@ -57293,6 +57294,8 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     const freezeRemainingRef = (0, import_react11.useRef)(FREEZE_DURATION);
     const freezeStartedAtRef = (0, import_react11.useRef)(null);
     const mistypeTimeoutRef = (0, import_react11.useRef)(null);
+    const collisionFeedbackTimeoutRef = (0, import_react11.useRef)(null);
+    const collidedIndexesRef = (0, import_react11.useRef)(/* @__PURE__ */ new Set());
     (0, import_react11.useEffect)(() => {
       elementsRef.current = elements;
     }, [elements]);
@@ -57319,6 +57322,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
     }, [shieldBuffer]);
     (0, import_react11.useEffect)(() => () => {
       if (mistypeTimeoutRef.current) clearTimeout(mistypeTimeoutRef.current);
+      if (collisionFeedbackTimeoutRef.current) {
+        clearTimeout(collisionFeedbackTimeoutRef.current);
+      }
     }, []);
     (0, import_react11.useEffect)(() => {
       wordIndexRef.current = 0;
@@ -57631,16 +57637,14 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       }
     };
     const triggerShieldCollisionEffect = (absorbedByBuffer = false) => {
-      const gameArea = document.querySelector(".gameArea");
-      if (gameArea) {
-        gameArea.style.setProperty(
-          "--after-background",
-          absorbedByBuffer ? "#62f6c6" : "red"
-        );
-        setTimeout(() => {
-          gameArea.style.removeProperty("--after-background");
-        }, 500);
+      setCollisionFeedback(absorbedByBuffer ? "absorbed" : "damage");
+      if (collisionFeedbackTimeoutRef.current) {
+        clearTimeout(collisionFeedbackTimeoutRef.current);
       }
+      collisionFeedbackTimeoutRef.current = setTimeout(() => {
+        setCollisionFeedback(null);
+        collisionFeedbackTimeoutRef.current = null;
+      }, 500);
     };
     (0, import_react11.useEffect)(() => {
       if (autoSpawnEnabled && !isGameplayPaused) {
@@ -57777,11 +57781,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
         if (gameArea) {
           const gameAreaRect = gameArea.getBoundingClientRect();
           elements.forEach((el, index) => {
-            if (isFrozen || el.hasCollided || el.isPopping || !el.isVisible) return;
+            if (isFrozen || collidedIndexesRef.current.has(index) || el.hasCollided || el.isPopping || !el.isVisible) return;
             const elementRef = document.querySelector(`[data-index="${index}"]`);
             if (elementRef) {
               const elementRect = elementRef.getBoundingClientRect();
               if (elementRect.left <= gameAreaRect.left + 20) {
+                collidedIndexesRef.current.add(index);
                 setElements(
                   (prevElements) => prevElements.map(
                     (elem, idx) => idx === index ? { ...elem, hasCollided: true } : elem
@@ -57814,7 +57819,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
           });
         }
       };
-      const interval = setInterval(checkCollision, 100);
+      const interval = setInterval(checkCollision, 16);
       return () => clearInterval(interval);
     }, [elements, isFrozen, isGameplayPaused, setHealth, isFxSoundOn, fxVolume]);
     (0, import_react11.useEffect)(() => {
@@ -57857,7 +57862,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${key}Cha
       setTutorialSkipped(true);
       setTutorialStage(null);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}${isTutorialPaused ? " tutorial-active" : ""}`, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("div", { className: `gameArea${isOverdrive ? " overdrive" : ""}${isFrozen ? " frozen" : ""}${freezePhase === "thawing" ? " thawing" : ""}${surgePhase === "warning" ? " surge-warning" : ""}${surgePhase === "active" ? " core-surge" : ""}${isTutorialPaused ? " tutorial-active" : ""}${collisionFeedback ? ` collision-${collisionFeedback}` : ""}`, children: [
       isTutorialPaused && /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("div", { className: "tutorial-backdrop", "aria-hidden": "true" }),
       isTutorialPaused && /* @__PURE__ */ (0, import_jsx_runtime65.jsxs)("section", { className: "tutorial-card", role: "dialog", "aria-modal": "true", "aria-labelledby": "tutorial-title", children: [
         /* @__PURE__ */ (0, import_jsx_runtime65.jsx)("p", { className: "tutorial-card__eyebrow", children: "Training Station \xB7 Guided lesson" }),
