@@ -12,7 +12,15 @@ import asteroid2Img from 'assets/asteroid2.png';
 import asteroidsImg from 'assets/asteroids.png';
 import asteroidImg from 'assets/asteroid.png';
 import nebula1Img from 'assets/nebula1.png';
+import nebulaCrescentImg from 'assets/nebulaCrescent.png';
+import nebulaRingedVortexImg from 'assets/nebulaRingedVortex.png';
+import nebulaStarburstImg from 'assets/nebulaStarburst.png';
+import nebulaTwinCometsImg from 'assets/nebulaTwinComets.png';
 import crystal1Img from 'assets/crystal1.png';
+import cipherMonolithImg from 'assets/cipherMonolith.png';
+import cipherOrbImg from 'assets/cipherOrb.png';
+import cipherRingImg from 'assets/cipherRing.png';
+import cipherTriangleImg from 'assets/cipherTriangle.png';
 import galacticCoreCrystalImg from 'assets/galacticCoreCrystal.png';
 import galacticCoreReactorImg from 'assets/galacticCoreReactor.png';
 import galacticCoreSentinelImg from 'assets/galacticCoreSentinel.png';
@@ -365,10 +373,10 @@ const levels: Level[] = [
     img: nebulaImg,
     levelImages: [
       nebula1Img,
-      nebula1Img,
-      nebula1Img,
-      nebula1Img,
-      nebula1Img
+      nebulaRingedVortexImg,
+      nebulaTwinCometsImg,
+      nebulaStarburstImg,
+      nebulaCrescentImg
     ]
   },
   {
@@ -379,10 +387,10 @@ const levels: Level[] = [
     img: symbolsImg,
     levelImages: [
       crystal1Img,
-      crystal1Img,
-      crystal1Img,
-      crystal1Img,
-      crystal1Img
+      cipherOrbImg,
+      cipherRingImg,
+      cipherMonolithImg,
+      cipherTriangleImg
     ],
     surge: {
       startsAtRemainingSeconds: 20,

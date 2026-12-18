@@ -3,41 +3,66 @@
 .image-gallery-container
   position: absolute
   inset: 0
+  z-index: 0
+  overflow: hidden
   pointer-events: none
 
 .image-gallery-image
   position: absolute
+  height: auto
+  max-width: 24%
+  max-height: 38%
+  object-fit: contain
+  opacity: .72
+  filter: drop-shadow(0 0 18px rgba(97, 216, 255, .16))
 
 .image-0
-  width: 125px
-  top: -130px
-  left: -140px
+  width: clamp(56px, min(8vw, 18dvh), 125px)
+  top: clamp(28px, 6%, 48px)
+  left: clamp(14px, 3vw, 56px)
   +rotateAndBob(0, 4.5s)
 
 .image-1
-  height: 200px
-  top: -100px
-  right: -10px
+  width: clamp(86px, min(12vw, 24dvh), 200px)
+  top: clamp(24px, 5%, 44px)
+  right: clamp(14px, 3vw, 56px)
   +rotateAndBob(0, 4.5s)
 
 .image-2
-  height: 100px
-  top: -150px
+  width: clamp(52px, min(7vw, 16dvh), 110px)
+  top: 42%
+  right: clamp(100px, 18vw, 360px)
   +rotateAndBob(50deg, 4s)
 
 .image-3
-  height: 300px
-  bottom: -70%
-  right: 0
+  width: clamp(100px, min(16vw, 28dvh), 240px)
+  right: clamp(18px, 5vw, 96px)
+  bottom: clamp(24px, 6%, 56px)
   +rotateAndBob(2deg, 3.5s)
 
 .image-4
-  height: 300px
-  bottom: -75%
-  left: -250px
+  width: clamp(80px, min(12vw, 22dvh), 180px)
+  bottom: clamp(28px, 8%, 70px)
+  left: clamp(90px, 16vw, 320px)
   +rotateAndBob(180deg)
 
 .image-5
-  height: 300px
-  top: -150px
-  right: -140px
+  width: clamp(86px, min(14vw, 24dvh), 210px)
+  top: 32%
+  right: clamp(18px, 8vw, 150px)
+
+@media (max-width: 680px)
+  .image-gallery-image
+    max-width: 28%
+    max-height: 30%
+    opacity: .58
+
+  .image-2
+    right: 28%
+
+  .image-4
+    left: 20%
+
+@media (prefers-reduced-motion: reduce)
+  .image-gallery-image
+    animation: none

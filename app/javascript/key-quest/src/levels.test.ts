@@ -19,6 +19,12 @@ test("every level has a substantial non-repeating target bank", () => {
   });
 });
 
+test("every level uses varied background decorations", () => {
+  levels.forEach((level) => {
+    expect(new Set(level.levelImages ?? []).size).toBeGreaterThan(1);
+  });
+});
+
 test("mission durations grow after training and authored banks cover expected demand", () => {
   expect(levels.map((level) => level.durationSeconds)).toEqual([60, 70, 75, 80, 90]);
 

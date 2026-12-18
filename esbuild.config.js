@@ -6,8 +6,10 @@ const basePath = process.env.KEY_QUEST_BASE_PATH || '';
 const options = {
   entryPoints: ['app/javascript/key-quest/src/index.tsx'],
   bundle: true,
-  outfile: 'public/assets/application.js',
-  publicPath: `${basePath}/assets`,
+  outdir: 'public',
+  entryNames: 'assets/application',
+  assetNames: 'assets/[name]-[hash]',
+  publicPath: isServe ? '/' : basePath || '/',
   plugins: [sassPlugin()],
   define: {
     'process.env.PUBLIC_URL': JSON.stringify(basePath || '/'),
@@ -27,8 +29,7 @@ const options = {
     '.wav': 'file',
     '.woff': 'file',
     '.woff2': 'file'
-  },
-  assetNames: '[name]-[hash]'
+  }
 };
 
 async function runEsbuild() {

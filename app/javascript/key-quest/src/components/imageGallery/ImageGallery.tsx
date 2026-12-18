@@ -8,13 +8,13 @@ interface ImageGalleryProps {
 
 const ImageGallery: React.FC<ImageGalleryProps> = ({ srcs }) => {
   return (
-    <div className="image-gallery-container">
+    <div className="image-gallery-container" aria-hidden="true">
       {srcs.map((src, index) => (
         <img
           key={index}
           src={src}
           className={`image-gallery-image image-${index}`}
-          alt={`Dynamic level decoration ${index}`}
+          alt=""
         />
       ))}
     </div>
