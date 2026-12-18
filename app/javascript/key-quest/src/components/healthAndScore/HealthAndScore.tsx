@@ -6,6 +6,7 @@ interface HealthAndScoreProps {
   combo: number;
   health: number;
   isOverdrive: boolean;
+  pulseCharges: number;
   powerUpMessage: string;
   reactorCharge: number;
   score: number;
@@ -20,6 +21,7 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
   health,
   combo,
   isOverdrive,
+  pulseCharges,
   powerUpMessage,
   reactorCharge,
   score,
@@ -53,6 +55,18 @@ const HealthAndScore: React.FC<HealthAndScoreProps> = ({
         >
           <div className="healthBar" style={{ width: `${health}%` }}></div>
         </div>
+        {pulseCharges > 0 && (
+          <div
+            className="pulseInventory"
+            role="status"
+            aria-label={`${pulseCharges} stored pulse ${pulseCharges === 1 ? "shot" : "shots"}. Press Enter to deploy.`}
+          >
+            <span className="pulseInventory__icon" aria-hidden="true" />
+            <span className="pulseInventory__label">PULSE bomb</span>
+            <span className="pulseInventory__count">×{pulseCharges}</span>
+            <kbd>Enter</kbd>
+          </div>
+        )}
       </section>
       <section className="hudMetric scoreMetric">
         <span className="hudLabel">Score</span>

@@ -94,7 +94,7 @@ test("guides Training Station through the first target and first power-up", () =
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(onTutorialSafetyFocusChange).toHaveBeenLastCalledWith(false);
 
-  act(() => jest.advanceTimersByTime(2000));
+  act(() => jest.advanceTimersByTime(4000));
   expect(screen.getByRole("dialog")).toHaveTextContent("SHIELD signal detected");
   expect(document.querySelector(".power-up--shield")).toHaveClass("tutorial-focus", "paused");
   expect(screen.queryByRole("button", { name: "Skip tutorial" })).not.toBeInTheDocument();
@@ -102,18 +102,51 @@ test("guides Training Station through the first target and first power-up", () =
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(onTutorialPauseChange).toHaveBeenLastCalledWith(false);
 
-  act(() => jest.advanceTimersByTime(3000));
+  act(() => jest.advanceTimersByTime(5000));
   expect(screen.getByRole("dialog")).toHaveTextContent("FREEZE signal detected");
   expect(screen.getByRole("dialog")).toHaveTextContent("FREEZE stops every moving threat for four seconds.");
   expect(screen.getByRole("dialog")).not.toHaveTextContent("Power-ups are activated");
   fireEvent.keyDown(window, { key: "Enter" });
 
-  act(() => jest.advanceTimersByTime(3000));
-  expect(screen.getByRole("dialog")).toHaveTextContent("PULSE signal detected");
-  expect(screen.getByRole("dialog")).toHaveTextContent("PULSE clears nearby threats.");
+  act(() => jest.advanceTimersByTime(5000));
+  expect(screen.getByRole("dialog")).toHaveTextContent("PULSE bomb detected");
+  expect(screen.getByRole("dialog")).toHaveTextContent("PULSE collects a pulse bomb");
+  expect(screen.getByRole("dialog")).toHaveTextContent("overwhelming threats");
   expect(screen.getByRole("dialog")).not.toHaveTextContent("Power-ups are activated");
   fireEvent.keyDown(window, { key: "Enter" });
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+  [
+    "Report", "Locker", "Helmet", "Gloves", "Console", "Systems", "Online",
+    "Radar", "Calibrate", "Keyboard", "Practice", "Targets", "Approach", "Engines",
+  ].forEach(
+    (word) => word.split("").forEach((key) => fireEvent.keyDown(window, { key }))
+  );
+  expect(screen.getByRole("dialog")).toHaveTextContent("PULSE bomb ready");
+  expect(screen.getByRole("dialog")).toHaveTextContent("Press Enter to close this lesson");
+  expect(document.querySelector(".gameArea")).toHaveClass("frozen");
+  expect(onTutorialSafetyFocusChange).toHaveBeenLastCalledWith(true);
+
+  act(() => jest.advanceTimersByTime(5000));
+  expect(document.querySelector(".gameArea")).toHaveClass("frozen");
+  expect(thawSound).not.toHaveBeenCalled();
+
+  fireEvent.keyDown(window, { key: "Enter" });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(pulseSound).not.toHaveBeenCalled();
+  expect(document.querySelector(".pulse-wave")).not.toBeInTheDocument();
+  expect(onTutorialSafetyFocusChange).toHaveBeenLastCalledWith(false);
+
+  fireEvent.keyDown(window, { key: "Enter" });
+  expect(pulseSound).toHaveBeenCalledWith(0.5);
+  expect(document.querySelector(".pulse-wave")).toBeInTheDocument();
+
+  act(() => jest.advanceTimersByTime(3999));
+  expect(document.querySelector(".gameArea")).toHaveClass("frozen");
+  expect(thawSound).not.toHaveBeenCalled();
+  act(() => jest.advanceTimersByTime(1));
+  expect(document.querySelector(".gameArea")).not.toHaveClass("frozen");
+  expect(thawSound).toHaveBeenCalledWith(0.5);
 });
 
 test("offers Skip tutorial only on the opening lesson", () => {
@@ -268,7 +301,7 @@ test("stores a full-health SHIELD as buffer armor and spends it on collision", (
   );
 });
 
-test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse wave", () => {
+test("stores PULSE power-ups until Enter clears threats near the force field", () => {
   jest.useFakeTimers();
   jest.spyOn(Math, "random").mockReturnValue(0.99);
   jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
@@ -276,7 +309,7 @@ test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse
       return { left: 0, right: 1000, top: 0, bottom: 400, width: 1000, height: 400, x: 0, y: 0, toJSON: () => ({}) };
     }
     const index = Number(this.getAttribute("data-index"));
-    const left = index === 14 ? 500 : index === 15 ? 735 : index === 16 ? 850 : 100;
+    const left = index === 15 ? 700 : index === 16 ? 900 : 100;
     return { left, right: left + 20, top: 100, bottom: 120, width: 20, height: 20, x: left, y: 100, toJSON: () => ({}) };
   });
   const onArcadeStateChange = jest.fn();
@@ -334,12 +367,24 @@ test("cycles FREEZE and PULSE power-ups and clears only targets inside the pulse
   expect(words[14]).toHaveClass("active");
   "ngines".split("").forEach((key) => fireEvent.keyDown(window, { key }));
 
+  expect(pulseSound).not.toHaveBeenCalled();
+  expect(document.querySelector(".pulse-wave")).not.toBeInTheDocument();
+  expect(nearbyTarget).not.toHaveClass("pop");
+  expect(onArcadeStateChange).toHaveBeenCalledWith(
+    expect.objectContaining({ pulseCharges: 1 })
+  );
+
+  fireEvent.keyDown(window, { key: "Enter" });
   expect(pulseSound).toHaveBeenCalledWith(0.5);
   expect(document.querySelectorAll(".word.pop").length).toBeGreaterThan(0);
+  expect(document.querySelector(".pulse-laser")).toBeInTheDocument();
   expect(document.querySelector(".pulse-wave")).toBeInTheDocument();
   expect(nearbyTarget).toHaveClass("pop");
   expect(distantTarget).not.toHaveClass("pop");
   expect(document.querySelector(".word.active")).not.toBeInTheDocument();
+  expect(onArcadeStateChange).toHaveBeenCalledWith(
+    expect.objectContaining({ pulseCharges: 0 })
+  );
   expect(onArcadeStateChange).toHaveBeenCalledWith(
     expect.objectContaining({ combo: 15, longestStreak: 15 })
   );

@@ -36,6 +36,7 @@ type PowerUp = "shield" | "freeze" | "pulse";
 type FreezePhase = "freezing" | "frozen" | "thawing";
 
 interface PulseWave {
+  radius: number;
   x: number;
   y: number;
 }
@@ -44,6 +45,7 @@ export interface ArcadeState {
   combo: number;
   isOverdrive: boolean;
   longestStreak: number;
+  pulseCharges: number;
   powerUpMessage: string;
   reactorCharge: number;
   shieldBuffer: number;
@@ -53,10 +55,11 @@ const FREEZE_DURATION = 4000;
 const FREEZE_IMPACT_DURATION = 700;
 const THAW_IMPACT_DURATION = 800;
 const OVERDRIVE_DURATION = 6000;
-const PULSE_RADIUS = 230;
+const PULSE_ORIGIN_X = 24;
+const PULSE_SCREEN_COVERAGE = 0.75;
 const PULSE_WAVE_DURATION = 650;
 const POWER_UP_INTERVAL = 5;
-const TUTORIAL_POWER_UP_INTERVAL = 3;
+const TUTORIAL_POWER_UP_INTERVAL = 5;
 const POWER_UPS: PowerUp[] = ["shield", "freeze", "pulse"];
 const SHIELD_BOOST_AMOUNT = 10;
 const SHIELD_BUFFER_MAX = 30;
@@ -80,7 +83,7 @@ interface GameAreaProps {
   onTutorialSafetyFocusChange?: (isFocused: boolean) => void;
 }
 
-type TutorialStage = "waiting" | "match" | "word" | "briefing" | "powerUp" | null;
+type TutorialStage = "waiting" | "match" | "word" | "briefing" | "powerUp" | "pulseReady" | null;
 
 const GameArea: React.FC<GameAreaProps> = ({
   health,
@@ -114,6 +117,7 @@ const GameArea: React.FC<GameAreaProps> = ({
   const [longestStreak, setLongestStreak] = useState(0);
   const [powerUpMessage, setPowerUpMessage] = useState("");
   const [pulseWave, setPulseWave] = useState<PulseWave | null>(null);
+  const [pulseCharges, setPulseCharges] = useState(0);
   const [reactorCharge, setReactorCharge] = useState(0);
   const [shieldBuffer, setShieldBuffer] = useState(0);
   const [mistypedWordIndex, setMistypedWordIndex] = useState<number | null>(null);
@@ -122,6 +126,7 @@ const GameArea: React.FC<GameAreaProps> = ({
   );
   const [tutorialSkipped, setTutorialSkipped] = useState(false);
   const [seenPowerUps, setSeenPowerUps] = useState<PowerUp[]>([]);
+  const [hasTaughtPulseActivation, setHasTaughtPulseActivation] = useState(false);
 
   const level = levels[selectedLevel];
   const words = level.words[difficulty as Difficulty];
@@ -131,6 +136,8 @@ const GameArea: React.FC<GameAreaProps> = ({
   const wordIndexRef = useRef(0);
   const surgeWordIndexRef = useRef(0);
   const shieldBufferRef = useRef(0);
+  const freezeRemainingRef = useRef(FREEZE_DURATION);
+  const freezeStartedAtRef = useRef<number | null>(null);
   const mistypeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -150,7 +157,9 @@ const GameArea: React.FC<GameAreaProps> = ({
   );
 
   useEffect(() => {
-    onTutorialSafetyFocusChange?.(tutorialStage === "briefing");
+    onTutorialSafetyFocusChange?.(
+      tutorialStage === "briefing" || tutorialStage === "pulseReady"
+    );
   }, [onTutorialSafetyFocusChange, tutorialStage]);
 
   useEffect(
@@ -216,7 +225,11 @@ const GameArea: React.FC<GameAreaProps> = ({
   }, [activeWordIndex, elements, seenPowerUps, tutorialEnabled, tutorialSkipped, tutorialStage]);
 
   useEffect(() => {
-    if (tutorialStage !== "briefing" && tutorialStage !== "powerUp") return;
+    if (
+      tutorialStage !== "briefing" &&
+      tutorialStage !== "powerUp" &&
+      tutorialStage !== "pulseReady"
+    ) return;
 
     const continueOnEnter = (event: KeyboardEvent) => {
       if (event.key !== "Enter") return;
@@ -230,6 +243,7 @@ const GameArea: React.FC<GameAreaProps> = ({
         )?.powerUp;
         if (powerUp) setSeenPowerUps((seen) => [...seen, powerUp]);
       }
+      if (tutorialStage === "pulseReady") setHasTaughtPulseActivation(true);
       setTutorialStage(null);
     };
 
@@ -242,11 +256,12 @@ const GameArea: React.FC<GameAreaProps> = ({
       combo,
       isOverdrive,
       longestStreak,
+      pulseCharges,
       powerUpMessage,
       reactorCharge,
       shieldBuffer,
     });
-  }, [combo, isOverdrive, longestStreak, powerUpMessage, reactorCharge, shieldBuffer]);
+  }, [combo, isOverdrive, longestStreak, pulseCharges, powerUpMessage, reactorCharge, shieldBuffer]);
 
   useEffect(() => {
     if (!isOverdrive) return;
@@ -255,22 +270,47 @@ const GameArea: React.FC<GameAreaProps> = ({
   }, [isOverdrive]);
 
   useEffect(() => {
+    if (!isFrozen) {
+      freezeRemainingRef.current = FREEZE_DURATION;
+      freezeStartedAtRef.current = null;
+      return;
+    }
+    if (isGameplayPaused) return;
+
+    freezeStartedAtRef.current = Date.now();
+    const thawTimeout = setTimeout(() => {
+      freezeRemainingRef.current = 0;
+      freezeStartedAtRef.current = null;
+      setIsFrozen(false);
+      setFreezePhase("thawing");
+      if (isFxSoundOn) thawSound(fxVolume);
+    }, freezeRemainingRef.current);
+
+    return () => {
+      clearTimeout(thawTimeout);
+      if (freezeStartedAtRef.current !== null) {
+        freezeRemainingRef.current = Math.max(
+          0,
+          freezeRemainingRef.current - (Date.now() - freezeStartedAtRef.current)
+        );
+        freezeStartedAtRef.current = null;
+      }
+    };
+  }, [isFrozen, isGameplayPaused, isFxSoundOn, fxVolume]);
+
+  useEffect(() => {
     if (!isFrozen) return;
     setFreezePhase("freezing");
+  }, [isFrozen]);
+
+  useEffect(() => {
+    if (!isFrozen || freezePhase !== "freezing" || isGameplayPaused) return;
     const holdTimeout = setTimeout(
       () => setFreezePhase("frozen"),
       FREEZE_IMPACT_DURATION
     );
-    const thawTimeout = setTimeout(() => {
-      setIsFrozen(false);
-      setFreezePhase("thawing");
-      if (isFxSoundOn) thawSound(fxVolume);
-    }, FREEZE_DURATION);
-    return () => {
-      clearTimeout(holdTimeout);
-      clearTimeout(thawTimeout);
-    };
-  }, [isFrozen]);
+    return () => clearTimeout(holdTimeout);
+  }, [freezePhase, isFrozen, isGameplayPaused]);
 
   useEffect(() => {
     if (freezePhase !== "thawing") return;
@@ -374,22 +414,20 @@ const GameArea: React.FC<GameAreaProps> = ({
     }, popDuration);
   };
 
-  const triggerPulseEffect = (originIndex: number) => {
-    const affectedIndexes = new Set([originIndex]);
+  const triggerPulseEffect = () => {
+    const affectedIndexes = new Set<number>();
     const gameArea = document.querySelector<HTMLElement>(".gameArea");
-    const origin = document.querySelector<HTMLElement>(
-      `[data-index="${originIndex}"]`
-    );
 
-    if (gameArea && origin) {
+    if (gameArea) {
       const gameAreaRect = gameArea.getBoundingClientRect();
-      const originRect = origin.getBoundingClientRect();
-      const originX = originRect.left + originRect.width / 2;
-      const originY = originRect.top + originRect.height / 2;
+      const originX = gameAreaRect.left + PULSE_ORIGIN_X;
+      const originY = gameAreaRect.top + gameAreaRect.height / 2;
+      const pulseRadius = gameAreaRect.width * PULSE_SCREEN_COVERAGE;
 
       setPulseWave({
-        x: originX - gameAreaRect.left,
-        y: originY - gameAreaRect.top,
+        radius: pulseRadius,
+        x: PULSE_ORIGIN_X,
+        y: gameAreaRect.height / 2,
       });
 
       elementsRef.current.forEach((element, index) => {
@@ -407,7 +445,7 @@ const GameArea: React.FC<GameAreaProps> = ({
           targetRect.top,
           Math.min(originY, targetRect.bottom)
         );
-        if (Math.hypot(closestX - originX, closestY - originY) <= PULSE_RADIUS) {
+        if (Math.hypot(closestX - originX, closestY - originY) <= pulseRadius) {
           affectedIndexes.add(index);
         }
       });
@@ -432,6 +470,14 @@ const GameArea: React.FC<GameAreaProps> = ({
       setActiveWordIndex(null);
     }, 500);
     setTimeout(() => setPulseWave(null), PULSE_WAVE_DURATION);
+  };
+
+  const deployPulse = () => {
+    if (pulseCharges === 0 || pulseWave) return;
+    setPulseCharges((charges) => charges - 1);
+    setPowerUpMessage("PULSE · LOCAL SECTOR CLEARED");
+    if (isFxSoundOn) pulseSound(fxVolume);
+    triggerPulseEffect();
   };
 
   // Function to handle Fizzle effect and removal
@@ -505,9 +551,12 @@ const GameArea: React.FC<GameAreaProps> = ({
       if (isFxSoundOn) freezeSound(fxVolume);
       triggerPopEffect(elementIndex, false);
     } else if (element.powerUp === "pulse") {
-      setPowerUpMessage("PULSE · LOCAL SECTOR CLEARED");
-      if (isFxSoundOn) pulseSound(fxVolume);
-      triggerPulseEffect(elementIndex);
+      setPulseCharges((charges) => charges + 1);
+      setPowerUpMessage("PULSE CAPTURED · PRESS ENTER TO DEPLOY");
+      triggerPopEffect(elementIndex);
+      if (tutorialEnabled && !tutorialSkipped && !hasTaughtPulseActivation) {
+        setTutorialStage("pulseReady");
+      }
     } else {
       triggerPopEffect(elementIndex);
     }
@@ -541,6 +590,13 @@ const GameArea: React.FC<GameAreaProps> = ({
 
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
+      if (event.key === "Enter") {
+        if (isGameplayPaused || pulseCharges === 0 || pulseWave) return;
+        event.preventDefault();
+        deployPulse();
+        return;
+      }
+
       const tutorialAcceptsTyping =
         tutorialStage === null ||
         tutorialStage === "waiting" ||
@@ -626,7 +682,7 @@ const GameArea: React.FC<GameAreaProps> = ({
     return () => {
       window.removeEventListener("keydown", handleKeyPress);
     };
-  }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health, surgePhase, tutorialStage]);
+  }, [activeWordIndex, combo, typedChars, isOverdrive, isPaused, fxVolume, isFxSoundOn, health, surgePhase, tutorialStage, isGameplayPaused, pulseCharges, pulseWave]);
 
   useEffect(() => {
     let interval: any;
@@ -768,6 +824,7 @@ const GameArea: React.FC<GameAreaProps> = ({
     if (tutorialPowerUp) {
       setSeenPowerUps((seen) => [...seen, tutorialPowerUp]);
     }
+    if (tutorialStage === "pulseReady") setHasTaughtPulseActivation(true);
     setTutorialStage(null);
   };
 
@@ -790,7 +847,11 @@ const GameArea: React.FC<GameAreaProps> = ({
               : tutorialStage === "word"
               ? "Stay with the word"
               : tutorialStage === "powerUp"
-              ? `${tutorialPowerUp?.toUpperCase()} signal detected`
+              ? tutorialPowerUp === "pulse"
+                ? "PULSE bomb detected"
+                : `${tutorialPowerUp?.toUpperCase()} signal detected`
+              : tutorialStage === "pulseReady"
+                ? "PULSE bomb ready"
               : "Keep the astronaut safe"}
           </h2>
           {tutorialStage === "match" && (
@@ -808,13 +869,21 @@ const GameArea: React.FC<GameAreaProps> = ({
           {tutorialStage === "powerUp" && (
             <>
               <p>
-                {seenPowerUps.length === 0
+                {tutorialPowerUp === "pulse"
+                  ? "PULSE collects a pulse bomb that can be saved for overwhelming threats. Finish the glowing word to store it."
+                  : seenPowerUps.length === 0
                   ? "Power-ups are activated the same way: finish the glowing word. SHIELD repairs your field or adds buffer armor."
                   : tutorialPowerUp === "freeze"
                   ? "FREEZE stops every moving threat for four seconds."
-                  : "PULSE clears nearby threats."}
+                  : null}
               </p>
               <button className="tutorial-card__primary" type="button" onClick={dismissTutorialStep}>Type the power-up · <kbd>Enter</kbd></button>
+            </>
+          )}
+          {tutorialStage === "pulseReady" && (
+            <>
+              <p>Your PULSE bomb is stored in the laser counter beside the force field. Press <kbd>Enter</kbd> to close this lesson, then press <kbd>Enter</kbd> again to activate it and clear nearby threats.</p>
+              <button className="tutorial-card__primary" type="button" onClick={dismissTutorialStep}>Got it · <kbd>Enter</kbd></button>
             </>
           )}
           {tutorialStage === "match" && (
@@ -841,16 +910,23 @@ const GameArea: React.FC<GameAreaProps> = ({
         </div>
       )}
       {pulseWave && (
-        <div
-          className="pulse-wave"
-          style={{
-            height: PULSE_RADIUS * 2,
-            left: pulseWave.x,
-            top: pulseWave.y,
-            width: PULSE_RADIUS * 2,
-          }}
-          aria-hidden="true"
-        />
+        <>
+          <div
+            className="pulse-laser"
+            style={{ left: pulseWave.x, top: pulseWave.y }}
+            aria-hidden="true"
+          />
+          <div
+            className="pulse-wave"
+            style={{
+              height: pulseWave.radius * 2,
+              left: pulseWave.x,
+              top: pulseWave.y,
+              width: pulseWave.radius * 2,
+            }}
+            aria-hidden="true"
+          />
+        </>
       )}
       {<ImageGallery srcs={levelImages} />}
       {elements.map((element, index) =>

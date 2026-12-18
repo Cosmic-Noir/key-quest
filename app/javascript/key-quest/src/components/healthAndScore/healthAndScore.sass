@@ -63,6 +63,66 @@
   text-shadow: 0 0 10px rgba(98, 246, 198, .7)
   text-transform: uppercase
 
+.pulseInventory
+  display: flex
+  align-items: center
+  gap: 6px
+  margin-top: 3px
+  padding: 5px 8px
+  border: 1px solid rgba(255, 157, 247, .68)
+  border-radius: 999px
+  color: #ff9df7
+  background: rgba(39, 16, 61, .88)
+  box-shadow: 0 0 14px rgba(255, 119, 244, .34)
+  font-size: .58rem
+  font-weight: 900
+  letter-spacing: .08em
+  line-height: 1
+  text-shadow: 0 0 10px rgba(255, 119, 244, .7)
+
+  kbd
+    padding: 2px 5px
+    border: 1px solid rgba(255, 157, 247, .7)
+    border-radius: 4px
+    color: #f7ddff
+    background: rgba(39, 16, 61, .76)
+    font: inherit
+    font-size: .48rem
+    text-transform: uppercase
+
+.pulseInventory__label
+  text-transform: uppercase
+
+.pulseInventory__icon
+  position: relative
+  width: 22px
+  height: 6px
+  display: inline-block
+  border: 1px solid #ff9df7
+  border-radius: 5px 1px 1px 5px
+  background: linear-gradient(90deg, #a785ff, #fff 72%, #ff77f4)
+  box-shadow: 0 0 8px rgba(255, 119, 244, .85)
+
+  &::before
+    content: ''
+    position: absolute
+    top: 1px
+    right: -8px
+    width: 8px
+    height: 2px
+    background: #80dfff
+    box-shadow: 0 0 7px #80dfff
+
+  &::after
+    content: ''
+    position: absolute
+    left: 4px
+    bottom: -5px
+    width: 6px
+    height: 5px
+    border-radius: 0 0 2px 2px
+    background: #a785ff
+
 .scoreMetric
   align-items: center
   gap: 2px

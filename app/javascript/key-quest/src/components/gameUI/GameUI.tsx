@@ -23,6 +23,7 @@ const INITIAL_ARCADE_STATE: ArcadeState = {
   combo: 0,
   isOverdrive: false,
   longestStreak: 0,
+  pulseCharges: 0,
   powerUpMessage: "",
   reactorCharge: 0,
   shieldBuffer: 0,
@@ -239,6 +240,7 @@ const GameUI: React.FC<GameUIProps> = ({
             health={health}
             combo={arcadeState.combo}
             isOverdrive={arcadeState.isOverdrive}
+            pulseCharges={arcadeState.pulseCharges}
             powerUpMessage={arcadeState.powerUpMessage}
             reactorCharge={arcadeState.reactorCharge}
             shieldBuffer={arcadeState.shieldBuffer}

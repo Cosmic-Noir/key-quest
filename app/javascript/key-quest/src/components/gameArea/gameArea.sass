@@ -179,6 +179,27 @@
   .freeze-effect--thawing
     opacity: .25
 
+.pulse-laser
+  position: absolute
+  z-index: 5
+  width: 110px
+  height: 5px
+  border-radius: 999px
+  pointer-events: none
+  background: linear-gradient(90deg, #fff, #80dfff 45%, #ff77f4)
+  box-shadow: 0 0 8px #80dfff, 0 0 18px rgba(255, 119, 244, .9)
+  transform: translate(220px, -50%) scaleX(.18)
+  transform-origin: left center
+  animation: pulse-laser-fire .32s ease-out forwards
+
+@keyframes pulse-laser-fire
+  55%
+    opacity: 1
+    transform: translate(0, -50%) scaleX(1)
+  100%
+    opacity: 0
+    transform: translate(0, -50%) scaleX(.3)
+
 .pulse-wave
   position: absolute
   z-index: 4
@@ -314,5 +335,8 @@
       margin-bottom: 10px
 
 @media (prefers-reduced-motion: reduce)
+  .pulse-laser
+    animation: none
+    opacity: 0
   .tutorial-active .tutorial-focus
     filter: none

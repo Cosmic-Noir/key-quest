@@ -46,7 +46,7 @@ const Word = forwardRef<HTMLDivElement, WordProps>(
                 ? "Shield power-up restores 10 force field or buffer points"
                 : powerUp === "freeze"
                 ? "Freeze power-up stops threats for 4 seconds"
-                : "Pulse power-up clears nearby threats"
+                : "Pulse power-up stores a shot; press Enter to clear threats near the force field"
             }
           >
             {powerUp === "shield" ? "SHIELD +10" : powerUp.toUpperCase()}
