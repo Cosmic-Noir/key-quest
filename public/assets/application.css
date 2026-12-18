@@ -2374,7 +2374,8 @@ li.hg-candidate-box-list-item:active {
     0 0 16px rgb(var(--level-accent)/0.78),
     0 0 28px rgb(var(--level-accent)/0.36);
 }
-.mission-theme .word:not(.active):not(.pop) {
+.mission-theme .word:not(.active):not(.pop),
+.mission-theme .letter:not(.pop) {
   padding: 0.08em 0.22em;
   border: 1px solid rgb(var(--level-accent)/0.24);
   border-radius: 0.32em;
@@ -2389,11 +2390,107 @@ li.hg-candidate-box-list-item:active {
   color: rgb(var(--level-target));
   text-shadow: 0 0 7px rgb(var(--level-accent)/0.8);
 }
-.mission-theme--asteroid .word:not(.active):not(.pop) {
+.mission-theme--asteroid .word:not(.active):not(.pop),
+.mission-theme--asteroid .letter:not(.pop) {
   border-radius: 0.12em;
   transform: skewX(-2deg);
 }
-.mission-theme--nebula .word:not(.active):not(.pop) {
+.mission-theme--asteroid .word:not(.pop),
+.mission-theme--asteroid .letter:not(.pop) {
+  isolation: isolate;
+}
+.mission-theme--asteroid .word:not(.pop)::before,
+.mission-theme--asteroid .word:not(.pop)::after,
+.mission-theme--asteroid .letter:not(.pop)::before,
+.mission-theme--asteroid .letter:not(.pop)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+}
+.mission-theme--asteroid .word:not(.pop)::before,
+.mission-theme--asteroid .letter:not(.pop)::before {
+  z-index: -2;
+  left: 50%;
+  width: clamp(80px, 18vw, 270px);
+  height: 1.7em;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 174, 77, 0.52),
+      rgba(83, 205, 255, 0.22) 42%,
+      transparent 88%) center/100% 38% no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 231, 183, 0.38) 0 8px,
+      transparent 14px 34px) center/auto 2px no-repeat;
+  filter: blur(0.35px) drop-shadow(0 0 8px rgba(255, 174, 77, 0.4));
+  opacity: 0.7;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  animation: comet-trail-flow 0.72s linear infinite;
+}
+.mission-theme--asteroid .word:not(.pop)::after,
+.mission-theme--asteroid .letter:not(.pop)::after {
+  z-index: -1;
+  left: 50%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: drop-shadow(0 0 10px rgba(255, 157, 61, 0.42));
+  transform: translate(-50%, -50%);
+}
+.mission-theme--asteroid .letter:not(.pop)::after {
+  width: 2.7em;
+  aspect-ratio: 1;
+  background-image: url("/assets/cometLetter-LC323YEQ.png");
+}
+.mission-theme--asteroid .word:not(.pop)::after {
+  width: calc(100% + 3.2em);
+  min-width: 155px;
+  aspect-ratio: 2.5;
+  background-image: url("/assets/cometWord-K7YIWYGH.png");
+}
+.mission-theme--asteroid .word.paused::before,
+.mission-theme--asteroid .letter.paused::before {
+  animation-play-state: paused;
+}
+.mission-theme--asteroid .word,
+.mission-theme--asteroid .letter {
+  animation-name: scrollCometHorizontal;
+}
+.mission-theme--asteroid .scroll-speed-12 {
+  animation-duration: 14.88s;
+}
+.mission-theme--asteroid .scroll-speed-11 {
+  animation-duration: 13.64s;
+}
+.mission-theme--asteroid .scroll-speed-10 {
+  animation-duration: 12.4s;
+}
+.mission-theme--asteroid .scroll-speed-9 {
+  animation-duration: 11.16s;
+}
+.mission-theme--asteroid .scroll-speed-8 {
+  animation-duration: 9.92s;
+}
+.mission-theme--asteroid .scroll-speed-7 {
+  animation-duration: 8.68s;
+}
+.mission-theme--asteroid .scroll-speed-6 {
+  animation-duration: 7.44s;
+}
+.mission-theme--asteroid .scroll-speed-5 {
+  animation-duration: 6.2s;
+}
+.mission-theme--asteroid .scroll-speed-4 {
+  animation-duration: 4.96s;
+}
+.mission-theme--asteroid .scroll-speed-3 {
+  animation-duration: 3.72s;
+}
+.mission-theme--nebula .word:not(.active):not(.pop),
+.mission-theme--nebula .letter:not(.pop) {
   border-radius: 999px;
   background:
     linear-gradient(
@@ -2401,7 +2498,8 @@ li.hg-candidate-box-list-item:active {
       rgba(64, 28, 116, 0.72),
       rgba(24, 78, 120, 0.5));
 }
-.mission-theme--cipher .word:not(.active):not(.pop) {
+.mission-theme--cipher .word:not(.active):not(.pop),
+.mission-theme--cipher .letter:not(.pop) {
   border-radius: 0;
   border-inline-width: 3px 1px;
   background:
@@ -2410,7 +2508,8 @@ li.hg-candidate-box-list-item:active {
       rgba(4, 74, 62, 0.72),
       rgba(2, 28, 33, 0.52));
 }
-.mission-theme--core .word:not(.active):not(.pop) {
+.mission-theme--core .word:not(.active):not(.pop),
+.mission-theme--core .letter:not(.pop) {
   border-radius: 0.15em 0.65em 0.15em 0.65em;
   background:
     linear-gradient(
@@ -2426,6 +2525,21 @@ li.hg-candidate-box-list-item:active {
 @keyframes asteroid-drift {
   to {
     background-position: -220px 90px, -360px 160px;
+  }
+}
+@keyframes comet-trail-flow {
+  to {
+    background-position: center, 34px center;
+  }
+}
+@keyframes scrollCometHorizontal {
+  from {
+    right: -24%;
+    translate: 100% 0;
+  }
+  to {
+    right: 100%;
+    translate: 100% 0;
   }
 }
 @keyframes nebula-breathe {
@@ -2473,6 +2587,10 @@ li.hg-candidate-box-list-item:active {
   .level-atmosphere::before,
   .level-atmosphere::after {
     animation: none !important;
+  }
+  .mission-theme--asteroid .word::before,
+  .mission-theme--asteroid .letter::before {
+    animation: none;
   }
 }
 
