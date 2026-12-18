@@ -659,9 +659,11 @@ li.hg-candidate-box-list-item:active {
 @keyframes scrollHorizontal {
   from {
     right: 0;
+    translate: 100% 0;
   }
   to {
     right: 100%;
+    translate: 100% 0;
   }
 }
 .scroll-speed-12 {
@@ -931,9 +933,11 @@ li.hg-candidate-box-list-item:active {
 @keyframes scrollHorizontal {
   from {
     right: 0;
+    translate: 100% 0;
   }
   to {
     right: 100%;
+    translate: 100% 0;
   }
 }
 .word {
@@ -1912,8 +1916,12 @@ li.hg-candidate-box-list-item:active {
   font-size: 0.55em;
   letter-spacing: 0.08em;
 }
+.score-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .score-card__action {
-  align-self: flex-start;
   padding: 13px 18px;
   border: 1px solid var(--result-accent);
   border-radius: 10px;
@@ -1938,6 +1946,10 @@ li.hg-candidate-box-list-item:active {
 .score-card__action:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
+}
+.score-card__action--secondary {
+  color: var(--result-accent);
+  background: rgba(3, 28, 53, 0.72);
 }
 @keyframes result-float {
   0%, 100% {
@@ -2595,6 +2607,18 @@ li.hg-candidate-box-list-item:active {
 }
 .pause-menu__content > * {
   flex: 0 0 auto;
+}
+.pause-menu__mission-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+.pause-menu__mission-actions .MuiButton-root {
+  min-height: 44px;
+  padding-inline: 20px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 @media (max-width: 680px) {
   .show-pause-menu {
