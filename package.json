@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "homepage": "https://cosmic-noir.github.io/key-quest",
   "private": true,
+  "engines": {
+    "node": ">=22 <27",
+    "npm": ">=10"
+  },
   "dependencies": {
     "@emotion/react": "^11.11.3",
     "@emotion/styled": "^11.11.0",
@@ -10,9 +14,9 @@
     "@mui/icons-material": "^5.15.4",
     "@mui/material": "^5.15.4",
     "@tanstack/react-query": "^5.18.1",
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
     "@tsparticles/engine": "^3.0.3",
     "@tsparticles/react": "^3.0.0",
     "@types/jest": "^27.5.2",
@@ -23,10 +27,9 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-icons": "^5.0.1",
-    "react-scripts": "5.0.1",
     "react-simple-keyboard": "^3.7.120",
     "react-tsparticles": "^2.12.2",
-    "sass": "^1.69.7",
+    "sass": "^1.109.0",
     "tsparticles": "^3.0.3",
     "typescript": "^4.9.5",
     "web-vitals": "^2.1.4"
@@ -37,7 +40,9 @@
     "watch": "CHOKIDAR_USEPOLLING=true node esbuild.config.js --watch",
     "test": "jest --config jest.config.js",
     "test:browser": "playwright test",
+    "test:browser:install": "playwright install --with-deps chromium",
     "typecheck": "tsc --noEmit",
+    "verify": "npm run typecheck && npm test -- --runInBand && npm run build",
     "predeploy": "KEY_QUEST_BASE_PATH=/key-quest npm run build",
     "deploy": "gh-pages -d public"
   },
@@ -60,10 +65,17 @@
     ]
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
-    "@playwright/test": "1.53.2",
-    "esbuild": "^0.23.1",
-    "esbuild-sass-plugin": "^3.3.1",
-    "gh-pages": "^6.1.1"
+    "@babel/core": "^7.29.20",
+    "@babel/preset-env": "^7.29.20",
+    "@babel/preset-react": "^7.29.17",
+    "@babel/preset-typescript": "^7.29.17",
+    "@playwright/test": "^1.66.1",
+    "babel-jest": "30.5.2",
+    "esbuild": "^0.28.2",
+    "esbuild-sass-plugin": "^3.7.0",
+    "gh-pages": "^6.3.0",
+    "identity-obj-proxy": "^3.0.0",
+    "jest": "30.5.2",
+    "jest-environment-jsdom": "30.5.2"
   }
 }

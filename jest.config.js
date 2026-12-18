@@ -2,7 +2,6 @@ const frontendRoot = '<rootDir>/app/javascript/key-quest/src';
 
 module.exports = {
   roots: [frontendRoot],
-  setupFiles: [require.resolve('react-app-polyfill/jsdom')],
   setupFilesAfterEnv: [`${frontendRoot}/setupTests.ts`],
   testMatch: [
     `${frontendRoot}/**/__tests__/**/*.{js,jsx,ts,tsx}`,
@@ -10,9 +9,8 @@ module.exports = {
   ],
   testEnvironment: 'jsdom',
   transform: {
-    '^.+\\.(js|jsx|mjs|cjs|ts|tsx)$': require.resolve('react-scripts/config/jest/babelTransform.js'),
-    '^.+\\.css$': require.resolve('react-scripts/config/jest/cssTransform.js'),
-    '^(?!.*\\.(js|jsx|mjs|cjs|ts|tsx|css|json)$)': require.resolve('react-scripts/config/jest/fileTransform.js')
+    '^.+\\.(js|jsx|mjs|cjs|ts|tsx)$': 'babel-jest',
+    '^.+\\.(png|jpg|jpeg|gif|svg|mp3|wav|woff|woff2)$': '<rootDir>/test/fileTransform.js'
   },
   transformIgnorePatterns: [
     '[/\\\\]node_modules[/\\\\].+\\.(js|jsx|mjs|cjs|ts|tsx)$',
@@ -21,7 +19,8 @@ module.exports = {
   moduleDirectories: ['node_modules', frontendRoot],
   moduleNameMapper: {
     '^react-native$': 'react-native-web',
-    '^.+\\.module\\.(css|sass|scss)$': 'identity-obj-proxy'
+    '^.+\\.module\\.(css|sass|scss)$': 'identity-obj-proxy',
+    '^.+\\.(css|sass|scss)$': '<rootDir>/test/styleMock.js'
   },
   moduleFileExtensions: ['web.js', 'js', 'web.ts', 'ts', 'web.tsx', 'tsx', 'json', 'web.jsx', 'jsx', 'node'],
   resetMocks: true

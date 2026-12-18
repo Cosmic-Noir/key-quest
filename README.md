@@ -99,13 +99,13 @@ KEY_QUEST_PORT=3001 docker compose up --build
 ### Development checks
 
 ```sh
-docker compose exec web yarn build
-docker compose exec web yarn typecheck
-docker compose exec web yarn test
+docker compose exec web npm run build
+docker compose exec web npm run typecheck
+docker compose exec web npm test
 docker compose exec web bundle exec rails test
 ```
 
-Open the browser-facing port while `yarn dev` is running. Esbuild rebuilds and
+Open the browser-facing port while `npm run dev` is running. Esbuild rebuilds and
 reloads the page when frontend source, styles, imported assets, or
 `public/index.html` change; Rails continues to run internally on port 3000 for
 future backend work.
