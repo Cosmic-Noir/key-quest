@@ -133,6 +133,53 @@ test("targets start beyond the right edge at the original scroll speed", async (
   ]);
 });
 
+test("comet targets start beyond their trail at the original scroll speed", async ({ page }) => {
+  await seedPlayer(page, {
+    highestLevelUnlocked: 2,
+    difficulty: "medium",
+    spawnInterval: 1000,
+  });
+  await page.goto("/");
+  await page.addStyleTag({
+    content: ".word, .letter { animation-play-state: paused !important; }",
+  });
+
+  await page.getByRole("button", { name: /begin mission/i }).click();
+  await page.getByRole("button", { name: /next/i }).click();
+  await page.getByText("Lexicon Asteroid Belt", { exact: true }).click();
+  await page.getByRole("button", { name: /start level/i }).click();
+
+  const target = page.locator('[data-index="0"]');
+  await expect(target).toBeAttached({ timeout: 10_000 });
+
+  const geometry = await target.evaluate((element) => {
+    const gameArea = document.querySelector(".gameArea")!.getBoundingClientRect();
+    const targetBox = element.getBoundingClientRect();
+    const effect = element.getAnimations()[0].effect as KeyframeEffect;
+    const duration = Number(effect.getTiming().duration);
+
+    return {
+      duration,
+      frames: effect.getKeyframes().map((frame) => ({
+        right: frame.right,
+        translate: frame.translate,
+      })),
+      offscreenBy: targetBox.left - gameArea.right,
+      originalSpeed: gameArea.width / 10_000,
+      cometSpeed: (gameArea.width * 1.24) / duration,
+      trailWidth: Number.parseFloat(getComputedStyle(element, "::before").width),
+    };
+  });
+
+  expect(geometry.offscreenBy).toBeGreaterThan(geometry.trailWidth);
+  expect(geometry.duration).toBe(12_400);
+  expect(geometry.cometSpeed).toBeCloseTo(geometry.originalSpeed, 5);
+  expect(geometry.frames).toEqual([
+    expect.objectContaining({ right: "-24%", translate: "100%" }),
+    expect.objectContaining({ right: "100%", translate: "100%" }),
+  ]);
+});
+
 test("a returning player launches Galactic Core and can pause and resume", async ({ page }) => {
   await seedPlayer(page, { highestLevelUnlocked: 4, difficulty: "medium" });
   await page.goto("/");
