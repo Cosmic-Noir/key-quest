@@ -72,13 +72,16 @@
     transform-origin: center bottom
 
   &::after
-    inset: 18% 10% auto auto
-    width: min(34vw, 430px)
+    inset: 14% auto auto 50%
+    width: clamp(260px, min(38vw, 58dvh), 500px)
     aspect-ratio: 1
-    border: 1px solid rgba(97, 216, 255, .14)
+    border: 1px solid rgba(179, 238, 255, .24)
     border-radius: 50%
-    background: conic-gradient(from 0deg, transparent 0 78%, rgba(97, 216, 255, .18) 88%, transparent 94%)
-    animation: station-radar 12s linear infinite
+    background: radial-gradient(circle, transparent 0 17%, rgba(97, 216, 255, .12) 17.3% 17.8%, transparent 18.1% 34%, rgba(97, 216, 255, .1) 34.3% 34.7%, transparent 35% 49%, rgba(97, 216, 255, .08) 49.3% 49.7%, transparent 50%), conic-gradient(from 0deg, transparent 0 72%, rgba(179, 238, 255, .22) 82%, transparent 91%)
+    box-shadow: inset 0 0 60px rgba(65, 177, 223, .08), 0 0 48px rgba(65, 177, 223, .1)
+    opacity: .72
+    transform: translateX(-50%)
+    animation: station-radar 16s linear infinite
 
 .mission-theme--asteroid .level-atmosphere
   background: radial-gradient(circle at 20% 28%, rgba(153, 72, 34, .24), transparent 34%), linear-gradient(145deg, #180d14, #080915 58%, #120b0d)
@@ -244,7 +247,7 @@
 
 @keyframes station-radar
   to
-    transform: rotate(1turn)
+    transform: translateX(-50%) rotate(1turn)
 
 @keyframes asteroid-drift
   to
